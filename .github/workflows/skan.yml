@@ -21,7 +21,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20  # было 12: скан ~11–13 мин (загрузка свечей с пейсингом 1.05 с/запрос ~10 мин + ретраи BingX + rs_long раз в час); при 12 мин запуски обрывались
     steps:
       - uses: actions/checkout@v4
 
