@@ -142,3 +142,6 @@
 
 ## Новая схема риска live-сигналов (11.12.2026)
 - `public_signals.risk_stage_choice`, настройки `risk_stages`; `bingx_account.snapshot` считает `net_pnl_since` (только в памяти); масштабированная дневная защита. Тесты: `tests/test_risk_stages.py`; старые тесты риска переведены на `risk_stages.enabled=false`.
+
+## PUMP_FADE_SHORT_15M_1H → live, низкий приоритет (12.12.2026)
+- `active_models` + PUMP_FADE, `paper_only_models` − PUMP_FADE, `low_priority_models` 1.0, `exempt_low_priority_models`; новая настройка `low_priority_max_leverage` = 5 (плечо низкоприоритетных моделей ≤ 5×). Тесты: `tests/test_pump_fade_live.py`; обновлены ожидания старых тестов.
