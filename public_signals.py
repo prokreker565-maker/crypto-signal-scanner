@@ -35,14 +35,17 @@ DEFAULTS = {
     # LIVE-модели (идут в Telegram): три основные + две с пониженным весом
     'active_models': ['OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H',
                       'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H',
-                      'ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'],
+                      'ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
+                      'PUMP_FADE_SHORT_15M_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['VP_SUPPORT_LONG_1H', 'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                           'BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
-                          'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M', 'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
+                          'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M', 'VWAP_RANGE_REV_1H',
                           'RS_LONG_VS_BTC_DOWN_1H'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
-    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 1.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 1.0},
+    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 1.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 1.0,
+                            'PUMP_FADE_SHORT_15M_1H': 1.0},
+    'low_priority_max_leverage': 5,      # плечо низкоприоритетных live-моделей не выше 5×
     'low_priority_max_per_day': 2,       # из max_signals_per_day им доступно не больше стольких слотов
     # промоушен paper -> live вручную (правкой настроек): n >= promote_min_trades и PF > promote_min_pf
     'promote_min_trades': 15,
@@ -63,7 +66,8 @@ DEFAULTS = {
             'max_fetches_per_run': 40, 'time_budget_s': 60, 'timeout_s': 8, 'bars': 200, 'scan_symbols_max': 12,
             'short_flow': True, 'short_minutes': 60, 'agg_max_requests': 24, 'agg_max_pages': 6, 'agg_time_budget_s': 40},
     # разгон риска: пока закрытых live-сигналов < trades_threshold — риск и веса × factor (макс. 1%), дальше полный (2%)
-    'risk_ramp': {'enabled': True, 'trades_threshold': 10, 'factor': 0.5, 'force_stage': None, 'offset': 0, 'exempt_low_priority_models': ['ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER']},
+    'risk_ramp': {'enabled': True, 'trades_threshold': 10, 'factor': 0.5, 'force_stage': None, 'offset': 0, 'exempt_low_priority_models': ['ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
+                                                        'PUMP_FADE_SHORT_15M_1H']},
     # READ-ONLY доступ к аккаунту BingX (секреты BINGX_API_KEY / BINGX_SECRET_KEY): эквити для размера, реальные
     # закрытые сделки для разгона риска, дневной PnL для лимита, пропуск монет с открытой позицией. Данные счёта
     # нигде не сохраняются и не логируются (только в Telegram-сообщения владельцу).
@@ -2016,6 +2020,8 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         if row['strategy'] in low_priority:          # низкоприоритетные live-модели: никогда выше своего капа (в т.ч. после бонуса серии)
             risk = min(risk, float(low_priority[row['strategy']]), float(s['low_priority_models'].get(row['strategy'], 1e9)))
         lev_max = leverage_max(s, g['grade'])
+        if row['strategy'] in low_priority:          # низкоприоритетные live-модели: плечо не выше 5× (даже при грейде A)
+            lev_max = min(lev_max, float(s.get('low_priority_max_leverage', 5)))
         if b_exc:                                    # B-шорт в TRANSITION: риск ≤ cap (после буста/защиты), плечо ≤ max_leverage
             risk = min(risk, float(bcfg.get('risk_cap_pct', 1.0)))
             lev_max = min(lev_max, float(bcfg.get('max_leverage', 5)))
