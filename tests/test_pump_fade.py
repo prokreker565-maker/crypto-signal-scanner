@@ -151,8 +151,8 @@ class TriggerTests(unittest.TestCase):
         z['registered_at_ms'] = z['signal_open_ms'] + pf.M15 + 60_000 if z['frame'] == '15m' else z['signal_open_ms'] + pf.H1 + 60_000
         j = {'trades': []}
         self.assertTrue(pj.register(j, z))
-        self.assertIn('PUMP_FADE_SHORT_15M_1H', ps.DEFAULTS['paper_only_models'])
-        self.assertNotIn('PUMP_FADE_SHORT_15M_1H', ps.DEFAULTS['active_models'])
+        self.assertNotIn('PUMP_FADE_SHORT_15M_1H', ps.DEFAULTS['paper_only_models'])   # 12.12.2026: переведена в live (низкий приоритет)
+        self.assertIn('PUMP_FADE_SHORT_15M_1H', ps.DEFAULTS['active_models'])
 
 
 class UniverseTests(unittest.TestCase):
@@ -218,7 +218,7 @@ class AnnotationTests(unittest.TestCase):
         root = __import__('tempfile').mkdtemp()
         from unittest import mock
         with mock.patch.object(ps, 'btc_regime', return_value='DOWNTREND'):
-            notes, rep = ps.prepare(root, j, {'trades': []}, st, {}, NOW, None, dict(S, paper_only_models=['PUMP_FADE_SHORT_15M_1H']))
+            notes, rep = ps.prepare(root, j, {'trades': []}, st, {}, NOW, None, dict(S, paper_only_models=['PUMP_FADE_SHORT_15M_1H'], active_models=[m for m in S['active_models'] if m != 'PUMP_FADE_SHORT_15M_1H']))
         book = st['public_signals']['paper']
         self.assertEqual(len(book), 1)
         v = next(iter(book.values()))
@@ -232,14 +232,14 @@ class PromotionAndRankingTests(unittest.TestCase):
     def test_listed_in_ranking_and_candidates(self):
         import public_signals as ps
         from test_public_extras import NOW, DAY
-        self.assertIn('PUMP_FADE_SHORT_15M_1H', ps.DEFAULTS['paper_only_models'])
+        self.assertIn('PUMP_FADE_SHORT_15M_1H', ps.DEFAULTS['active_models'])
         w = {'models': {'PUMP_FADE_SHORT_15M_1H': {'n': 30, 'pf': 1.6, 'total_r': 8.0, 'wr_pct': 50, 'paper': True}}}
         rows = ps.rank_models(w, {'paper': {}}, NOW, dict(ps.DEFAULTS))
         self.assertEqual(rows[0]['model'], 'PUMP_FADE_SHORT_15M_1H')
         paper = {f'x{i}': {'strategy': 'PUMP_FADE_SHORT_15M_1H', 'ts': NOW - 20 * DAY + i * 1000, 'status': 'closed', 'r': 1.0 if i % 3 else -0.5}
                  for i in range(30)}
         c = ps.promotion_candidates({'paper': paper}, NOW, dict(ps.DEFAULTS))
-        self.assertEqual([r['model'] for r in c['ready']], ['PUMP_FADE_SHORT_15M_1H'])
+        self.assertEqual([r['model'] for r in c['ready']], [])            # уже live — кандидатом на повышение больше не считается
 
 
 if __name__ == '__main__':

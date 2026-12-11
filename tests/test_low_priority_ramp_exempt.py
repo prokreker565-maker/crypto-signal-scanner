@@ -7,7 +7,7 @@ import public_signals as ps
 import test_public_extras as tx
 
 NOW, H, DAY = tx.NOW, tx.H, tx.DAY
-VWAP, WEAK = tx.VWAP, tx.WEAK
+VWAP, WEAK, PUMP = tx.VWAP, tx.WEAK, 'PUMP_FADE_SHORT_15M_1H'
 RAMP = dict(tx.S, risk_ramp=dict(ps.DEFAULTS['risk_ramp']), only_a_signals=False,
             streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=True))     # force_stage=None -> автоматический разгон
 
@@ -26,16 +26,16 @@ class ExemptTests(tx.Base):
         return out, st
 
     def test_default_flag(self):
-        self.assertEqual(ps.DEFAULTS['risk_ramp']['exempt_low_priority_models'], [VWAP, WEAK])
+        self.assertEqual(ps.DEFAULTS['risk_ramp']['exempt_low_priority_models'], [VWAP, WEAK, PUMP])
 
     def test_apply_ramp_keeps_two_models_at_1pct_and_halves_others(self):
         e = ps.apply_ramp(RAMP, {'name': 'ramp'})
-        self.assertEqual(e['low_priority_models'], {VWAP: 1.0, WEAK: 1.0})
+        self.assertEqual(e['low_priority_models'], {VWAP: 1.0, WEAK: 1.0, PUMP: 1.0})
         self.assertEqual(e['risk_pct'], 1.0)
         self.assertEqual(e['weighting']['priority_risk_pct'], 1.0)
         # флаг пустой -> прежнее поведение: ×0.5
         off = dict(RAMP, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], exempt_low_priority_models=[]))
-        self.assertEqual(ps.apply_ramp(off, {'name': 'ramp'})['low_priority_models'], {VWAP: 0.5, WEAK: 0.5})
+        self.assertEqual(ps.apply_ramp(off, {'name': 'ramp'})['low_priority_models'], {VWAP: 0.5, WEAK: 0.5, PUMP: 0.5})
 
     def test_sent_signal_of_low_priority_model_has_1pct_in_ramp(self):
         for m in (VWAP, WEAK):
