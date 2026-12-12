@@ -1,0 +1,103 @@
+{
+  "generated_ms": 1797079393738,
+  "source_model": "ROLLING_LAB_VWAP_BALANCED_SHORT_15M",
+  "source_signals": 0,
+  "current_decisions": {},
+  "arms": {
+    "CONTROL": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    },
+    "ENTRY_GUARD": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    },
+    "BOOK": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    },
+    "GUARD_AND_BOOK": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    },
+    "TIME_1H": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    },
+    "TIME_2H": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    },
+    "TIME_4H": {
+      "closed": 0,
+      "net_r": 0,
+      "open": 0,
+      "pending": 0
+    }
+  },
+  "book_statuses": {},
+  "entry_guard": "Maximum entry drift 0.25 signal risk, at least half the initial stop distance",
+  "book_thresholds": {
+    "max_spread_bps": 10,
+    "min_depth_each_side_usdt": 500,
+    "max_sweep_bps": 5,
+    "min_target_to_modeled_cost": 3,
+    "measured_notional_usdt": 100
+  },
+  "max_holding_bars": {
+    "CONTROL": 48,
+    "ENTRY_GUARD": 48,
+    "BOOK": 48,
+    "GUARD_AND_BOOK": 48,
+    "TIME_1H": 4,
+    "TIME_2H": 8,
+    "TIME_4H": 16
+  },
+  "funding_included": false,
+  "book_is_observation_not_fill": true,
+  "live_enabled": false,
+  "paired_against_control": {
+    "ENTRY_GUARD": {
+      "closed_pairs": 0,
+      "control_net_r": 0,
+      "variant_net_r": 0
+    },
+    "BOOK": {
+      "closed_pairs": 0,
+      "control_net_r": 0,
+      "variant_net_r": 0
+    },
+    "GUARD_AND_BOOK": {
+      "closed_pairs": 0,
+      "control_net_r": 0,
+      "variant_net_r": 0
+    },
+    "TIME_1H": {
+      "closed_pairs": 0,
+      "control_net_r": 0,
+      "variant_net_r": 0
+    },
+    "TIME_2H": {
+      "closed_pairs": 0,
+      "control_net_r": 0,
+      "variant_net_r": 0
+    },
+    "TIME_4H": {
+      "closed_pairs": 0,
+      "control_net_r": 0,
+      "variant_net_r": 0
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "created_utc": "2026-12-10T00:00:00+00:00",
+  "target_closed": 15,
+  "variants": {
+    "active/ROLLING_VWAP_REV_SHORT_15M": {
+      "model": "ROLLING_VWAP_REV_SHORT_15M",
+      "source": "active",
+      "first_positive_scan": "2026-12-10T18:24:15.735923+00:00",
+      "initial_closed": 2,
+      "initial_net_r": 1.06988
+    },
+    "all_main/ROLLING_VWAP_REV_SHORT_15M": {
+      "model": "ROLLING_VWAP_REV_SHORT_15M",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-10T18:24:15.735923+00:00",
+      "initial_closed": 2,
+      "initial_net_r": 1.0699
+    },
+    "active/VWAP_RANGE_REV_1H": {
+      "model": "VWAP_RANGE_REV_1H",
+      "source": "active",
+      "first_positive_scan": "2026-12-10T19:09:45.579980+00:00",
+      "initial_closed": 5,
+      "initial_net_r": 0.41304
+    },
+    "all_main/VWAP_RANGE_REV_1H": {
+      "model": "VWAP_RANGE_REV_1H",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-10T19:09:45.579980+00:00",
+      "initial_closed": 5,
+      "initial_net_r": 0.413
+    },
+    "selection/COUNCIL_V3_NO_PRIMARY": {
+      "model": "COUNCIL_V3_NO_PRIMARY",
+      "source": "selection",
+      "first_positive_scan": "2026-12-10T21:40:10.084500+00:00",
+      "initial_closed": 2,
+      "initial_net_r": 0.3317
+    },
+    "active/PUMP_FADE_SHORT_15M_1H": {
+      "model": "PUMP_FADE_SHORT_15M_1H",
+      "source": "active",
+      "first_positive_scan": "2026-12-10T21:55:04.115782+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 2.10678
+    },
+    "all_main/PUMP_FADE_SHORT_15M_1H": {
+      "model": "PUMP_FADE_SHORT_15M_1H",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-10T21:55:04.115782+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 2.1068
+    },
+    "active/OI_PRICE_EXPANSION_PROXY_SHORT_1H": {
+      "model": "OI_PRICE_EXPANSION_PROXY_SHORT_1H",
+      "source": "active",
+      "first_positive_scan": "2026-12-11T00:10:34.350241+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 2.31356
+    },
+    "all_main/OI_PRICE_EXPANSION_PROXY_SHORT_1H": {
+      "model": "OI_PRICE_EXPANSION_PROXY_SHORT_1H",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-11T00:10:34.350241+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 2.3136
+    },
+    "active/OVERSOLD_HL_BREAK_LONG_1H": {
+      "model": "OVERSOLD_HL_BREAK_LONG_1H",
+      "source": "active",
+      "first_positive_scan": "2026-12-11T05:10:19.877590+00:00",
+      "initial_closed": 2,
+      "initial_net_r": 1.02583
+    },
+    "all_main/OVERSOLD_HL_BREAK_LONG_1H": {
+      "model": "OVERSOLD_HL_BREAK_LONG_1H",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-11T05:10:19.877590+00:00",
+      "initial_closed": 2,
+      "initial_net_r": 1.0258
+    },
+    "experiments/MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+      "model": "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
+      "source": "experiments",
+      "first_positive_scan": "2026-12-11T08:11:45.826395+00:00",
+      "initial_closed": 2,
+      "initial_net_r": 0.7744
+    },
+    "active/LIQ_REVERSAL_15M": {
+      "model": "LIQ_REVERSAL_15M",
+      "source": "active",
+      "first_positive_scan": "2026-12-11T10:40:18.375816+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 0.12342
+    },
+    "all_main/LIQ_REVERSAL_15M": {
+      "model": "LIQ_REVERSAL_15M",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-11T10:40:18.375816+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 0.1234
+    },
+    "active/RS_LONG_VS_BTC_DOWN_1H": {
+      "model": "RS_LONG_VS_BTC_DOWN_1H",
+      "source": "active",
+      "first_positive_scan": "2026-12-11T13:11:45.143248+00:00",
+      "initial_closed": 3,
+      "initial_net_r": 0.11308
+    },
+    "all_main/RS_LONG_VS_BTC_DOWN_1H": {
+      "model": "RS_LONG_VS_BTC_DOWN_1H",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-11T13:11:45.143248+00:00",
+      "initial_closed": 3,
+      "initial_net_r": 0.1131
+    },
+    "active/CVD_DIVERGENCE_REV_1H": {
+      "model": "CVD_DIVERGENCE_REV_1H",
+      "source": "active",
+      "first_positive_scan": "2026-12-11T14:12:24.067916+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 2.29308
+    },
+    "all_main/CVD_DIVERGENCE_REV_1H": {
+      "model": "CVD_DIVERGENCE_REV_1H",
+      "source": "all_main",
+      "first_positive_scan": "2026-12-11T14:12:24.067916+00:00",
+      "initial_closed": 1,
+      "initial_net_r": 2.2931
+    }
+  }
+}

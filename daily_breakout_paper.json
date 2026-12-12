@@ -1,0 +1,23 @@
+{
+  "first_day": 1796947200000,
+  "next_day": 1797033600000,
+  "arms": {
+    "swing10": {
+      "open": {},
+      "closed": []
+    },
+    "swing10_slope": {
+      "open": {},
+      "closed": []
+    },
+    "position55": {
+      "open": {},
+      "closed": []
+    },
+    "position55_slope": {
+      "open": {},
+      "closed": []
+    }
+  },
+  "saved_through": 1797033600000
+}

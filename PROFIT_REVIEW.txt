@@ -1,0 +1,28 @@
+ПРОВЕРКА ПОЛОЖИТЕЛЬНЫХ PAPER-ВАРИАНТОВ ДО 15 ЗАКРЫТИЙ
+Отчёт сканера: 2026-12-12T12:43:26.241977+00:00
+Положительный результат при включении в список. Убыточные варианты остаются в отчёте.
+15 закрытий — предварительный разбор. У вариантов бывают общие сделки.
+
+selection / COUNCIL_V3_NO_PRIMARY | 19/15 | R -11.47328 | осталось 0 | REVIEW_READY
+active / OVERSOLD_HL_BREAK_LONG_1H | 22/15 | R 3.69642 | осталось 0 | REVIEW_READY
+active / PUMP_FADE_SHORT_15M_1H | 142/15 | R 20.25342 | осталось 0 | REVIEW_READY
+active / ROLLING_VWAP_REV_SHORT_15M | 55/15 | R -20.03476 | осталось 0 | REVIEW_READY
+active / VWAP_RANGE_REV_1H | 424/15 | R -120.92651 | осталось 0 | REVIEW_READY
+experiments / MTF_LAB_WEEKLY_FLIP_SHORT_1H | 7/15 | R 1.4659 | осталось 8 | COLLECTING
+active / OI_PRICE_EXPANSION_PROXY_SHORT_1H | 7/15 | R -1.89943 | осталось 8 | COLLECTING
+active / RS_LONG_VS_BTC_DOWN_1H | 6/15 | R 0.12554 | осталось 9 | COLLECTING
+active / CVD_DIVERGENCE_REV_1H | 5/15 | R 0.20566 | осталось 10 | COLLECTING
+active / LIQ_REVERSAL_15M | 1/15 | R 0.12342 | осталось 14 | COLLECTING
+all_main / OVERSOLD_HL_BREAK_LONG_1H | 22/15 | R 3.6964 | осталось 0 | HISTORICAL_REFERENCE
+all_main / PUMP_FADE_SHORT_15M_1H | 142/15 | R 20.2534 | осталось 0 | HISTORICAL_REFERENCE
+all_main / ROLLING_VWAP_REV_SHORT_15M | 55/15 | R -20.0348 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VWAP_RANGE_REV_1H | 424/15 | R -120.9265 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_PROXY_SHORT_1H | 7/15 | R -1.8994 | осталось 8 | HISTORICAL_REFERENCE
+all_main / RS_LONG_VS_BTC_DOWN_1H | 6/15 | R 0.1255 | осталось 9 | HISTORICAL_REFERENCE
+all_main / CVD_DIVERGENCE_REV_1H | 5/15 | R 0.2057 | осталось 10 | HISTORICAL_REFERENCE
+all_main / LIQ_REVERSAL_15M | 1/15 | R 0.1234 | осталось 14 | HISTORICAL_REFERENCE
+
+active — действующая исследовательская выборка; selection — варианты отбора портфеля;
+experiments — новые эксперименты; top_trader — отдельный журнал стратегий;
+all_main — историческая справка, исключена из подсчёта прогресса.
+Периоды, цели и моделирование издержек различаются между источниками.
