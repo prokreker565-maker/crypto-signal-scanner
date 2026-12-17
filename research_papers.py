@@ -24,7 +24,10 @@ H1 = 3_600_000
 KLINE = 'https://open-api.bingx.com/openApi/swap/v3/quote/klines'
 LSR_PATH = '/futures/data/globalLongShortAccountRatio'
 N_VWAP, N_DIP, N_C9 = 'VWAP_RANGE_MR_SENS_1H_PAPER', 'MT_M1TREND_D1DIP_1D_PAPER', 'C9S2_RETAIL_VS_TREND_1H_PAPER'
-MODELS = (N_VWAP, N_DIP, N_C9)
+N_ASIA, N_OIF = 'C11S1_ASIA_VWAP_1H_PAPER', 'C12S2_MKT_OI_FLUSH_1H_PAPER'
+MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF)
+OI_PATH = '/futures/data/openInterestHist'
+OI_FILE = 'research_oi_cache.json'
 CORE11 = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'SUI']
 LEDGER_FILE, BARS_FILE, LSR_FILE, SUMMARY_FILE = ('research_paper_log.json', 'research_bars_1h.json',
                                                    'research_lsr_cache.json', 'research_paper_latest.json')
@@ -39,6 +42,10 @@ DEFAULT = {
     'c9s2_retail_vs_trend': {'enabled': True, 'lookback': 720, 'lz': 1.0, 'pz': 0.0, 'tp_sigma': 1.5, 'sl_sigma': 1.5,
                              'max_hold_bars': 72, 'lsr_hosts': ['https://fapi.binance.com'], 'lsr_max_age_h': 1,
                              'lsr_warm_per_run': 12, 'lsr_budget_s': 60, 'lsr_keep': 760, 'lsr_pace_s': 0.1},
+    'c11s1_asia_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 0.3, 'tp_mult': 1.0, 'sl_mult': 1.5,
+                        'entry_hour_max': 4, 'exit_hour': 8, 'max_hold_bars': 24},
+    'c12s2_mkt_oi_flush': {'enabled': True, 'oi_hours': 24, 'oi_drop': 0.05, 'ret_z': 1.0, 'tp_sigma': 1.5, 'sl_sigma': 1.5,
+                           'max_hold_bars': 72, 'oi_hosts': ['https://fapi.binance.com'], 'oi_keep': 60, 'oi_pace_s': 0.1},
 }
 
 
@@ -291,6 +298,114 @@ def signal_c9(g, i, cfg, lx):
             'ind': {'lsr_z': round(info['z'], 4), 'lsr_ratio': round(info['ratio'], 4), 'ret24_z': round(info['r24z'], 4)}}, 'SIGNAL'
 
 
+def signal_asia(g, i, cfg):
+    """-> (dict | None, reason). cycle11_s1.t8(z=1.5, tpf=1.0, er=0.3, xh=8): входы на закрытии баров 00–04 UTC."""
+    c = cfg
+    if (g.t(i) // H1) % 24 > int(c['entry_hour_max']):
+        return None, 'NOT_ASIA_HOUR'
+    if g.c[i] is None:
+        return None, 'NO_BAR'
+    s = sigma_d(g, i)
+    if s is None or s <= 0:
+        return None, 'NO_SIGMA'
+    vw = vwap_n(g, i, int(c['vwap_bars']))
+    if vw is None:
+        return None, 'NO_VWAP'
+    er = er_n(g, i, int(c['er_bars']))
+    if er is None:
+        return None, 'NO_ER'
+    if not er < float(c['er_max']):
+        return None, 'NOT_RANGE'
+    px = g.c[i]
+    dev = (px / vw - 1) / s
+    if dev < -float(c['z']):
+        side = 'LONG'
+    elif dev > float(c['z']):
+        side = 'SHORT'
+    else:
+        return None, 'INSIDE_BAND'
+    dist = abs(vw / px - 1)
+    if not dist > 0:
+        return None, 'NO_DISTANCE'
+    return {'side': side, 'tp_frac': float(c['tp_mult']) * dist, 'sl_frac': float(c['sl_mult']) * dist, 'tp_px': vw, 'sigma_d': s,
+            'max_bars': int(c['max_hold_bars']), 'force_exit_hour': (int(c['exit_hour']) - 1) % 24,
+            'ind': {'vwap24': vw, 'dev_sigma': round(dev, 4), 'er72': round(er, 4)}}, 'SIGNAL'
+
+
+def oi_at(series, ts):
+    """Значение OI на срезе ts (ffill не дальше 3 ч, как _met(...).ffill(limit=3))."""
+    for k in range(4):
+        v = series.get(str(ts - k * H1))
+        if v is not None and v > 0:
+            return float(v)
+    return None
+
+
+def _median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    if not n:
+        return None
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def oi_flush_state(grids, oi, coins, t, cfg):
+    """Рыночное условие c12s2 на баре t (open). -> (lo, info). Бар t ↔ срез OI с timestamp t+1ч (≈ последний 5-мин срез часа в архиве).
+    lo = median ln(OI_t/OI_{t-k}) < -d  И  median ((C_t/C_{t-k} - 1) / σ_дн) < -rz (медианы по доступным монетам)."""
+    k = int(cfg['oi_hours'])
+    mo, mr, ok = [], [], []
+    for s in coins:
+        g = grids.get(s)
+        i = g.idx(t) if g else None
+        if i is None or g.c[i] is None:
+            continue
+        o1 = oi_at(oi.get(s, {}), t + H1)
+        o0 = oi_at(oi.get(s, {}), t + H1 - k * H1)
+        if o1 is not None:
+            ok.append(s)
+            if o0 is not None:
+                mo.append(math.log(o1 / o0))
+        sd = sigma_d(g, i)
+        if i - k >= 0 and g.c[i - k] is not None and sd:
+            mr.append((g.c[i] / g.c[i - k] - 1) / sd)
+    m_oi, m_r = _median(mo), _median(mr)
+    lo = m_oi is not None and m_r is not None and m_oi < -float(cfg['oi_drop']) and m_r < -float(cfg['ret_z'])
+    return lo, {'oi_med': m_oi, 'ret_z_med': m_r, 'ok': ok, 'n_oi': len(mo), 'n_ret': len(mr)}
+
+
+def oi_update(ext, cfg, cache, sym, latest_ts, ctl):
+    """Публичный GET openInterestHist (1h): дополняет кэш sumOpenInterest (в монетах) до latest_ts."""
+    cur = cache.setdefault('v', {}).setdefault(sym, {})
+    if cur and max(int(x) for x in cur) >= latest_ts:
+        return
+    p = {'symbol': sym + 'USDT', 'period': '1h', 'limit': int(cfg['oi_keep'])}
+    last = None
+    for h in cfg['oi_hosts']:
+        try:
+            doc = ext(h + OI_PATH, p)
+        except urllib.error.HTTPError as e:
+            last = 'HTTP_%d' % e.code
+            if e.code in (400, 404):
+                raise LsrError('SYMBOL_UNSUPPORTED')
+            continue
+        except Exception as e:
+            last = type(e).__name__
+            continue
+        if not isinstance(doc, list):
+            last = 'BAD_RESPONSE'
+            continue
+        ctl['requests'] += 1
+        for r in doc:
+            try:
+                cur[str(int(r['timestamp']))] = float(r['sumOpenInterest'])
+            except (KeyError, TypeError, ValueError):
+                continue
+        for x in sorted(cur, key=int)[:-int(cfg['oi_keep'])]:
+            del cur[x]
+        return
+    raise LsrError(last or 'NO_HOST')
+
+
 # ---------------------------------------------------------------- exits
 def _result(row, v, t, px, reason, bars, cfg):
     sign = 1 if row['side'] == 'LONG' else -1
@@ -329,6 +444,9 @@ def step_bar(row, v, b, cfg):
     if age >= row['max_bars']:
         _result(row, v, b['t'] + H1, b['c'], 'time_exit', age, cfg)
         return True
+    if row.get('force_exit_hour') is not None and (b['t'] // H1) % 24 == row['force_exit_hour']:
+        _result(row, v, b['t'] + H1, b['c'], 'session_exit', age, cfg)      # принудительный выход на закрытии бара 07:00 UTC
+        return True
     return False
 
 
@@ -364,7 +482,8 @@ def make_row(model, sym, frame, sig, g, i, now_ms, core11):
             'signal_open_ms': t, 'entry_t': t + H1, 'entry': entry, 'stop': stop, 'take': take, 'sl_frac': sig['sl_frac'],
             'max_bars': sig['max_bars'], 'sigma_d': sig['sigma_d'], 'in_core11': sym in core11, 'status': 'open',
             'registered_at_ms': now_ms, 'late_bars': max(0, (now_ms - (t + H1)) // H1), 'ind': sig['ind'],
-            'ib': dict(base), 'co': dict(base), 'source': 'BingX'}
+            'ib': dict(base), 'co': dict(base), 'source': 'BingX',
+            **({'force_exit_hour': sig['force_exit_hour']} if sig.get('force_exit_hour') is not None else {})}
 
 
 # ---------------------------------------------------------------- Binance L/S ratio (public GET)
@@ -566,8 +685,11 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
     def exited_on_bar(model, sym, t):
         return any(r['strategy'] == model and r['symbol'] == sym and r['ib'].get('exit_t') == t + H1 for r in trades)
 
-    for model, key in ((N_VWAP, 'vwap_range_mr_sens'), (N_DIP, 'mt_m1trend_d1dip'), (N_C9, 'c9s2_retail_vs_trend')):
-        mc = dict(c[key])
+    oi_cache = load_json(os.path.join(root, OI_FILE), {})
+    coins = [x for x in c['core11']]
+    for model, key in ((N_VWAP, 'vwap_range_mr_sens'), (N_DIP, 'mt_m1trend_d1dip'), (N_C9, 'c9s2_retail_vs_trend'),
+                       (N_ASIA, 'c11s1_asia_vwap'), (N_OIF, 'c12s2_mkt_oi_flush')):
+        mc = dict(c.get(key) or DEFAULT[key])
         if not mc.get('enabled', True):
             continue
         mc.setdefault('cost_a_each_side', c['cost_a_each_side'])
@@ -581,8 +703,16 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
             continue
         info['new_bar'] = last_closed
         n_entries = 0
+        if model == N_OIF:
+            for t in bars_todo:
+                n_entries += _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar,
+                                      trades, ids, now_ms, core11, sleep)
+                prog[model] = t
+            info['entries'][model] = n_entries
+            continue
+        model_syms = coins if model == N_ASIA else syms          # c11s1 — как в исследовании, только 11 монет
         for t in bars_todo:
-            for s in syms:
+            for s in model_syms:
                 g = grids.get(s)
                 if g is None:
                     skip(model, 'NO_DATA')
@@ -597,6 +727,8 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                     sig, why = signal_vwap(g, i, mc)
                 elif model == N_DIP:
                     sig, why = signal_dip(g, i, mc)
+                elif model == N_ASIA:
+                    sig, why = signal_asia(g, i, mc)
                 else:
                     sig, why = None, None
                     # дешёвый префильтр без сети: тренд + откат по 24ч-доходности
@@ -678,13 +810,70 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
         save_json(os.path.join(root, LEDGER_FILE), ledger)
         save_json(os.path.join(root, BARS_FILE), cache)
         save_json(os.path.join(root, LSR_FILE), lsr_cache)
+        save_json(os.path.join(root, OI_FILE), oi_cache)
         save_json(os.path.join(root, SUMMARY_FILE), {'updated_ms': now_ms, 'summary': summ, 'skips': skips,
-                                                      'lsr_blocked': info.get('lsr_blocked')})
+                                                      'lsr_blocked': info.get('lsr_blocked'), 'oi_blocked': info.get('oi_blocked'),
+                                                      'oi_status': info.get('oi_status'), 'oi_flush': info.get('oi_flush')})
     except OSError as e:
         info['errors'].append('save_' + type(e).__name__)
     info['summary'] = {m: {'total': summ[m]['total'], 'open': summ[m]['ALL']['intrabar']['n_open']} for m in MODELS}
     info['seconds'] = round(time.time() - t0, 1)
     return info
+
+
+def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar, trades, ids, now_ms, core11, sleep):
+    """c12s2_mkt_oi_flush на баре t: при появлении условия — LONG по всем 11 монетам с данными (цена и OI)."""
+    model = N_OIF
+    if info.get('oi_blocked'):
+        skip(model, 'OI_' + info['oi_blocked'])
+        return 0
+    for s in coins:
+        try:
+            oi_update(ext, mc, oi_cache, s, t + H1, ctl)
+            sleep(float(mc['oi_pace_s']))
+        except LsrError as e:
+            if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
+                info['oi_blocked'] = str(e)
+                info['oi_status'] = 'BLOCKED_' + str(e)
+                skip(model, 'OI_' + str(e))
+                return 0
+            info.setdefault('oi_errors', []).append(s + ':' + str(e))
+        except Exception as e:
+            info.setdefault('oi_errors', []).append(s + ':' + type(e).__name__)
+    info['oi_status'] = 'OK'
+    lo, st = oi_flush_state(grids, oi_cache.get('v', {}), coins, t, mc)
+    lo_prev, _ = oi_flush_state(grids, oi_cache.get('v', {}), coins, t - H1, mc)
+    info['oi_flush'] = {'oi_med': None if st['oi_med'] is None else round(st['oi_med'], 4),
+                        'ret_z_med': None if st['ret_z_med'] is None else round(st['ret_z_med'], 3), 'n_oi': st['n_oi']}
+    if st['oi_med'] is None:
+        skip(model, 'NO_OI')
+        return 0
+    if not lo:
+        skip(model, 'NO_FLUSH')
+        return 0
+    if lo_prev:
+        skip(model, 'NOT_ONSET')
+        return 0
+    n = 0
+    for s in st['ok']:
+        g = grids[s]
+        i = g.idx(t)
+        if open_now(model, s) or exited_on_bar(model, s, t):
+            continue
+        sd = sigma_d(g, i)
+        if not sd:
+            skip(model, 'NO_SIGMA')
+            continue
+        sig = {'side': 'LONG', 'tp_frac': float(mc['tp_sigma']) * sd, 'sl_frac': float(mc['sl_sigma']) * sd, 'tp_px': None,
+               'sigma_d': sd, 'max_bars': int(mc['max_hold_bars']),
+               'ind': {'oi_med_24h': round(st['oi_med'], 5), 'ret_z_med_24h': round(st['ret_z_med'], 4)}}
+        row = make_row(model, s, '1h', sig, g, i, now_ms, core11)
+        if row['id'] in ids:
+            continue
+        trades.append(row)
+        ids.add(row['id'])
+        n += 1
+    return n
 
 
 def scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sleep):

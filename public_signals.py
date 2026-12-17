@@ -144,7 +144,12 @@ DEFAULTS = {
                         'c9s2_retail_vs_trend': {'enabled': True, 'lookback': 720, 'lz': 1.0, 'pz': 0.0, 'tp_sigma': 1.5,
                                                  'sl_sigma': 1.5, 'max_hold_bars': 72, 'lsr_hosts': ['https://fapi.binance.com'],
                                                  'lsr_max_age_h': 1, 'lsr_warm_per_run': 12, 'lsr_budget_s': 60,
-                                                 'lsr_keep': 760, 'lsr_pace_s': 0.1}},
+                                                 'lsr_keep': 760, 'lsr_pace_s': 0.1},
+                        'c11s1_asia_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 0.3, 'tp_mult': 1.0,
+                                            'sl_mult': 1.5, 'entry_hour_max': 4, 'exit_hour': 8, 'max_hold_bars': 24},
+                        'c12s2_mkt_oi_flush': {'enabled': True, 'oi_hours': 24, 'oi_drop': 0.05, 'ret_z': 1.0, 'tp_sigma': 1.5,
+                                               'sl_sigma': 1.5, 'max_hold_bars': 72, 'oi_hosts': ['https://fapi.binance.com'],
+                                               'oi_keep': 60, 'oi_pace_s': 0.1}},
     # ступени риска от эквити BingX (после разгона): <100$ → 2%, 100–150$ → 2.5%, >150$ → 3%; просадка ≥15% от пика → на ступень ниже.
     # Пик восстанавливается в памяти из истории дохода BingX (GET) и никуда не сохраняется; нет истории → нижняя ступень.
     'equity_tiers': {'enabled': False, 'bounds_usd': [100.0, 150.0], 'risk_pct': [2.0, 2.5, 3.0], 'drawdown_step_down_pct': 15.0,

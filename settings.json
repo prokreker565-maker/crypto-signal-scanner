@@ -391,6 +391,32 @@
       "lsr_budget_s": 60,
       "lsr_keep": 760,
       "lsr_pace_s": 0.1
+    },
+    "c11s1_asia_vwap": {
+      "enabled": true,
+      "vwap_bars": 24,
+      "z": 1.5,
+      "er_bars": 72,
+      "er_max": 0.3,
+      "tp_mult": 1.0,
+      "sl_mult": 1.5,
+      "entry_hour_max": 4,
+      "exit_hour": 8,
+      "max_hold_bars": 24
+    },
+    "c12s2_mkt_oi_flush": {
+      "enabled": true,
+      "oi_hours": 24,
+      "oi_drop": 0.05,
+      "ret_z": 1.0,
+      "tp_sigma": 1.5,
+      "sl_sigma": 1.5,
+      "max_hold_bars": 72,
+      "oi_hosts": [
+        "https://fapi.binance.com"
+      ],
+      "oi_keep": 60,
+      "oi_pace_s": 0.1
     }
   },
   "equity_tiers": {
