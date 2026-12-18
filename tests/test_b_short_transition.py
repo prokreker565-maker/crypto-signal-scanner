@@ -25,20 +25,19 @@ class BShortTransitionTests(unittest.TestCase):
 
     def test_defaults(self):
         c = ps.DEFAULTS['b_short_transition']
-        self.assertEqual((c['enabled'], c['regimes'], c['risk_cap_pct'], c['max_leverage']), (True, ['TRANSITION'], 1.0, 5))
+        self.assertEqual((c['enabled'], c['regimes'], c['risk_cap_pct'], c['max_leverage']), (True, ['TRANSITION'], 10.0, 15))
 
     def test_b_short_in_transition_is_sent_with_cap_and_label(self):
         (notes, rep), st = self.run_prepare([row(rid='b1')])
         self.assertEqual(len(notes), 1)
         text = notes[0][1]
-        self.assertIn('[B · TRANSITION · риск 1%]', text)
+        self.assertIn('[B · TRANSITION · риск 10%]', text)
         self.assertIn('SHORT', text)
         self.assertIn('Исключение: грейд B', text)
         sent = st['public_signals']['sent']['b1'] if 'public_signals' in st else None
-        # риск не выше 1% (вес модели 2% урезан до 1%)
-        self.assertIn('риск с комиссией $0.80 (1.00%)', text)
-        self.assertIn('маржа 5×', text)
-        self.assertNotIn('10×', text)
+        # с 18.12.2026 риск 10% (потолок исключения B-TRANSITION тоже 10%)
+        self.assertIn('риск с комиссией $2.00 (10.00%)', text)
+        self.assertIn('маржа 15×', text)
 
     def test_counts_toward_daily_cap_and_book(self):
         s2 = dict(SA, max_signals_per_day=1)
@@ -79,14 +78,14 @@ class BShortTransitionTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare([row(rid='b1')], settings=s2)
         text = notes[0][1]
         self.assertIn('[B · TRANSITION · риск 0.5%]', text)
-        self.assertIn('риск с комиссией $0.40 (0.50%)', text)
+        self.assertIn('риск с комиссией $0.10 (0.50%)', text)
         self.assertNotIn('5×', text.split('Плечо')[1].split('\n')[0])
 
     def test_regimes_configurable(self):
         s2 = dict(SA, b_short_transition=dict(ps.DEFAULTS['b_short_transition'], regimes=['TRANSITION', 'RANGE']))
         (notes, rep), st = self.run_prepare([row(rid='b1')], regime='RANGE', settings=s2)
         self.assertEqual(len(notes), 1)
-        self.assertIn('[B · RANGE · риск 1%]', notes[0][1])
+        self.assertIn('[B · RANGE · риск 10%]', notes[0][1])
 
     def closed(self, n, r):
         ts = NOW - 3_600_000
@@ -99,11 +98,11 @@ class BShortTransitionTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare([row(rid='b1', symbol='NEW')], state=self.closed(3, -0.5))
         self.assertEqual([k for k, _ in notes if k.startswith('PUBLIC_SIGNAL')], [])
         self.assertEqual(rep['protection_tier'], 'STOP')
-        # −2%: риск ×0.5 (из 2%→1%), не выше cap
+        # −2%: дневная защита режет риск ×0.5 (10%→5%), не выше cap
         (notes, rep), st = self.run_prepare([row(rid='b1', symbol='NEW')], state=self.closed(1, -1.0))
         sig = [t for k, t in notes if k.startswith('PUBLIC_SIGNAL')]
         self.assertEqual(len(sig), 1)
-        self.assertIn('[B · TRANSITION · риск 1%]', sig[0])
+        self.assertIn('[B · TRANSITION · риск 5%]', sig[0])
         self.assertIn('Защита: риск ×0.5', sig[0])
 
 

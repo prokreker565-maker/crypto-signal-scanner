@@ -23,22 +23,21 @@ def sent_risk(st):
 class HalfRiskTests(unittest.TestCase):
     def test_settings(self):
         s = ps.load_settings()
-        self.assertEqual(s['low_priority_models'][RV], 0.5)
-        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 1.0)
-        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 1.0)
+        self.assertEqual(s['low_priority_models'][RV], 10.0)
+        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 10.0)
+        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 10.0)
 
     def _check(self, notes, st, b_tag=False):
         sig = [n for n in notes if n[0].startswith('PUBLIC_SIGNAL')]
         self.assertEqual(len(sig), 1)
         t = sig[0][1]
-        self.assertIn('вес 0.5% риска', t)
-        self.assertNotIn('вес 1% риска', t)
+        self.assertIn('вес 10% риска', t)
         if b_tag:
-            self.assertIn('риск 0.5%', t)
+            self.assertIn('риск 10%', t)
         r = sent_risk(st)
         self.assertEqual(len(r), 1)
-        self.assertLessEqual(r[0], 0.5 + 1e-3)
-        self.assertGreater(r[0], 0.45)
+        self.assertLessEqual(r[0], 10.0 + 1e-3)
+        self.assertGreater(r[0], 9.5)
 
     def test_stage1_grade_a(self):
         with grade('A'):

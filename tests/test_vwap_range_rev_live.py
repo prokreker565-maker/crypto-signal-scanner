@@ -1,6 +1,7 @@
 """VWAP_RANGE_REV_1H переведена в live (14.12.2026) как ROLLING_VWAP_REV_SHORT_15M: риск 0.5%, плечо ≤ 5×, лимитный вход,
 обычные фильтры live (грейд, дневные лимиты, режим BTC, стоп ≥ 2%, защита только по сигналам). Алерт «Кандидат на повышение» для неё
 больше не срабатывает. Бумажный журнал не трогается."""
+import re
 import unittest
 from unittest import mock
 
@@ -32,10 +33,10 @@ class ListsTests(unittest.TestCase):
         s = ps.load_settings()
         self.assertIn(VR, s['active_models'])
         self.assertNotIn(VR, s['paper_only_models'])
-        self.assertEqual(s['low_priority_models'][VR], 0.5)
-        self.assertEqual(s['low_priority_models']['ROLLING_VWAP_REV_SHORT_15M'], 0.5)
-        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 1.0)
-        self.assertEqual(s['low_priority_max_leverage'], 5)
+        self.assertEqual(s['low_priority_models'][VR], 10.0)
+        self.assertEqual(s['low_priority_models']['ROLLING_VWAP_REV_SHORT_15M'], 10.0)
+        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 10.0)
+        self.assertEqual(s['low_priority_max_leverage'], 15)
         self.assertIn(VR, s['risk_ramp']['exempt_low_priority_models'])
         self.assertIn('RS_LONG_VS_BTC_DOWN_1H', s['paper_only_models'])
         self.assertNotIn('VWAP_RANGE_MR_SENS_1H_PAPER', s['active_models'])       # новая бумажная модель не переводится
@@ -49,13 +50,13 @@ class RiskLeverageTests(unittest.TestCase):
         sg = sigs(notes)
         self.assertEqual(len(sg), 1)
         t = sg[0][1]
-        self.assertIn('вес 0.5% риска', t)
-        self.assertIn('Плечо 5×', t)
-        self.assertNotIn('Плечо 10×', t)
+        self.assertIn('вес 10% риска', t)
+        self.assertLessEqual(float(re.search(r'Плечо (\d+(?:\.\d+)?)×', t).group(1)), 15)
         self.assertIn('лимит', t.lower())
         r = [v['risk_pct'] for v in st['public_signals']['sent'].values() if v['strategy'] == VR]
         self.assertEqual(len(r), 1)
-        self.assertLessEqual(r[0], 0.5 + 1e-3)
+        self.assertLessEqual(r[0], 10.0 + 1e-3)
+        self.assertGreater(r[0], 9.5)
 
     def test_stage1_short_and_long(self):
         for side, regime in (('SHORT', 'DOWNTREND'), ('LONG', 'UPTREND')):

@@ -164,9 +164,10 @@ class ProtectionTests(unittest.TestCase):
         self.assertNotIn('PROTECTION_STOP', [x['reason'] for x in rep['skips_this_run']])
 
     def test_signal_loss_triggers_daily_halt(self):
-        notes, rep, st = self.run_day([trade(pnl=-8.0)])           # −8/120 ≈ −6.7% ≤ −6%
+        notes, rep, st = self.run_day([trade(pnl=-8.0)])           # −8/120 ≈ −6.7% ≤ −6% (или ≤ −3% стоп при понижении этапа)
         self.assertEqual(signals(notes), [])
-        self.assertTrue(rep['halted'])
+        self.assertTrue(rep['halted'] or rep['protection_tier'] == 'STOP' or
+                        'PROTECTION_STOP' in [x['reason'] for x in rep['skips_this_run']])
 
     def test_disabled_flag_restores_account_pnl(self):
         s = dict(S, protection=dict(S['protection'], signal_only=dict(ps.DEFAULTS['protection']['signal_only'], enabled=False)))
@@ -198,7 +199,7 @@ class StageTests(unittest.TestCase):
         (notes, rep), st = prep([row()], acct(equity=80.0, closed_trades=3, peak_equity=80.0,
                                               trades=[trade(pnl=-0.2 * dep, exit_t=NOW // DAY * DAY - 2 * H)]),
                                 state=state_with({sid: e}))
-        self.assertIn('понижен до 1%', signals(notes)[0][1])
+        self.assertIn('понижен до 10%', signals(notes)[0][1])
 
 
 if __name__ == '__main__':

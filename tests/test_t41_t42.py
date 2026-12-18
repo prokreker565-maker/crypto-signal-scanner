@@ -315,10 +315,10 @@ def sz(grade=None, stop_pct=3.0, max_lev=10, deposit=200.0, risk_pct=2.0, side='
 
 class LeverageTests(unittest.TestCase):
     def test_grade_caps(self):
-        self.assertEqual(ps.leverage_max(ps.DEFAULTS, 'A'), 10)
-        self.assertEqual(ps.leverage_max(ps.DEFAULTS, 'B'), 5)
-        self.assertEqual(ps.leverage_max(ps.DEFAULTS, 'C'), 5)
-        self.assertEqual(ps.leverage_max(ps.DEFAULTS, None), 5)
+        self.assertEqual(ps.leverage_max(ps.DEFAULTS, 'A'), 15)
+        self.assertEqual(ps.leverage_max(ps.DEFAULTS, 'B'), 15)
+        self.assertEqual(ps.leverage_max(ps.DEFAULTS, 'C'), 15)
+        self.assertEqual(ps.leverage_max(ps.DEFAULTS, None), 15)
 
     def test_liquidation_formula_long_short(self):
         r = sz(side='SHORT', stop_pct=3.0, max_lev=10)
@@ -380,11 +380,11 @@ class LeverageIntegration(Base):
         (notes, rep), st = self.run_prepare([r], market=mk, settings=dict(S, deposit_usd=100.0, risk_pct=12.0))
         a = self.sig(notes)[0][1]
         self.assertIn('[A]', a)
-        self.assertIn('Плечо 10× (изолированная)', a)
+        self.assertIn('Плечо 15× (изолированная)', a)
         (notes, rep), st = self.run_prepare([r], settings=dict(S, deposit_usd=100.0, risk_pct=12.0))
         b = self.sig(notes)[0][1]
         self.assertIn('[B]', b)
-        self.assertIn('Плечо 5× (изолированная)', b)
+        self.assertIn('Плечо 15× (изолированная)', b)
 
 
 if __name__ == '__main__':

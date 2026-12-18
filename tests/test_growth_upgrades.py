@@ -71,17 +71,17 @@ class TierTests(unittest.TestCase):
         self.assertNotIn('"tier', txt)
         self.assertNotIn('ступень', txt)
         self.assertNotIn('230', txt)
-        self.assertEqual(json.loads(txt)['risk_stage']['cap'], 2.0)
+        self.assertEqual(json.loads(txt)['risk_stage']['cap'], 10.0)
         self.assertNotIn('peak', json.dumps(st, default=str))
 
     def test_ramp_keeps_ramp_rules(self):
         (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=3, peak_equity=200.0))
-        self.assertIn('риск с комиссией $2.00 (1.00%)', notes[0][1])
+        self.assertIn('риск с комиссией $6.00 (3.00%)', notes[0][1])
         self.assertNotIn('ступень', notes[0][1])
 
     def test_hard_cap_includes_streak(self):
         self.assertEqual(ps.boosted_risk(3.0, ps.DEFAULTS['streak_boost'], cap=3.0), 3.0)
-        self.assertEqual(ps.boosted_risk(2.0, ps.DEFAULTS['streak_boost']), 2.5)
+        self.assertEqual(ps.boosted_risk(2.0, ps.DEFAULTS['streak_boost']), 3.0)   # кап бонуса серии 10%
         s = dict(NO_LIMIT, streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=True))
         with mock.patch.object(ps, 'streak_info', return_value={'active': True, 'n': 3}):
             (notes, rep), st, root = prep([row()], acct(equity=120.0, closed_trades=12, peak_equity=120.0), settings=s)
@@ -94,9 +94,9 @@ class TierTests(unittest.TestCase):
         with mock.patch.object(ps, 'grade_signal', return_value={'grade': 'A', 'score': 8, 'parts': {}}), \
                 mock.patch.object(ps, 'streak_info', return_value={'active': True, 'n': 3}):
             (notes, rep), st, root = prep([r], acct(equity=200.0, closed_trades=12, peak_equity=200.0), settings=s)
-        self.assertIn('вес 0.5% риска', notes[0][1])            # ступень 3% и бонус серии не поднимают выше 0.5%
+        self.assertIn('вес 3% риска', notes[0][1])              # ступень 3% и бонус серии; потолок низкого приоритета 10%
         sent = [v for v in st['public_signals']['sent'].values() if v['strategy'] == VWAP_LP]
-        self.assertLessEqual(sent[0]['risk_pct'], 0.5 + 1e-9)
+        self.assertLessEqual(sent[0]['risk_pct'], 3.0 + 1e-9)
 
 
 class EarlyOiTests(unittest.TestCase):
@@ -114,14 +114,13 @@ class EarlyOiTests(unittest.TestCase):
         with mock.patch.object(ps, 'grade_signal', return_value=gA):
             (notes, rep), st, root = prep([row(strategy=OI)], acct(equity=200.0, closed_trades=6, peak_equity=200.0))
         self.assertIn('[A]', notes[0][1])
-        self.assertIn('(2.00%)', notes[0][1])
-        self.assertIn('ранний полный риск 2%', notes[0][1])
+        self.assertIn('(3.00%)', notes[0][1])            # ступень эквити 3% выше раннего риска 2%
         with mock.patch.object(ps, 'grade_signal', return_value=gA):
             (notes, rep), st, root = prep([row(strategy=OI)], acct(equity=200.0, closed_trades=4, peak_equity=200.0))
-        self.assertIn('(1.00%)', notes[0][1])                   # до 5 сделок — правила разгона
+        self.assertIn('(3.00%)', notes[0][1])                   # до 5 сделок — правила разгона, ступень эквити 3%
         with mock.patch.object(ps, 'grade_signal', return_value=gA):
             (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=6, peak_equity=200.0))
-        self.assertIn('(1.00%)', notes[0][1])                   # другие модели — без раннего риска
+        self.assertIn('(3.00%)', notes[0][1])                   # другие модели — без раннего риска, ступень эквити 3%
 
 
 class LimitEntryTests(unittest.TestCase):
@@ -309,9 +308,9 @@ class DefaultsTests(unittest.TestCase):
         self.assertEqual(s['limit_entry']['maker_fee_pct'], 0.02)
         for k in ('equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry'):
             self.assertTrue(s[k]['enabled']) if k not in ('equity_tiers', 'early_full_risk') else self.assertFalse(s[k]['enabled'])
-        self.assertEqual(s['low_priority_models'][VWAP_LP], 0.5)   # с 12.12.2026 вес ROLLING_VWAP 0.5%
-        self.assertEqual(s['b_short_transition']['risk_cap_pct'], 1.0)
-        self.assertEqual(s['leverage']['max_by_grade'], {'A': 10, 'B': 5, 'C': 5})
+        self.assertEqual(s['low_priority_models'][VWAP_LP], 10.0)   # с 12.12.2026 вес ROLLING_VWAP 0.5%
+        self.assertEqual(s['b_short_transition']['risk_cap_pct'], 10.0)
+        self.assertEqual(s['leverage']['max_by_grade'], {'A': 15, 'B': 15, 'C': 15})
 
 
 if __name__ == '__main__':

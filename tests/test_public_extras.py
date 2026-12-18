@@ -324,24 +324,24 @@ class RiskScaleTests(Base):
     def test_new_risk_constants(self):
         s = ps.load_settings('/nonexistent')
         w = s['weighting']
-        self.assertEqual((s['risk_pct'], s['daily_loss_limit_pct'], s['max_signals_per_day'], s['max_leverage']), (2.0, 6.7, 4, 5))
-        self.assertEqual((w['priority_risk_pct'], w['positive_risk_pct'], w['nonpositive_risk_pct']), (2.0, 1.5, 1.0))
-        self.assertEqual(s['low_priority_models'], {VWAP: 0.5, WEAK: 1.0, 'PUMP_FADE_SHORT_15M_1H': 1.0, 'VWAP_RANGE_REV_1H': 0.5})
+        self.assertEqual((s['risk_pct'], s['daily_loss_limit_pct'], s['max_signals_per_day'], s['max_leverage']), (10.0, 6.7, 4, 15))
+        self.assertEqual((w['priority_risk_pct'], w['positive_risk_pct'], w['nonpositive_risk_pct']), (10.0, 10.0, 10.0))
+        self.assertEqual(s['low_priority_models'], {VWAP: 10.0, WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0})
         w0 = ps.compute_weights([SHORT1, SHORT2, LONG, VWAP, WEAK], {}, None, NOW, s)
-        self.assertEqual([w0[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [2.0, 2.0, 1.5, 0.5, 1.0])
+        self.assertEqual([w0[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [10.0, 10.0, 10.0, 10.0, 10.0])
 
     def test_low_priority_capped_at_1pct_even_when_best(self):
         s = ps.load_settings('/nonexistent')
         res = {m: [{'r': r, 'closed_ms': NOW - i * H} for i, r in enumerate([3.0, -0.5] * 8)] for m in (VWAP, SHORT1)}
         w = ps.compute_weights([SHORT1, VWAP], res, None, NOW, s)
-        self.assertLessEqual(w[VWAP]['risk_pct'], 1.0)
-        self.assertLessEqual(w[SHORT1]['risk_pct'], 2.0)
+        self.assertLessEqual(w[VWAP]['risk_pct'], 10.0)
+        self.assertLessEqual(w[SHORT1]['risk_pct'], 10.0)
 
     def test_sizing_at_2pct(self):
         z = ps.size_position(100.0, 103.0, 'SHORT', S, None)
-        self.assertAlmostEqual(z['risk_usd'], 1.6)
-        self.assertAlmostEqual(z['notional'], 50.0, places=1)       # 1.6 / (3% + 0.2%)
-        self.assertLessEqual(z['notional'], 400)
+        self.assertAlmostEqual(z['risk_usd'], 2.0)                       # 10% от $20
+        self.assertAlmostEqual(z['notional'], 62.5, places=1)       # 2.0 / (3% + 0.2%)
+        self.assertLessEqual(z['notional'], 20 * 15)
 
     def test_daily_halt_at_minus_6_7pct(self):
         def sent(n):
@@ -398,47 +398,47 @@ class RampTests(Base):
         e = ps.apply_ramp(self.RAMP, {'name': 'ramp'})
         w = e['weighting']
         self.assertEqual((e['risk_pct'], w['priority_risk_pct'], w['positive_risk_pct'], w['nonpositive_risk_pct']),
-                         (1.0, 1.0, 0.75, 0.5))
-        self.assertEqual(w['default_risk_pct'], {LONG: 0.75})
-        self.assertEqual(w['default_risk_pct_other'], 1.0)
-        self.assertEqual(e['low_priority_models'], {VWAP: 0.5, WEAK: 1.0, 'PUMP_FADE_SHORT_15M_1H': 1.0, 'VWAP_RANGE_REV_1H': 0.5})   # исключены из рампа (exempt_low_priority_models)
+                         (5.0, 5.0, 5.0, 5.0))
+        self.assertEqual(w['default_risk_pct'], {LONG: 5.0})
+        self.assertEqual(w['default_risk_pct_other'], 5.0)
+        self.assertEqual(e['low_priority_models'], {VWAP: 10.0, WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0})   # исключены из рампа (exempt_low_priority_models)
         f = ps.apply_ramp(self.RAMP, {'name': 'full'})
-        self.assertEqual((f['risk_pct'], f['weighting']['positive_risk_pct'], f['low_priority_models'][VWAP]), (2.0, 1.5, 0.5))
+        self.assertEqual((f['risk_pct'], f['weighting']['positive_risk_pct'], f['low_priority_models'][VWAP]), (10.0, 10.0, 10.0))
 
     def test_ramp_signal_risk_and_stage_line(self):
         (notes, rep), st = self.run_prepare([row()], state=self.state(3), settings=self.RAMP)
         text = notes[0][1]
-        self.assertIn('риск с комиссией $0.80 (1.00%)', text)
-        self.assertIn('вес 1% риска', text)
-        self.assertIn('Этап: разгон 3/10, риск до 1%', text)
+        self.assertIn('риск с комиссией $1.00 (5.00%)', text)
+        self.assertIn('вес 5% риска', text)
+        self.assertIn('Этап: разгон 3/10, риск до 5%', text)
         self.assertEqual(rep['risk_stage']['name'], 'ramp')
 
     def test_ramp_default_weights_per_model(self):
         (notes, rep), st = self.run_prepare([], state=self.state(0), settings=self.RAMP)
         w = st['public_signals']['weights']['models']
-        self.assertEqual([w[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [1.0, 1.0, 0.75, 0.5, 1.0])
+        self.assertEqual([w[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [5.0, 5.0, 5.0, 5.0, 5.0])
 
     def test_full_stage_after_ten_closed(self):
         (notes, rep), st = self.run_prepare([row()], state=self.state(10), settings=self.RAMP)
         text = notes[0][1]
-        self.assertIn('риск с комиссией $1.60 (2.00%)', text)
+        self.assertIn('риск с комиссией $2.00 (10.00%)', text)
         self.assertIn('Этап: полный риск', text)
         w = st['public_signals']['weights']['models']
-        self.assertEqual([w[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [2.0, 2.0, 1.5, 0.5, 1.0])
+        self.assertEqual([w[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [10.0, 10.0, 10.0, 10.0, 10.0])
 
     def test_switch_recomputes_weights_between_runs(self):
         state = self.state(9)
         (notes, rep), state = self.run_prepare([], state=state, settings=self.RAMP)
-        self.assertEqual(state['public_signals']['weights']['models'][SHORT1]['risk_pct'], 1.0)
+        self.assertEqual(state['public_signals']['weights']['models'][SHORT1]['risk_pct'], 5.0)
         state['public_signals']['sent']['c0b'] = dict(state['public_signals']['sent']['c0'], symbol='C0B')   # 10-я закрытая
         (notes, rep), state = self.run_prepare([], state=state, settings=self.RAMP)
         self.assertEqual(rep['risk_stage']['name'], 'full')
-        self.assertEqual(state['public_signals']['weights']['models'][SHORT1]['risk_pct'], 2.0)
+        self.assertEqual(state['public_signals']['weights']['models'][SHORT1]['risk_pct'], 10.0)
 
     def test_force_full_with_no_closed_trades(self):
         s = dict(self.RAMP, risk_ramp=dict(self.RAMP['risk_ramp'], force_stage='full'))
         (notes, rep), st = self.run_prepare([row()], state=self.state(0), settings=s)
-        self.assertIn('риск с комиссией $1.60 (2.00%)', notes[0][1])
+        self.assertIn('риск с комиссией $2.00 (10.00%)', notes[0][1])
 
     def test_daily_loss_limit_is_6_7pct_in_both_stages(self):
         for n_closed, risk, losses, halted in ((3, 1.0, 7, True), (3, 1.0, 6, False), (12, 2.0, 4, True), (12, 2.0, 3, False)):
