@@ -177,3 +177,8 @@
 - В `research_papers.py` добавлены бумажные модели C11S1_ASIA_VWAP_1H_PAPER и C12S2_MKT_OI_FLUSH_1H_PAPER (блоки `c11s1_asia_vwap` / `c12s2_mkt_oi_flush` с `enabled` в `research_papers`). Журнал и сводка — те же `research_paper_log.json` / `research_paper_latest.json`; новый публичный кэш `research_oi_cache.json` (sumOpenInterest по 11 монетам). Telegram, live-модели, grade, риск, защита, majors-only и список пар не менялись; `schedule:` не добавлялся.
 - Только публичный GET Binance `/futures/data/openInterestHist` (1h). При HTTP 451/403/429/418 — `oi_status=BLOCKED_HTTP_xxx`, пропуск `OI_HTTP_xxx` в `skips`, без входов и без повторных запросов в этом запуске.
 - Тесты: `tests/test_research_papers_t24.py`.
+
+## OVERSOLD_HL_BREAK_LONG_1H → live (19.12.2026)
+- `active_models` + OVERSOLD_HL_BREAK_LONG_1H, `paper_only_models` − OVERSOLD_HL_BREAK_LONG_1H, `low_priority_models` 10.0, `exempt_low_priority_models` (`public_signals.py` DEFAULTS и `settings.json`). Риск 10%, плечо ≤ 15×.
+- `block_btc_4h_regimes_long`, majors-only, список пар, новостные правила, пороги дневной защиты и риск других моделей не менялись; `schedule:` не добавлялся; ордеров нет.
+- Тесты: новый `tests/test_oversold_hl_live.py`; обновлены ожидания в `test_new_longs.py`, `test_low_priority_ramp_exempt.py`, `test_public_extras.py`, `test_protection_report.py`.
