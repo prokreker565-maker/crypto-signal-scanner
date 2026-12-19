@@ -1,0 +1,226 @@
+{
+  "version": "ISOLATED_STRATEGY_LAB_V1_20261128",
+  "generated_ms": 1797688417543,
+  "started_ms": 1796912281061,
+  "mode": "ISOLATED_PROSPECTIVE_PAPER",
+  "new_registered": 0,
+  "strategies": {
+    "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+      "registered": 107,
+      "closed": 95,
+      "open": 3,
+      "pending": 0,
+      "invalid": 9,
+      "unverifiable": 0,
+      "win_rate_pct": 22.1,
+      "profit_factor": 0.326,
+      "net_r": -55.53,
+      "max_closed_dd_r": 58.996,
+      "target_closed_paper_signals": 30,
+      "closed_with_timestamped_future_entry": 95,
+      "closed_legacy_unverified_entry": 0,
+      "execution_policy_results": {
+        "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+          "closed": 95,
+          "net_r": -55.530012,
+          "open": 3,
+          "pending": 0
+        }
+      }
+    }
+  },
+  "models": [
+    "ROLLING_LAB_VWAP_BASE_SHORT_15M",
+    "ROLLING_LAB_VWAP_TREND_SHORT_15M",
+    "ROLLING_LAB_VWAP_RETEST_SHORT_15M",
+    "BREAK_LAB_RETEST_LONG_1H",
+    "BREAK_LAB_RETEST_SHORT_1H",
+    "SWEEP_LAB_CONFIRMED_LONG_1H",
+    "SWEEP_LAB_CONFIRMED_SHORT_1H",
+    "BREAK_LAB_NR7_UTC_LONG_1H",
+    "BREAK_LAB_NR7_UTC_SHORT_1H",
+    "MTF_LAB_WEEKLY_FLIP_LONG_1H",
+    "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
+    "SWEEP_LAB_NR7_FAILURE_LONG_1H",
+    "SWEEP_LAB_NR7_FAILURE_SHORT_1H",
+    "ROLLING_LAB_VWAP_4H_BASE_15M",
+    "ROLLING_LAB_VWAP_4H_STRESS_15M",
+    "ROLLING_LAB_VWAP_QUALITY_SHORT_15M",
+    "SWEEP_LAB_BASE_SHORT_1H",
+    "SWEEP_LAB_TREND_SHORT_1H",
+    "SWEEP_LAB_QUALITY_SHORT_1H",
+    "ROLLING_LAB_VWAP_BALANCED_SHORT_15M"
+  ],
+  "funding_included": false,
+  "live_enabled": false,
+  "included_in_main_portfolio": false,
+  "fee_each_side": 0.0005,
+  "slippage_each_side": 0.0005,
+  "vwap_4h_paired_execution": {
+    "signals": 0,
+    "both_closed": 0,
+    "base_net_r": 0,
+    "stress_net_r": 0,
+    "status_pairs": {},
+    "funding_included": false,
+    "slippage_each_side": {
+      "ROLLING_LAB_VWAP_4H_BASE_15M": 0.0005,
+      "ROLLING_LAB_VWAP_4H_STRESS_15M": 0.0015
+    }
+  },
+  "compact_vwap": {
+    "model": "ROLLING_LAB_VWAP_BALANCED_SHORT_15M",
+    "reward_to_stop_ratio": 1.0,
+    "status": "PROSPECTIVE_PAPER_RETEST",
+    "baseline_model": "ROLLING_LAB_VWAP_BASE_SHORT_15M",
+    "source_signal_rules_unchanged": true,
+    "telegram_baseline_replaced": true
+  },
+  "hourly_sweep_entry_policy": {
+    "version": "SWEEP_1H_STRUCTURE_V1",
+    "stop": "Above signal high with 0.1 ATR buffer; at least original ATR stop",
+    "max_signal_range_atr": 2.5,
+    "max_stop_fraction": 0.06,
+    "max_entry_drift_signal_r": 0.25,
+    "min_remaining_stop_risk_ratio": 0.5,
+    "applies_to": "NEW_1H_SWEEP_SHORT_LAB_ROWS",
+    "trend_variant": "Local and BTC closed 1H bearish EMA alignment and falling EMA20"
+  },
+  "short_entry_comparison": {
+    "generated_ms": 1797688417543,
+    "funnel": {
+      "SWEEP_SHORT": {
+        "checked": 28338,
+        "setup": 785,
+        "volume": 339,
+        "risk_candidate": 242,
+        "quality": 133,
+        "trend": 1
+      },
+      "VWAP_SHORT": {
+        "checked": 108780,
+        "setup": 1418,
+        "volume": 421,
+        "risk_candidate": 415,
+        "quality": 226,
+        "trend": 4
+      }
+    },
+    "units": "Unique observed symbol/model/closed-candle; quality and trend are alternative branches",
+    "setups": 0,
+    "retest_states": {},
+    "immediate": {},
+    "retest": {},
+    "paired_closed": 0,
+    "paired_immediate_net_r": 0,
+    "paired_retest_net_r": 0,
+    "retest_window_bars": 3,
+    "fee_each_side": 0.0005,
+    "slippage_each_side": 0.0005,
+    "funding_included": false,
+    "target_net_r": 2,
+    "live_enabled": false
+  },
+  "short_quality_comparison": {
+    "sweep_models": [
+      "SWEEP_LAB_BASE_SHORT_1H",
+      "SWEEP_LAB_TREND_SHORT_1H",
+      "SWEEP_LAB_QUALITY_SHORT_1H"
+    ],
+    "vwap_models": [
+      "ROLLING_LAB_VWAP_BASE_SHORT_15M",
+      "ROLLING_LAB_VWAP_TREND_SHORT_15M",
+      "ROLLING_LAB_VWAP_QUALITY_SHORT_15M"
+    ],
+    "trend_filter": "Closed local 1H EMA20 below EMA50, close below EMA20",
+    "quality_volume_ratio": 1.5,
+    "quality_close_fraction_max": 0.35,
+    "sweep_upper_wick_fraction_min": 0.4,
+    "validation": "PROSPECTIVE_UNVALIDATED",
+    "baseline_targets_net_r": 2,
+    "fee_each_side": 0.0005,
+    "slippage_each_side": 0.0005
+  },
+  "slippage_overrides_by_model": {
+    "ROLLING_LAB_VWAP_4H_BASE_15M": 0.0005,
+    "ROLLING_LAB_VWAP_4H_STRESS_15M": 0.0015
+  },
+  "by_btc_1h_regime": {
+    "UP": {
+      "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+        "registered": 26,
+        "closed": 21,
+        "open": 3,
+        "pending": 0,
+        "invalid": 2,
+        "unverifiable": 0,
+        "win_rate_pct": 4.8,
+        "profit_factor": 0.017,
+        "net_r": -24.1022,
+        "max_closed_dd_r": 24.1022,
+        "target_closed_paper_signals": 30,
+        "closed_with_timestamped_future_entry": 21,
+        "closed_legacy_unverified_entry": 0,
+        "execution_policy_results": {
+          "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+            "closed": 21,
+            "net_r": -24.102175,
+            "open": 3,
+            "pending": 0
+          }
+        }
+      }
+    },
+    "DOWN": {
+      "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+        "registered": 50,
+        "closed": 48,
+        "open": 0,
+        "pending": 0,
+        "invalid": 2,
+        "unverifiable": 0,
+        "win_rate_pct": 31.2,
+        "profit_factor": 0.489,
+        "net_r": -17.1895,
+        "max_closed_dd_r": 21.4496,
+        "target_closed_paper_signals": 30,
+        "closed_with_timestamped_future_entry": 48,
+        "closed_legacy_unverified_entry": 0,
+        "execution_policy_results": {
+          "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+            "closed": 48,
+            "net_r": -17.189475,
+            "open": 0,
+            "pending": 0
+          }
+        }
+      }
+    },
+    "RANGE": {
+      "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+        "registered": 31,
+        "closed": 26,
+        "open": 0,
+        "pending": 0,
+        "invalid": 5,
+        "unverifiable": 0,
+        "win_rate_pct": 19.2,
+        "profit_factor": 0.413,
+        "net_r": -14.2384,
+        "max_closed_dd_r": 22.2384,
+        "target_closed_paper_signals": 30,
+        "closed_with_timestamped_future_entry": 26,
+        "closed_legacy_unverified_entry": 0,
+        "execution_policy_results": {
+          "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+            "closed": 26,
+            "net_r": -14.238362,
+            "open": 0,
+            "pending": 0
+          }
+        }
+      }
+    },
+    "UNKNOWN": {}
+  }
+}

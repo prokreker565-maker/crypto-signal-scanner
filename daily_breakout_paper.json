@@ -1,0 +1,39 @@
+{
+  "first_day": 1796947200000,
+  "next_day": 1797638400000,
+  "arms": {
+    "swing10": {
+      "open": {
+        "SOL": {
+          "start": 1797465600000,
+          "side": -1,
+          "entry": 54.158907000000006,
+          "risk": 7.429071428571431,
+          "funding": 0.022633086000000004
+        }
+      },
+      "closed": []
+    },
+    "swing10_slope": {
+      "open": {
+        "SOL": {
+          "start": 1797465600000,
+          "side": -1,
+          "entry": 54.158907000000006,
+          "risk": 7.429071428571431,
+          "funding": 0.022633086000000004
+        }
+      },
+      "closed": []
+    },
+    "position55": {
+      "open": {},
+      "closed": []
+    },
+    "position55_slope": {
+      "open": {},
+      "closed": []
+    }
+  },
+  "saved_through": 1797638400000
+}
