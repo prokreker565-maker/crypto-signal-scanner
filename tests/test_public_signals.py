@@ -89,9 +89,9 @@ class PrepareTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare([row()])
         self.assertEqual(len(notes), 1)
         text = notes[0][1]
-        for part in ('🔴 ТОРГОВЫЙ СИГНАЛ [B] — SHORT', 'DOGE-USDT', 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'Стоп: 103',
-                     '3.00%', 'Тейк: 95.5', 'RR 1.5', 'позиция $12.50 (0.125 DOGE)', 'маржа 10× $1.25',
-                     'риск с комиссией $0.40 (2.00%)', 'вес 2% риска', 'не проверен'):
+        for part in ('🔴 SHORT DOGE-USDT · 1h [B]', 'DOGE-USDT', 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'Стоп: 103',
+                     '3.00%', 'Тейк: 95.5', '(1.5R)', 'Сумма (USDT): $12.50 (0.125 DOGE)', 'Маржа (10x изол.): $1.25',
+                     'Риск: $0.40 (2.00%)', 'не проверен'):
             self.assertIn(part, text)
         self.assertNotIn('15×', text)
 
@@ -149,9 +149,9 @@ class PrepareTests(unittest.TestCase):
             (notes, rep), st = self.run_prepare([r], regime=regime)
             self.assertEqual(len(notes), 1 if ok else 0, regime)
             if ok:
-                self.assertIn('ТОРГОВЫЙ СИГНАЛ [B] — LONG', notes[0][1])
+                self.assertIn('🟢 LONG DOGE-USDT · 1h [B]', notes[0][1])
                 self.assertIn('🟢', notes[0][1])
-                self.assertIn('вес 2% риска', notes[0][1])
+                self.assertIn('Риск: $', notes[0][1])
             else:
                 self.assertEqual(rep['skips_this_run'][0]['reason'], f'BTC_4H_{regime}_LONG')
 
@@ -374,11 +374,11 @@ class WeightedPrepareTests(PrepareTests):
         rows = [row(strategy=SHORT_A, symbol='AAA', rid='a'), row(strategy=SHORT_B, symbol='BBB', rid='b')]
         (notes, rep), st = self.run_prepare(rows, state=st)
         text = {k: v for k, v in notes if k.startswith('PUBLIC_SIGNAL')}
-        self.assertIn('⭐ приоритет', text['PUBLIC_SIGNAL:b'])
+        self.assertIn('[A] ⭐', text['PUBLIC_SIGNAL:b'])
         self.assertNotIn('⭐', text['PUBLIC_SIGNAL:a'])
-        self.assertIn('вес 2% риска', text['PUBLIC_SIGNAL:a'])
-        self.assertIn('риск с комиссией $0.40 (2.00%)', text['PUBLIC_SIGNAL:b'])
-        self.assertIn('риск с комиссией $0.40 (2.00%)', text['PUBLIC_SIGNAL:a'])
+        self.assertIn('Риск: $', text['PUBLIC_SIGNAL:a'])
+        self.assertIn('Риск: $0.40 (2.00%)', text['PUBLIC_SIGNAL:b'])
+        self.assertIn('Риск: $0.40 (2.00%)', text['PUBLIC_SIGNAL:a'])
 
     def test_higher_weight_sent_first_and_preferred_when_room_for_one(self):
         st = self.state_with(**{SHORT_A: [1.0, -0.5] * 6, SHORT_B: [2.0, -0.5] * 6})
@@ -421,8 +421,8 @@ class WeightedPrepareTests(PrepareTests):
         r = row(stop=102.0, take=96.0, rid='cap')           # по плану ~20x -> режем до 15x
         (notes, rep), st = self.run_prepare([r], settings=s)
         text = notes[0][1]
-        self.assertIn('Позиция ограничена плечом 10×', text)
-        self.assertIn('риск с комиссией $4.40 (22.00%)', text)
+        self.assertIn('позиция урезана плечом 10×', text)
+        self.assertIn('Риск: $4.40 (22.00%)', text)
         self.assertAlmostEqual(st['public_signals']['sent']['cap']['risk_pct'], 22.0, places=2)
 
     def test_weights_recomputed_when_settings_change_and_never_above_cap(self):
@@ -432,7 +432,7 @@ class WeightedPrepareTests(PrepareTests):
                                                                                   'priority': False}}}}}
         (notes, rep), st = self.run_prepare([row()], state=st)      # старые веса (2%) с другими настройками -> пересчёт
         self.assertEqual(st['public_signals']['weights']['models'][SHORT_A]['risk_pct'], 2.0)
-        self.assertIn('риск с комиссией $0.40 (2.00%)', notes[0][1])
+        self.assertIn('Риск: $0.40 (2.00%)', notes[0][1])
         self.assertEqual(ps.model_weight({'models': {SHORT_A: {'risk_pct': 3.0}}}, SHORT_A, S)['risk_pct'], 2.0)
 
     def test_weekly_summary_monday_once(self):

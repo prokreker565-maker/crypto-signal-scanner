@@ -46,7 +46,7 @@ class ProtectionTests(tx.Base):
         self.assertEqual(rep['protection_tier'], 'REDUCE')
         sig = self.sig(notes)
         self.assertEqual(len(sig), 1)
-        self.assertIn('Защита: риск ×0.5', sig[0][1])
+        self.assertIn('защита: риск ×0.5', sig[0][1])
         risk = [v['risk_pct'] for k, v in st['public_signals']['sent'].items() if k.startswith('NEW')][0]
         self.assertAlmostEqual(risk, base_risk * 0.5, places=2)
         self.assertEqual(st['public_signals']['stats']['days'][ps._utc_key(NOW)]['risk_reduced'], 1)
@@ -77,7 +77,7 @@ class ProtectionTests(tx.Base):
         self.assertEqual(len(self.sig(notes)), 1)
         s = dict(S, protection=dict(S['protection'], reduce_at_pct=1.0, reduce_factor=0.25))
         (notes, rep), _ = self.go(closed_sent(1, -0.6, 2.0), settings=s)        # −1.2%
-        self.assertIn('Защита: риск ×0.25', self.sig(notes)[0][1])
+        self.assertIn('защита: риск ×0.25', self.sig(notes)[0][1])
 
     def test_uses_real_account_pnl_and_hides_tier_in_public_report(self):
         acct = {'ok': True, 'equity': 1000.0, 'pnl_today': -25.0, 'open_symbols': None, 'closed_trades': None,

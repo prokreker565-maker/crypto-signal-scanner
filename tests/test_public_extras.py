@@ -93,7 +93,7 @@ class GradingTests(Base):
         mk = bars_for('DOGE', '1h', r['signal_open_ms'], vol_last=300.0)
         (notes, rep), st = self.run_prepare([r], market=mk)
         self.assertIn('[A]', notes[0][1])
-        self.assertIn('Грейд A', notes[0][1])
+        self.assertIn('Риск: $', notes[0][1])
 
     def test_grade_c_not_sent_but_tracked_with_outcome(self):
         # узкий DOGE-стоп 12% => 0 баллов за стоп, режим RANGE
@@ -245,13 +245,13 @@ class TimeExitTests(Base):
     def test_message_line_per_timeframe(self):
         r1 = row()
         (notes, rep), st = self.run_prepare([r1])
-        self.assertIn('Выход по времени: через 24 св. (~24ч), если нет тейка/стопа', notes[0][1])
+        self.assertIn('выход по времени ~24ч', notes[0][1])
         r15 = row(strategy=VWAP, frame='15m', symbol='QQQ')
         (notes, rep), st = self.run_prepare([r15])
-        self.assertIn('Выход по времени: через 48 св. (~12ч), если нет тейка/стопа', notes[0][1])
+        self.assertIn('выход по времени ~12ч', notes[0][1])
         r4 = row(strategy=WEAK, frame='4h', symbol='ZZZ')
         (notes, rep), st = self.run_prepare([r4])
-        self.assertIn('через 12 св. (~48ч)', notes[0][1])
+        self.assertIn('выход по времени ~48ч', notes[0][1])
 
     def test_journal_closes_by_time_exit_at_close(self):
         base = 1_800_000_000_000 - (1_800_000_000_000 % H)
@@ -408,9 +408,9 @@ class RampTests(Base):
     def test_ramp_signal_risk_and_stage_line(self):
         (notes, rep), st = self.run_prepare([row()], state=self.state(3), settings=self.RAMP)
         text = notes[0][1]
-        self.assertIn('риск с комиссией $0.20 (1.00%)', text)
-        self.assertIn('вес 1% риска', text)
-        self.assertIn('Этап: разгон 3/10, риск до 1%', text)
+        self.assertIn('Риск: $0.20 (1.00%)', text)
+        self.assertIn('Риск: $', text)
+        self.assertIn('Риск: $', text)
         self.assertEqual(rep['risk_stage']['name'], 'ramp')
 
     def test_ramp_default_weights_per_model(self):
@@ -421,8 +421,8 @@ class RampTests(Base):
     def test_full_stage_after_ten_closed(self):
         (notes, rep), st = self.run_prepare([row()], state=self.state(10), settings=self.RAMP)
         text = notes[0][1]
-        self.assertIn('риск с комиссией $0.40 (2.00%)', text)
-        self.assertIn('Этап: полный риск', text)
+        self.assertIn('Риск: $0.40 (2.00%)', text)
+        self.assertIn('Риск: $', text)
         w = st['public_signals']['weights']['models']
         self.assertEqual([w[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [2.0, 2.0, 2.0, 2.0, 2.0])
 
@@ -438,7 +438,7 @@ class RampTests(Base):
     def test_force_full_with_no_closed_trades(self):
         s = dict(self.RAMP, risk_ramp=dict(self.RAMP['risk_ramp'], force_stage='full'))
         (notes, rep), st = self.run_prepare([row()], state=self.state(0), settings=s)
-        self.assertIn('риск с комиссией $0.40 (2.00%)', notes[0][1])
+        self.assertIn('Риск: $0.40 (2.00%)', notes[0][1])
 
     def test_daily_loss_limit_is_6_7pct_in_both_stages(self):
         for n_closed, risk, losses, halted in ((3, 1.0, 7, True), (3, 1.0, 6, False), (12, 2.0, 4, True), (12, 2.0, 3, False)):

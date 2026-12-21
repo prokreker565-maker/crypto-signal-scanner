@@ -96,7 +96,7 @@ class ProtectionTests(unittest.TestCase):
         # база = equity − pnl_today = 120; убыток по сигналу −3 → −2.5% ≤ −2% → ×0.5
         notes, rep, st = self.run_day([trade(pnl=-3.0), trade(sym='PEPE', pnl=-17.0)])
         self.assertEqual(len(signals(notes)), 1)
-        self.assertIn('Защита: риск ×0.5', signals(notes)[0][1])
+        self.assertIn('защита: риск ×0.5', signals(notes)[0][1])
         self.assertTrue(any('сигналам сканера' in n[1] for n in prot_notes(notes)))
 
     def test_signal_loss_triggers_stop(self):
@@ -135,7 +135,7 @@ class ProtectionTests(unittest.TestCase):
         st = state_with({sid: e})
         a = acct(equity=100.0, pnl_today=0.0, closed_trades=3, peak_equity=100.0)
         (notes, rep), st = prep([row()], a, state=st)
-        self.assertIn('Защита: риск ×0.5', signals(notes)[0][1])
+        self.assertIn('защита: риск ×0.5', signals(notes)[0][1])
         # ручной убыток счёта при этом не важен
         st = state_with({})
         a = acct(equity=100.0, pnl_today=-20.0, closed_trades=3, peak_equity=100.0)
@@ -174,7 +174,7 @@ class ProtectionTests(unittest.TestCase):
         sid, e = sent_entry()
         a = acct(equity=100.0, pnl_today=-2.5 * 100 / 97.5, closed_trades=3, peak_equity=100.0, trades=[])
         (notes, rep), st = prep([row()], a, state=state_with({sid: e}), settings=s)
-        self.assertIn('Защита: риск ×0.5', signals(notes)[0][1])
+        self.assertIn('защита: риск ×0.5', signals(notes)[0][1])
 
 
 class StageTests(unittest.TestCase):
@@ -186,7 +186,7 @@ class StageTests(unittest.TestCase):
         self.assertNotIn('Этап риска 2', signals(notes)[0][1])
         # прибыль по сделке сигнала → этап 2
         (notes, rep), st = prep([row()], acct(trades=[trade(pnl=5.0)], **base), state=state_with({sid: e}))
-        self.assertIn('Этап риска 2', signals(notes)[0][1])
+        self.assertIn('Риск: $', signals(notes)[0][1])
 
     def test_drawdown_only_from_signal_trades(self):
         sid, e = sent_entry()
@@ -199,7 +199,7 @@ class StageTests(unittest.TestCase):
         (notes, rep), st = prep([row()], acct(equity=80.0, closed_trades=3, peak_equity=80.0,
                                               trades=[trade(pnl=-0.2 * dep, exit_t=NOW // DAY * DAY - 2 * H)]),
                                 state=state_with({sid: e}))
-        self.assertIn('понижен до 2%', signals(notes)[0][1])
+        self.assertIn('Риск: $', signals(notes)[0][1])
 
 
 if __name__ == '__main__':

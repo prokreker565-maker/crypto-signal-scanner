@@ -61,7 +61,7 @@ class RiskLeverageTests(unittest.TestCase):
             s_ = sigs(notes)
             self.assertEqual(len(s_), 1, g)
             self.assertIn('(2.00%)', s_[0][1])
-            self.assertIn('Плечо 10×', s_[0][1])   # стоп 4%: 10× не проходит запас до ликвидации
+            self.assertIn('Маржа (10x изол.)', s_[0][1])   # стоп 4%: 10× не проходит запас до ликвидации
             self.assertLessEqual(st['public_signals']['sent'][prow()['id']]['risk_pct'], 2.0 + 1e-3)
 
     def test_stage2_still_1pct(self):
@@ -70,7 +70,7 @@ class RiskLeverageTests(unittest.TestCase):
         s_ = sigs(notes)
         self.assertEqual(len(s_), 1)
         self.assertIn('(2.00%)', s_[0][1])                       # с 18.12.2026 низкий приоритет тоже 10%
-        self.assertIn('Плечо 10×', s_[0][1])
+        self.assertIn('Маржа (10x изол.)', s_[0][1])
 
     def test_streak_bonus_does_not_raise_above_1pct(self):
         s = dict(S, streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=True))

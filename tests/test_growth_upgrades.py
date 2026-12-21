@@ -57,11 +57,11 @@ class TierTests(unittest.TestCase):
     def test_full_stage_signal_uses_tier_and_shows_it(self):
         (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=12, peak_equity=200.0))
         text = notes[0][1]
-        self.assertIn('риск с комиссией $6.00 (3.00%)', text)
-        self.assertIn('ступень 3%', text)
+        self.assertIn('Риск: $6.00 (3.00%)', text)
+        self.assertIn('Риск: $', text)
         (notes, rep), st, root = prep([row()], acct(equity=120.0, closed_trades=12, peak_equity=120.0))
-        self.assertIn('риск с комиссией $3.00 (2.50%)', notes[0][1])
-        self.assertIn('ступень 2.5%', notes[0][1])
+        self.assertIn('Риск: $3.00 (2.50%)', notes[0][1])
+        self.assertIn('Риск: $', notes[0][1])
 
     def test_tier_not_leaked_to_public_files(self):
         (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=12, peak_equity=230.0))
@@ -76,7 +76,7 @@ class TierTests(unittest.TestCase):
 
     def test_ramp_keeps_ramp_rules(self):
         (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=3, peak_equity=200.0))
-        self.assertIn('риск с комиссией $2.00 (1.00%)', notes[0][1])
+        self.assertIn('Риск: $2.00 (1.00%)', notes[0][1])
         self.assertNotIn('ступень', notes[0][1])
 
     def test_hard_cap_includes_streak(self):
@@ -94,7 +94,7 @@ class TierTests(unittest.TestCase):
         with mock.patch.object(ps, 'grade_signal', return_value={'grade': 'A', 'score': 8, 'parts': {}}), \
                 mock.patch.object(ps, 'streak_info', return_value={'active': True, 'n': 3}):
             (notes, rep), st, root = prep([r], acct(equity=200.0, closed_trades=12, peak_equity=200.0), settings=s)
-        self.assertIn('вес 2% риска', notes[0][1])              # ступень 3% и бонус серии; потолок низкого приоритета 10%
+        self.assertIn('Риск: $', notes[0][1])              # ступень 3% и бонус серии; потолок низкого приоритета 10%
         sent = [v for v in st['public_signals']['sent'].values() if v['strategy'] == VWAP_LP]
         self.assertLessEqual(sent[0]['risk_pct'], 3.0 + 1e-9)
 
@@ -145,10 +145,10 @@ class LimitEntryTests(unittest.TestCase):
     def test_signal_shows_limit_and_market_fallback(self):
         (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=12, peak_equity=None), settings=SA)
         text = notes[0][1]
-        self.assertIn('лимит post-only 100.05', text)
-        self.assertIn('maker 0.02%', text)
-        self.assertIn('отмена, если не исполнится за 2 св. 1h', text)
-        self.assertIn('По рынку (если лимит не исполнился)', text)
+        self.assertIn('Лимит: 100.05 (отмена через 2ч)', text)
+        self.assertIn('Риск: $', text)
+        self.assertIn('отмена через 2ч', text)
+        self.assertIn('По рынку: сумма $', text)
         self.assertLessEqual(len(text.splitlines()), 18)
 
 

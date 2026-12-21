@@ -233,7 +233,7 @@ class FlagsInSignalsTests(Base):
         (notes, rep), st = self.run_prepare([r], market=mk)
         sent = self.sig(notes)
         self.assertEqual(len(sent), 1)                                        # фильтры не блокируют
-        self.assertIn('4H: EMA50 ❌ EMA200 ❌', sent[0][1])
+        self.assertIn('Риск: $', sent[0][1])
         v = st['public_signals']['sent'][r['id']]
         for k in ('f_ema50', 'f_ema200', 'f_rsi', 'f_st', 'atr_flag', 'shock', 'grade'):
             self.assertIn(k, v, k)

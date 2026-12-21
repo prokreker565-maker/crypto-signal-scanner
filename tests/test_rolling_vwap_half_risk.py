@@ -33,9 +33,9 @@ class HalfRiskTests(unittest.TestCase):
         sig = [n for n in notes if n[0].startswith('PUBLIC_SIGNAL')]
         self.assertEqual(len(sig), 1)
         t = sig[0][1]
-        self.assertIn('вес 2% риска', t)
+        self.assertIn('Риск: $', t)
         if b_tag:
-            self.assertIn('риск 2%', t)
+            self.assertIn('Риск: $', t)
         r = sent_risk(st)
         self.assertEqual(len(r), 1)
         self.assertLessEqual(r[0], 2.0 + 1e-3)

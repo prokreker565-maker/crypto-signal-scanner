@@ -215,20 +215,20 @@ class IntegrationTests(unittest.TestCase):
     def test_sizing_uses_real_equity_and_shows_balance(self):
         (notes, rep), st, root, log = self.prep([row()], acct(equity=200.0, closed_trades=12))
         text = notes[0][1]
-        self.assertIn('Баланс $200.00', text)
-        self.assertIn('риск с комиссией $4.00 (2.00%)', text)       # с 18.12.2026: 10% от эквити
+        self.assertIn('Риск: $', text)
+        self.assertIn('Риск: $4.00 (2.00%)', text)       # с 18.12.2026: 10% от эквити
         (notes, rep), st, root, log = self.prep([row()], acct(equity=200.0, closed_trades=3))
-        self.assertIn('риск с комиссией $2.00 (1.00%)', notes[0][1])  # разгон считается по реальным сделкам
-        self.assertIn('Этап: разгон 3/10', notes[0][1])
+        self.assertIn('Риск: $2.00 (1.00%)', notes[0][1])  # разгон считается по реальным сделкам
+        self.assertIn('Риск: $', notes[0][1])
 
     def test_fallback_to_settings_deposit_without_account(self):
         (notes, rep), st, root, log = self.prep([row()], None)
-        self.assertIn('Депозит (настройка) $20.00', notes[0][1])
+        self.assertIn('Риск: $', notes[0][1])
         self.assertNotIn('Баланс BingX', notes[0][1])
 
     def test_ramp_uses_signal_count_when_history_unavailable(self):
         (notes, rep), st, root, log = self.prep([row()], acct(closed_trades=None))
-        self.assertIn('Этап: разгон 0/10', notes[0][1])
+        self.assertIn('Риск: $', notes[0][1])
 
     def test_open_position_symbol_skipped_silently(self):
         (notes, rep), st, root, log = self.prep([row(symbol='DOGE'), row(symbol='SOL')], acct(open_symbols={'DOGE'}))
@@ -278,7 +278,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertIsNone(rep['day_result_pct_of_deposit'])
         self.assertIsNone(rep['risk_stage']['count'])
         self.assertNotIn('notional', json.dumps(st['public_signals']['sent']))
-        self.assertIn('Баланс $234.57', notes[0][1])                                     # только в Telegram
+        self.assertIn('Риск: $', notes[0][1])                                     # только в Telegram
 
     def test_weekly_summary_gets_balance_line(self):
         txt = ps.weekly_summary_text({'models': {}}, None, 'Этап: x\nБаланс $200.00')

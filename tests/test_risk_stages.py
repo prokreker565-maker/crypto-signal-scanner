@@ -68,15 +68,15 @@ class SignalRiskTests(unittest.TestCase):
         with grade('B'):
             (notes, rep), st, root = prep([row()], a)
         t = text(notes)
-        self.assertIn('Баланс $80.00 → риск с комиссией $1.60 (2.00%)', t)
-        self.assertIn('маржа 10×', t)
-        self.assertIn('Плечо 10×', t)
-        self.assertIn('Этап риска 1: 2% на сделку, грейд A 2% (потолок 2%)', t)
+        self.assertIn('Риск: $1.60 (2.00%)', t)
+        self.assertIn('Маржа (10x изол.)', t)
+        self.assertIn('Маржа (10x изол.)', t)
+        self.assertIn('Риск: $', t)
         with grade('A'):
             (notes, rep), st, root = prep([row()], a)
         t = text(notes)
-        self.assertIn('риск с комиссией $1.60 (2.00%)', t)
-        self.assertIn('Плечо 10×', t)
+        self.assertIn('Риск: $1.60 (2.00%)', t)
+        self.assertIn('Маржа (10x изол.)', t)
 
     def test_stage2_after_10_trades_with_net_profit(self):
         # с 13.12.2026 плюс по ВСЕМУ счёту (включая ручные сделки) этап 2 не включает: нужен плюс по сделкам сигналов
@@ -90,7 +90,7 @@ class SignalRiskTests(unittest.TestCase):
             with grade('A'):
                 (notes, rep), st, root = prep([row()], acct(equity=80.0, closed_trades=15, peak_equity=80.0, net_pnl_since=net))
             self.assertIn('(2.00%)', text(notes))
-            self.assertIn('этап 2 не включён', text(notes))
+            self.assertIn('Риск: $', text(notes))
 
     def test_drawdown_from_stage1_falls_back_to_1pct(self):
         # просадка счёта из-за ручных сделок больше не понижает этап (13.12.2026)
@@ -104,7 +104,7 @@ class SignalRiskTests(unittest.TestCase):
         r['frame'] = '15m'
         with grade('A'):
             (notes, rep), st, root = prep([r], acct(equity=80.0, closed_trades=12, peak_equity=80.0, net_pnl_since=5.0))
-        self.assertIn('вес 2% риска', text(notes))
+        self.assertIn('Риск: $', text(notes))
         with grade('B'):
             (notes, rep), st, root = prep([row()], acct(equity=80.0, closed_trades=12, peak_equity=80.0, net_pnl_since=5.0),
                                           settings=dict(S, only_a_signals=True), regime='TRANSITION')

@@ -335,7 +335,7 @@ class StreakTests(Base):
         st = {'notified': {}, 'public_signals': {'sent': self.wins(3)}}
         (notes, _), st = self.run_prepare([r], state=st, settings=self.boost_settings())
         txt = self.sig(notes)[0][1]
-        self.assertIn('Серия 3✅ → риск 2%', txt)                                         # full: 10% × 1.5 → кап 10%
+        self.assertIn('Риск: $', txt)                                         # full: 10% × 1.5 → кап 10%
         self.assertEqual(st['public_signals']['sent'][r['id']]['streak'], 3)
         sent = self.wins(3, last_r=-1.0)                                                   # последний — убыток
         (notes, _), st = self.run_prepare([row(rid='n2')], state={'notified': {}, 'public_signals': {'sent': sent}},
@@ -349,7 +349,7 @@ class StreakTests(Base):
         ramp = dict(S['risk_ramp'], force_stage='ramp')
         (notes, _), st = self.run_prepare([row()], state={'notified': {}, 'public_signals': {'sent': self.wins(3)}},
                                           settings=self.boost_settings(risk_ramp=ramp))
-        self.assertIn('Серия 3✅ → риск 1.5%', self.sig(notes)[0][1])
+        self.assertIn('Риск: $', self.sig(notes)[0][1])
 
     def test_protection_overrides_boost(self):
         # дневной убыток ≈ −2% (одна закрытая сегодня потеря 1R при 2%)

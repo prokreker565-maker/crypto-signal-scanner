@@ -88,8 +88,8 @@ class CvdAndVpLiveTests(unittest.TestCase):
             sg = sigs(notes)
             self.assertEqual(len(sg), 1, (m, side))
             txt = sg[0][1]
-            self.assertIn('вес 2% риска', txt)
-            self.assertLessEqual(float(re.search(r'Плечо (\d+(?:\.\d+)?)×', txt).group(1)), 10.0)
+            self.assertIn('Риск: $', txt)
+            self.assertLessEqual(float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', txt).group(1)), 10.0)
             sent = list(st['public_signals']['sent'].values())
             self.assertEqual(len(sent), 1)
             self.assertAlmostEqual(sent[0]['risk_pct'], 2.0, places=2)
@@ -171,7 +171,7 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
         (notes, _), st = prep([mk_row(VWAP_L, side='LONG')], regime='UPTREND')
         sg = sigs(notes)
         self.assertEqual(len(sg), 1)
-        self.assertIn('вес 2% риска', sg[0][1])
+        self.assertIn('Риск: $', sg[0][1])
 
     def test_research_paper_model_remains_intact(self):
         self.assertIn(rp.N_VWAP, rp.MODELS)
@@ -210,7 +210,7 @@ class DemoteAndLiveTakeRrTests(unittest.TestCase):
         (notes, _), st = prep([r_short], regime='DOWNTREND')
         sg = sigs(notes)
         self.assertEqual(len(sg), 1)
-        self.assertIn('Тейк: 95.5 · RR 1.5', sg[0][1])
+        self.assertIn('Тейк: 95.5 (1.5R)', sg[0][1])
         self.assertIn('1:1', sg[0][1])   # partial_be +1R line preserved
         self.assertAlmostEqual(st['public_signals']['sent'][r_short['id']]['take'], 95.5, places=6)
 
@@ -218,7 +218,7 @@ class DemoteAndLiveTakeRrTests(unittest.TestCase):
         r_long = mk_row(OS, side='LONG', symbol='CCC', stop_pct=3.0)
         self.assertAlmostEqual(ps.live_take(r_long, S), 104.5, places=6)
         (notes_l, _), st_l = prep([r_long], regime='UPTREND')
-        self.assertIn('Тейк: 104.5 · RR 1.5', sigs(notes_l)[0][1])
+        self.assertIn('Тейк: 104.5 (1.5R)', sigs(notes_l)[0][1])
         self.assertAlmostEqual(st_l['public_signals']['sent'][r_long['id']]['take'], 104.5, places=6)
 
         # Closer target (0.67R, e.g. VWAP_RANGE_MR_SENS_LONG_1H) is NOT expanded past VWAP
