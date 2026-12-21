@@ -191,3 +191,8 @@
 - Тесты: новый `tests/test_four_live_promotions.py`; обновлены ожидания в `test_cvd_flow.py`, `test_new_longs.py`, `test_oversold_hl_live.py`, `test_low_priority_ramp_exempt.py`, `test_public_extras.py`, `test_protection_report.py`.
 - `MTF_LAB_WEEKLY_FLIP_SHORT_1H` и `ROLLING_VWAP_REV_SHORT_15M` возвращены в `paper_only_models` (убраны из `active_models`, `low_priority_models` и `exempt_low_priority_models`); всего live-моделей: 9.
 - `live_take_rr: 1.5` в `settings.json` и `public_signals.py` (`live_take()`, учёт в `account_modes`): live-тейк ужимается до 1.5R, если исходный RR > 1.5 (ближние цели ≤ 1.5R и paper-модели без изменений); `partial_be` на +1R сохранён.
+
+## ROLLING_VWAP_REV_SHORT_15M снова live (21.12.2026)
+- Возвращена в `active_models`, `low_priority_models` (10.0) и `risk_ramp.exempt_low_priority_models`, убрана из `paper_only_models` (`settings.json`, `public_signals.py` DEFAULTS). Live-моделей: 10, paper-only: 8.
+- `MTF_LAB_WEEKLY_FLIP_SHORT_1H` остаётся paper-only; `live_take_rr: 1.5` и изменения `d7efe16` без изменений. `majors_only`, пары, новости, защита, `schedule:` не тронуты; ордеров нет.
+- Тесты: `test_four_live_promotions.py`, `test_rolling_vwap_half_risk.py`, `test_low_priority_ramp_exempt.py`, `test_public_extras.py`, `test_protection_report.py`.

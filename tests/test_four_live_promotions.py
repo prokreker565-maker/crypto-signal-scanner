@@ -180,23 +180,28 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
 
 
 class DemoteAndLiveTakeRrTests(unittest.TestCase):
-    def test_mtf_lab_and_rolling_vwap_demoted_to_paper_only_and_9_live_models(self):
+    def test_mtf_lab_paper_only_rolling_vwap_back_live_and_10_live_models(self):
         for cfg in (S, ps.DEFAULTS):
-            self.assertEqual(len(cfg['active_models']), 9)
-            for m in ('MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'ROLLING_VWAP_REV_SHORT_15M'):
-                self.assertNotIn(m, cfg['active_models'])
-                self.assertIn(m, cfg['paper_only_models'])
-                self.assertNotIn(m, cfg['low_priority_models'])
-                self.assertNotIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
+            self.assertEqual(len(cfg['active_models']), 10)
+            self.assertEqual(len(cfg['paper_only_models']), 8)
+            m = 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'
+            self.assertNotIn(m, cfg['active_models'])
+            self.assertIn(m, cfg['paper_only_models'])
+            self.assertNotIn(m, cfg['low_priority_models'])
+            self.assertNotIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
+            rv = 'ROLLING_VWAP_REV_SHORT_15M'
+            self.assertIn(rv, cfg['active_models'])
+            self.assertNotIn(rv, cfg['paper_only_models'])
+            self.assertEqual(cfg['low_priority_models'][rv], 10.0)
+            self.assertIn(rv, cfg['risk_ramp']['exempt_low_priority_models'])
             self.assertEqual(cfg['live_take_rr'], 1.5)
 
-    def test_demoted_models_never_send_live_and_track_as_paper(self):
-        for m, fr in (('MTF_LAB_WEEKLY_FLIP_SHORT_1H', '1h'), ('ROLLING_VWAP_REV_SHORT_15M', '15m')):
-            r = mk_row(m, side='SHORT', symbol='AAA')
-            r['frame'] = fr
-            (notes, _), st = prep([r], regime='DOWNTREND')
-            self.assertEqual(sigs(notes), [], m)
-            self.assertIn(r['id'], st['public_signals']['paper'], m)
+    def test_mtf_lab_never_sends_live_and_tracks_as_paper(self):
+        r = mk_row('MTF_LAB_WEEKLY_FLIP_SHORT_1H', side='SHORT', symbol='AAA')
+        r['frame'] = '1h'
+        (notes, _), st = prep([r], regime='DOWNTREND')
+        self.assertEqual(sigs(notes), [])
+        self.assertIn(r['id'], st['public_signals']['paper'])
 
     def test_live_take_rr_caps_far_targets_to_1_5r_and_keeps_closer_targets(self):
         # SHORT with 2.0R take (entry 100, stop 103, take 94) -> capped to 95.5 (1.5R)

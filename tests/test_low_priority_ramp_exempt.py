@@ -26,16 +26,16 @@ class ExemptTests(tx.Base):
         return out, st
 
     def test_default_flag(self):
-        self.assertEqual(ps.DEFAULTS['risk_ramp']['exempt_low_priority_models'], [WEAK, PUMP, VWAP, 'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H', 'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H'])
+        self.assertEqual(ps.DEFAULTS['risk_ramp']['exempt_low_priority_models'], ['ROLLING_VWAP_REV_SHORT_15M', WEAK, PUMP, VWAP, 'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H', 'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H'])
 
     def test_apply_ramp_keeps_two_models_at_1pct_and_halves_others(self):
         e = ps.apply_ramp(RAMP, {'name': 'ramp'})
-        self.assertEqual(e['low_priority_models'], {WEAK: 10.0, PUMP: 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})
+        self.assertEqual(e['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 10.0, WEAK: 10.0, PUMP: 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})
         self.assertEqual(e['risk_pct'], 5.0)
         self.assertEqual(e['weighting']['priority_risk_pct'], 5.0)
         # флаг пустой -> прежнее поведение: ×0.5
         off = dict(RAMP, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], exempt_low_priority_models=[]))
-        self.assertEqual(ps.apply_ramp(off, {'name': 'ramp'})['low_priority_models'], {WEAK: 5.0, PUMP: 5.0, VWAP: 5.0, 'OVERSOLD_HL_BREAK_LONG_1H': 5.0, 'CVD_DIVERGENCE_REV_1H': 5.0, 'VP_SUPPORT_LONG_1H': 5.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 5.0})
+        self.assertEqual(ps.apply_ramp(off, {'name': 'ramp'})['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 5.0, WEAK: 5.0, PUMP: 5.0, VWAP: 5.0, 'OVERSOLD_HL_BREAK_LONG_1H': 5.0, 'CVD_DIVERGENCE_REV_1H': 5.0, 'VP_SUPPORT_LONG_1H': 5.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 5.0})
 
     def test_sent_signal_of_low_priority_model_has_1pct_in_ramp(self):
         for m, txt, pct in ((VWAP, 'риск с комиссией $1.00 (5.00%)', 5.0), (WEAK, 'риск с комиссией $1.00 (5.00%)', 5.0)):

@@ -35,16 +35,16 @@ DEFAULTS = {
     # LIVE-модели (идут в Telegram): три основные + две с пониженным весом
     'active_models': ['OI_PRICE_EXPANSION_PROXY_SHORT_1H',
                       'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H',
-                      'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
+                      'ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
                       'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                       'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
-                          'RS_LONG_VS_BTC_DOWN_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'ROLLING_VWAP_REV_SHORT_15M'],
+                          'RS_LONG_VS_BTC_DOWN_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
-    'low_priority_models': {'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 10.0,
+    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 10.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 10.0,
                             'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0,
                             'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0,
                             'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0},
@@ -69,7 +69,7 @@ DEFAULTS = {
             'max_fetches_per_run': 40, 'time_budget_s': 60, 'timeout_s': 8, 'bars': 200, 'scan_symbols_max': 12,
             'short_flow': True, 'short_minutes': 60, 'agg_max_requests': 24, 'agg_max_pages': 6, 'agg_time_budget_s': 40},
     # разгон риска: пока закрытых live-сигналов < trades_threshold — риск и веса × factor (макс. 1%), дальше полный (2%)
-    'risk_ramp': {'enabled': True, 'trades_threshold': 10, 'factor': 0.5, 'force_stage': None, 'offset': 0, 'exempt_low_priority_models': ['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
+    'risk_ramp': {'enabled': True, 'trades_threshold': 10, 'factor': 0.5, 'force_stage': None, 'offset': 0, 'exempt_low_priority_models': ['ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
                                                         'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                                                         'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                                                         'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H']},

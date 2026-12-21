@@ -7,7 +7,7 @@ import public_signals as ps
 from test_bingx_account import acct, row, NOW
 from test_risk_stages import S, prep, grade, text
 
-RV = 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'
+RV = 'ROLLING_VWAP_REV_SHORT_15M'
 
 
 def rv_row():
@@ -24,8 +24,9 @@ class HalfRiskTests(unittest.TestCase):
     def test_settings(self):
         s = ps.load_settings()
         self.assertEqual(s['low_priority_models'][RV], 10.0)
-        self.assertIn('ROLLING_VWAP_REV_SHORT_15M', s['paper_only_models'])
-        self.assertNotIn('ROLLING_VWAP_REV_SHORT_15M', s['active_models'])
+        self.assertNotIn('ROLLING_VWAP_REV_SHORT_15M', s['paper_only_models'])
+        self.assertIn('ROLLING_VWAP_REV_SHORT_15M', s['active_models'])
+        self.assertEqual(s['low_priority_models']['ROLLING_VWAP_REV_SHORT_15M'], 10.0)
         self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 10.0)
 
     def _check(self, notes, st, b_tag=False):

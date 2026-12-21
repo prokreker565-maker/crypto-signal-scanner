@@ -326,7 +326,7 @@ class RiskScaleTests(Base):
         w = s['weighting']
         self.assertEqual((s['risk_pct'], s['daily_loss_limit_pct'], s['max_signals_per_day'], s['max_leverage']), (10.0, 6.7, 4, 15))
         self.assertEqual((w['priority_risk_pct'], w['positive_risk_pct'], w['nonpositive_risk_pct']), (10.0, 10.0, 10.0))
-        self.assertEqual(s['low_priority_models'], {WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})
+        self.assertEqual(s['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 10.0, WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})
         w0 = ps.compute_weights([SHORT1, SHORT2, LONG, VWAP, WEAK], {}, None, NOW, s)
         self.assertEqual([w0[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [10.0, 10.0, 10.0, 10.0, 10.0])
 
@@ -401,7 +401,7 @@ class RampTests(Base):
                          (5.0, 5.0, 5.0, 5.0))
         self.assertEqual(w['default_risk_pct'], {LONG: 5.0})
         self.assertEqual(w['default_risk_pct_other'], 5.0)
-        self.assertEqual(e['low_priority_models'], {WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})   # исключены из рампа (exempt_low_priority_models)
+        self.assertEqual(e['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 10.0, WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})   # исключены из рампа (exempt_low_priority_models)
         f = ps.apply_ramp(self.RAMP, {'name': 'full'})
         self.assertEqual((f['risk_pct'], f['weighting']['positive_risk_pct'], f['low_priority_models'][VWAP]), (10.0, 10.0, 10.0))
 
