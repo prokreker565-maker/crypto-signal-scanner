@@ -182,6 +182,10 @@ DEFAULTS = {
                     'protection_fallback': {'reduce_at_pct': 2.0, 'stop_at_pct': 3.0, 'halt_at_pct': 6.7}},
     # исключение из only_a_signals: SHORT грейда B при режиме BTC 4H из regimes отправляется live с урезанным риском (≤ risk_cap_pct) и плечом ≤ max_leverage
     'b_short_transition': {'enabled': True, 'regimes': ['TRANSITION'], 'risk_cap_pct': 2.0, 'max_leverage': 10},
+    # точечное исключение из only_a_signals для LONG-моделей: грейд B модели из models при режиме BTC 4H из её списка
+    # отправляется live с риском ≤ risk_cap_pct и плечом ≤ max_leverage (в UPTREND модель получает баллы режима и идёт как A)
+    'b_long_by_model': {'enabled': True, 'models': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION']},
+                        'risk_cap_pct': 2.0, 'max_leverage': 10},
     'pump_fade': {'enabled': True, 'pump_min_pct': 15.0, 'pump_min_hours': 2, 'pump_max_hours': 8, 'min_quote_volume_usd': 300000,
                   'max_deep_checks': 70, 'workers': 4, 'pace_s': 0.05, 'time_budget_s': 45,
                   'wick_frac': 0.5, 'level_tol_pct': 1.0, 'vol_decline_ratio': 0.75, 'min_signs': 2, 'vol_recent_bars': 3,
@@ -230,7 +234,7 @@ DEFAULTS = {
         'weekly_summary': True,
     },
 }
-NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers')
+NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers')
 
 
 def _deep(base, over):
@@ -510,7 +514,7 @@ def format_message(row, sizing, regime, settings, priority=False, grade=None, ti
         lines.append(f"Грейд {grade['grade']} · оценка {grade['score']:g}/9")
     lines.append(f"BTC 4H: {regime}")
     if b_tag:
-        lines.append(f"⚠️ Исключение: грейд B, SHORT при BTC 4H {b_tag['regime']} — риск ограничен {b_tag['risk']:g}%, плечо ≤ {b_tag['lev']:g}×")
+        lines.append(f"⚠️ Исключение: грейд B, {b_tag.get('side', 'SHORT')} при BTC 4H {b_tag['regime']} — риск ограничен {b_tag['risk']:g}%, плечо ≤ {b_tag['lev']:g}×")
     if stage:
         lines.append(stage_line(stage, settings) + (f" · ранний полный риск {early:g}% (A, ≥5 сделок разгона)" if early else ''))
     ext = flags_line(flags)
@@ -1898,6 +1902,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
     dayc.setdefault('not_sent_by_grade', {})
     send_grades = {'A'} if s.get('only_a_signals') else {'A', 'B'}
     bcfg = s.get('b_short_transition') or {}
+    blcfg = s.get('b_long_by_model') or {}
     if not s['grading'].get('enabled', True):
         send_grades = {'A', 'B', 'C'}
 
@@ -2156,7 +2161,10 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
             skip(row, 'MODEL_PAUSED_PAPER_TRACKED_ONLY'); continue
         b_exc = bool(g['grade'] == 'B' and 'B' not in send_grades and bcfg.get('enabled', True)
                      and row['side'].upper() == 'SHORT' and regime in (bcfg.get('regimes') or []))
-        if g['grade'] not in send_grades and not b_exc:
+        b_long_exc = bool(g['grade'] == 'B' and 'B' not in send_grades and not b_exc and blcfg.get('enabled', True)
+                          and row['side'].upper() == 'LONG'
+                          and regime in ((blcfg.get('models') or {}).get(row['strategy']) or []))
+        if g['grade'] not in send_grades and not b_exc and not b_long_exc:
             ps['virtual'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                         'risk_pct': 0.0, 'virtual': True, 'grade': g['grade'], 'score': g['score'],
                                         'why': 'grade', **note(row, s, market)}
@@ -2170,7 +2178,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
             risk = (rs_stage['a'] if g['grade'] == 'A' else rs_stage['base']) * (protect_factor or 1.0)
         else:
             risk = float(o.get('risk_pct', s['risk_pct'])) * (protect_factor or 1.0)
-        if eq_tier and row['strategy'] not in low_priority and not b_exc:
+        if eq_tier and row['strategy'] not in low_priority and not b_exc and not b_long_exc:
             risk *= tier_factor                      # ступень эквити: веса масштабируются как risk_pct (2% → 2.5% / 3%)
         efr = None if rs_stage else early_full_risk(s.get('early_full_risk'), row['strategy'], g['grade'], stage)
         if efr:
@@ -2186,6 +2194,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         if b_exc:                                    # B-шорт в TRANSITION: риск ≤ cap (после буста/защиты), плечо ≤ max_leverage
             risk = min(risk, float(bcfg.get('risk_cap_pct', 1.0)))
             lev_max = min(lev_max, float(bcfg.get('max_leverage', 5)))
+        if b_long_exc:                               # B-лонг модели из b_long_by_model: риск ≤ cap, плечо ≤ max_leverage
+            risk = min(risk, float(blcfg.get('risk_cap_pct', 2.0)))
+            lev_max = min(lev_max, float(blcfg.get('max_leverage', 10)))
         if hard_cap:
             risk = min(risk, hard_cap)               # жёсткий потолок риска на сделку (включая бонус серии)
         risk = round(risk, 4)
@@ -2219,7 +2230,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                              equity=equity, protect=protect_factor, flags=fl,
                                              majors=majors_label, exit_lines=exit_lines,
                                              streak=(streak['n'], risk) if boosted else None,
-                                             b_tag=({'regime': regime, 'risk': risk, 'lev': lev_max} if b_exc else None),
+                                             b_tag=({'regime': regime, 'risk': risk, 'lev': lev_max, 'side': row['side'].upper()} if (b_exc or b_long_exc) else None),
                                              limit=lim, early=efr)))
         ps['sent'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                  'risk_pct': round(sizing['real_risk_pct'], 4),
@@ -2229,12 +2240,15 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                  'stage': stage['name'], 'take': send_row.get('take'),
                                  **({'pyr_plan': pyr_plan} if pyr_plan else {}),
                                  **({'streak': streak['n']} if boosted else {}),
-                                 **({'b_transition': True} if b_exc else {}), **fl}
+                                 **({'b_transition': True} if b_exc else {}),
+                                 **({'b_long_model': True} if b_long_exc else {}), **fl}
         if protect_factor:
             bump(dayc, 'risk_reduced')
         bump(dayc, 'sent'); bump(dayc['sent_by_model'], row['strategy']); bump(dayc['sent_by_grade'], g['grade'])
         if b_exc:
             bump(dayc, 'sent_b_transition')
+        if b_long_exc:
+            bump(dayc, 'sent_b_long_model')
         n_today += 1
         if row['strategy'] in low_priority:
             n_low_today += 1

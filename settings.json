@@ -512,6 +512,17 @@
     "risk_cap_pct": 2.0,
     "max_leverage": 10
   },
+  "b_long_by_model": {
+    "enabled": true,
+    "models": {
+      "OVERSOLD_HL_BREAK_LONG_1H": [
+        "DOWNTREND",
+        "TRANSITION"
+      ]
+    },
+    "risk_cap_pct": 2.0,
+    "max_leverage": 10
+  },
   "pump_fade": {
     "enabled": true,
     "pump_min_pct": 15,

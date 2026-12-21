@@ -242,6 +242,12 @@ BTC 4H: RANGE
 - Считается в лимит `max_signals_per_day`, дневную защиту (−2%/−3%/−6.7%) и серии. В статистике дня — счётчик `sent_b_transition`, у записи `b_transition: true`.
 - В Telegram: заголовок «ТОРГОВЫЙ СИГНАЛ [B · TRANSITION · риск 1%] — SHORT» и строка «⚠️ Исключение: грейд B, SHORT при BTC 4H TRANSITION …».
 
+## Грейд B LONG для OVERSOLD_HL_BREAK_LONG_1H при BTC 4H DOWNTREND/TRANSITION — точечное исключение из only_a_signals
+- Настройка `b_long_by_model` = `{enabled: true, models: {"OVERSOLD_HL_BREAK_LONG_1H": ["DOWNTREND", "TRANSITION"]}, risk_cap_pct: 2.0, max_leverage: 10}` (21.12.2026, решение владельца).
+- Зачем: модель допущена в эти режимы через `allow_btc_4h_regimes_long_by_model`, но балл за режим там 0, поэтому максимум грейд B — и `only_a_signals` его резал.
+- Если `only_a_signals` включён, сигнал грейда **B**, сторона **LONG**, модель из `models` и режим BTC 4H из её списка отправляется live. В UPTREND исключение не действует (модель получает баллы режима и проходит как A). Грейд C, B других LONG-моделей и `only_a_signals` для остальных — без изменений; `b_short_transition` не тронут.
+- Риск ≤ `risk_cap_pct` (2%), плечо ≤ `max_leverage` (10×); остальные проверки (вес/автопауза, низкий приоритет, ликвидация, лимит сигналов, дневная защита) действуют как обычно. В статистике дня — `sent_b_long_model`, у записи — `b_long_model: true`; в Telegram пометка «[B · DOWNTREND · риск 2%]» и строка «⚠️ Исключение: грейд B, LONG при BTC 4H …».
+
 ## Повтор запросов BingX при лимите 100410 (`http_retry.py`)
 - BingX отвечает HTTP 200 + `{"code":100410,"msg":"请稍后重试"}` — раньше pump_fade/vwap_range считали это ошибкой. Теперь `scanner.http_json` для GET на `open-api.bingx.com` повторяет запрос до 3 раз с паузами 1/2/4 с (+ джиттер до 30%). Лимит сна на запуск — 120 с суммарно (потоки делят бюджет), поэтому запуск остаётся в пределах 15-минутного цикла. Если лимит не снят, возвращается последний ответ (как раньше). Только GET; POST и другие биржи без повторов. В лог добавлена строка `bingx_retry: retries=… recovered=… exhausted=… slept_s=…`. Собственный повтор в `fetch_bingx` убран (чтобы не умножать попытки).
 

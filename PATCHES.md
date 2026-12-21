@@ -209,3 +209,5 @@
 - `leverage.max_by_grade` A/B/C = 10, `steps` = [10, 8, 6, 5, 4, 3, 2, 1] (ступенчатый подбор плеча с учётом ликвидации не менялся).
 - Без изменений: `deposit_usd` = 20 (запасной вариант, если реальный эквити не прочитан; `equity_sizing` включён), дневная защита (−2% снижение, −4% стоп, −6% пауза), `position_watch.max_leverage` = 10, `live_take_rr` = 1.5, состав 10 live / 8 paper-only моделей, majors-only, исключения ручных сделок.
 - Тесты обновлены под 2% / 10×.
+
+- 21.12.2026: точечное исключение из `only_a_signals` — `b_long_by_model` (`settings.json` + `DEFAULTS`/`NESTED` в `public_signals.py`): грейд B для `OVERSOLD_HL_BREAK_LONG_1H` (LONG) при BTC 4H `DOWNTREND`/`TRANSITION` идёт live с риском ≤ 2% и плечом ≤ 10×; UPTREND, грейд C, другие LONG-модели и `b_short_transition` без изменений. Риск 2%, плечо 10×, `live_take_rr` 1.5, `deposit_usd` 20, списки моделей, дневная защита и workflow не менялись. Тесты: `tests/test_b_long_by_model.py`.
