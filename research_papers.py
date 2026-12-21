@@ -11,24 +11,33 @@ risk, protection, Telegram ничего не отдаётся. Только пу
 min 360) × √24 — как в коде исследования. Вход по ЗАКРЫТИЮ сигнального бара; оценка: внутрибарно по high/low (стоп первым,
 гэп — по open), плюс «close-only» вариант (как в исследовании: выходы по закрытиям) на тех же входах.
 """
+import csv
+import datetime
+import io
 import json
 import math
 import os
 import time
 import urllib.error
+import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 from pump_fade import parse_klines
 
 H1 = 3_600_000
+D1 = 24 * H1
 KLINE = 'https://open-api.bingx.com/openApi/swap/v3/quote/klines'
 LSR_PATH = '/futures/data/globalLongShortAccountRatio'
 N_VWAP, N_DIP, N_C9 = 'VWAP_RANGE_MR_SENS_1H_PAPER', 'MT_M1TREND_D1DIP_1D_PAPER', 'C9S2_RETAIL_VS_TREND_1H_PAPER'
 N_ASIA, N_OIF = 'C11S1_ASIA_VWAP_1H_PAPER', 'C12S2_MKT_OI_FLUSH_1H_PAPER'
+N_WK, N_WHALE = 'C14S1_WK_OPEN_MAGNET_1H_PAPER', 'C14S2_TOP_ACCT_VS_POS_1H_PAPER'
 N_VWAP_LIVE_LONG = 'VWAP_RANGE_MR_SENS_LONG_1H'
-MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF)
+MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF, N_WK, N_WHALE)
 OI_PATH = '/futures/data/openInterestHist'
 OI_FILE = 'research_oi_cache.json'
+VISION_BASE = 'https://data.binance.vision/data/futures/um/daily/metrics'
+WHALE_FILE = 'research_whale_skew_cache.json'
 CORE11 = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP', 'DOGE', 'ADA', 'AVAX', 'LINK', 'LTC', 'SUI']
 LEDGER_FILE, BARS_FILE, LSR_FILE, SUMMARY_FILE = ('research_paper_log.json', 'research_bars_1h.json',
                                                    'research_lsr_cache.json', 'research_paper_latest.json')
@@ -47,6 +56,12 @@ DEFAULT = {
                         'entry_hour_max': 4, 'exit_hour': 8, 'max_hold_bars': 24},
     'c12s2_mkt_oi_flush': {'enabled': True, 'oi_hours': 24, 'oi_drop': 0.05, 'ret_z': 1.0, 'tp_sigma': 1.5, 'sl_sigma': 1.5,
                            'max_hold_bars': 72, 'oi_hosts': ['https://fapi.binance.com'], 'oi_keep': 60, 'oi_pace_s': 0.1},
+    'c14s1_wk_open_magnet': {'enabled': True, 'z': 1.5, 'days': 'early', 'tp_mult': 0.7, 'sl_mult': 1.5, 'er_bars': 72,
+                             'er_max': 9.0, 'after_hours': 6, 'max_hold_bars': 24},
+    'c14s2_top_acct_vs_pos': {'enabled': True, 'dz': 1.5, 'pz': 1.5, 'sgn': 1, 'tp_sigma': 1.0, 'sl_sigma': 1.0,
+                              'ret_hours': 24, 'z_window': 30, 'z_minp': 15, 'pub_hour_utc': 8, 'ffill_limit_h': 48,
+                              'max_hold_bars': 48, 'vision_base': VISION_BASE, 'metrics_keep_days': 45,
+                              'metrics_max_req_per_run': 180, 'metrics_budget_s': 30, 'metrics_workers': 6},
 }
 
 
@@ -407,6 +422,241 @@ def oi_update(ext, cfg, cache, sym, latest_ts, ctl):
     raise LsrError(last or 'NO_HOST')
 
 
+def wk_open_at(g, i):
+    """Открытие первого доступного 1h-бара текущей календарной недели (с Пн 00:00 UTC) до бара i включительно."""
+    t = g.t(i)
+    day_num = t // D1
+    dow = (day_num + 3) % 7
+    wk_start = (day_num - dow) * D1
+    start_j = max(0, (wk_start - g.t0) // H1)
+    for j in range(start_j, i + 1):
+        if g.t(j) >= wk_start and g.o[j] is not None and g.o[j] > 0:
+            return g.o[j], dow, (t // H1) % 24
+    return None, dow, (t // H1) % 24
+
+
+def signal_wk_open(g, i, cfg):
+    """-> (dict | None, reason). cycle14_s1.t3(z=1.5, days='early', tpf=0.7, er=9.0): возврат к открытию недели."""
+    c = cfg
+    t = g.t(i)
+    day_num = t // D1
+    dow = (day_num + 3) % 7
+    hr = (t // H1) % 24
+    max_dow = 2 if c.get('days', 'early') == 'early' else 4
+    if dow > max_dow:
+        return None, 'NOT_WEEK_DAY'
+    if dow == 0 and hr < int(c['after_hours']):
+        return None, 'TOO_EARLY_MON'
+    if g.c[i] is None or g.o[i] is None:
+        return None, 'NO_BAR'
+    wo, _, _ = wk_open_at(g, i)
+    if wo is None or wo <= 0:
+        return None, 'NO_WK_OPEN'
+    s = sigma_d(g, i)
+    if s is None or s <= 0:
+        return None, 'NO_SIGMA'
+    er = er_n(g, i, int(c['er_bars']))
+    if er is None:
+        return None, 'NO_ER'
+    if not er < float(c['er_max']):
+        return None, 'NOT_RANGE'
+    px = g.c[i]
+    dev = (px / wo - 1) / s
+    if dev < -float(c['z']) and px > g.o[i]:
+        side = 'LONG'
+    elif dev > float(c['z']) and px < g.o[i]:
+        side = 'SHORT'
+    else:
+        return None, 'INSIDE_BAND' if abs(dev) <= float(c['z']) else 'NO_REV_BAR'
+    dist = abs(wo / px - 1)
+    if not dist > 0:
+        return None, 'NO_DISTANCE'
+    return {'side': side, 'tp_frac': float(c['tp_mult']) * dist, 'sl_frac': float(c['sl_mult']) * dist, 'tp_px': wo,
+            'sigma_d': s, 'max_bars': int(c['max_hold_bars']),
+            'ind': {'wk_open': wo, 'dev_sigma': round(dev, 4), 'er72': round(er, 4), 'dow': dow, 'hour': hr}}, 'SIGNAL'
+
+
+def _day_str(day_ms):
+    return datetime.datetime.fromtimestamp(day_ms / 1000, tz=datetime.timezone.utc).strftime('%Y-%m-%d')
+
+
+def _day_ms(day_s):
+    return int(datetime.datetime.strptime(day_s, '%Y-%m-%d').replace(tzinfo=datetime.timezone.utc).timestamp() * 1000)
+
+
+def http_bytes(url, timeout=15):
+    """Публичный GET бинарного файла (zip-архив data.binance.vision). Никаких ключей/ордеров."""
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def parse_vision_metrics_zip(raw_bytes):
+    """Извлекает последнее валидное значение (sum_toptrader_LSR, count_toptrader_LSR) за UTC-день из zip data.binance.vision."""
+    with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+        names = zf.namelist()
+        if not names:
+            return None
+        last = None
+        with zf.open(names[0]) as f:
+            for row in csv.DictReader(io.TextIOWrapper(f, encoding='utf-8')):
+                try:
+                    pos = float(row['sum_toptrader_long_short_ratio'])
+                    acct = float(row['count_toptrader_long_short_ratio'])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if pos > 0 and acct > 0:
+                    last = (pos, acct)
+        return last
+
+
+def whale_daily_z(sym_days, t, cfg):
+    """Дневной 30d z-score log(top_pos_LSR / top_acct_LSR) с лагом публикации D+1 (pub_hour_utc-1):00 UTC и ffill<=48h."""
+    if not sym_days:
+        return None, None
+    skew = {}
+    for d_s, pair in sym_days.items():
+        if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+            continue
+        try:
+            pos, acct = float(pair[0]), float(pair[1])
+            if pos > 0 and acct > 0:
+                skew[_day_ms(d_s)] = math.log(pos / acct)
+        except (TypeError, ValueError):
+            continue
+    if not skew:
+        return None, None
+    pub_h = int(cfg['pub_hour_utc'])
+    lim_h = int(cfg['ffill_limit_h'])
+    w = int(cfg['z_window'])
+    minp = int(cfg['z_minp'])
+    lag_ms = D1 + (pub_h - 1) * H1
+    max_d = ((t - lag_ms) // D1) * D1
+    for back in range(0, lim_h // 24 + 2):
+        d_ms = max_d - back * D1
+        avail_t = d_ms + lag_ms
+        if avail_t > t or t - avail_t > lim_h * H1:
+            continue
+        if d_ms not in skew:
+            continue
+        xs = [skew[d_ms - k * D1] for k in range(w) if (d_ms - k * D1) in skew]
+        if len(xs) < minp:
+            continue
+        m = sum(xs) / len(xs)
+        var = sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
+        if var <= 0:
+            continue
+        return (skew[d_ms] - m) / math.sqrt(var), _day_str(d_ms)
+    return None, None
+
+
+def whale_condition(g, i, cfg, sym_days):
+    """-> (side | None, skz, ret_z, metrics_day, reason). cycle14_s2.top_acct_vs_pos."""
+    k = int(cfg['ret_hours'])
+    if g.c[i] is None:
+        return None, None, None, None, 'NO_BAR'
+    if i - k < 0 or g.c[i - k] is None or g.c[i - k] <= 0:
+        return None, None, None, None, 'NO_RET'
+    s1 = sig1(g, i)
+    if s1 is None or s1 <= 0:
+        return None, None, None, None, 'NO_SIGMA'
+    r = (g.c[i] / g.c[i - k] - 1) / (s1 * math.sqrt(k))
+    skz, dstr = whale_daily_z(sym_days, g.t(i), cfg)
+    if skz is None:
+        return None, None, r, None, 'NO_METRICS'
+    dz, pz, sgn = float(cfg['dz']), float(cfg['pz']), int(cfg['sgn'])
+    if sgn > 0:
+        if skz > dz and r < -pz:
+            return 'LONG', skz, r, dstr, None
+        if skz < -dz and r > pz:
+            return 'SHORT', skz, r, dstr, None
+    else:
+        if skz < -dz and r < -pz:
+            return 'LONG', skz, r, dstr, None
+        if skz > dz and r > pz:
+            return 'SHORT', skz, r, dstr, None
+    return None, skz, r, dstr, 'NO_SIGNAL'
+
+
+def signal_whale(g, i, cfg, sym_days):
+    """-> (dict | None, reason). Вход только на смене сигнала (edge-triggered, как _edge в cycle11_s2)."""
+    side, skz, r, dstr, why = whale_condition(g, i, cfg, sym_days)
+    if side is None:
+        return None, why or 'NO_SIGNAL'
+    if i > 0:
+        prev_side, _, _, _, _ = whale_condition(g, i - 1, cfg, sym_days)
+        if prev_side == side:
+            return None, 'NOT_ONSET'
+    sd = sigma_d(g, i)
+    if sd is None or sd <= 0:
+        return None, 'NO_SIGMA'
+    return {'side': side, 'tp_frac': float(cfg['tp_sigma']) * sd, 'sl_frac': float(cfg['sl_sigma']) * sd, 'tp_px': None,
+            'sigma_d': sd, 'max_bars': int(cfg['max_hold_bars']),
+            'ind': {'skew_z': round(skz, 4), 'ret_z_24h': round(r, 4), 'metrics_day': dstr}}, 'SIGNAL'
+
+
+def whale_update_cache(fetch_bytes, cfg, cache, coins, last_closed, info):
+    """Догружает недостающие дневные zip-архивы data.binance.vision для CORE11 (от свежих дней к старым)."""
+    if fetch_bytes is None:
+        info['whale_status'] = 'NO_FETCHER'
+        return
+    pub_h = int(cfg['pub_hour_utc'])
+    lag_ms = D1 + (pub_h - 1) * H1
+    max_d = ((last_closed - lag_ms) // D1) * D1
+    need_days = int(cfg['z_window']) + 5
+    keep_days = int(cfg['metrics_keep_days'])
+    v = cache.setdefault('v', {})
+    todo = []
+    for back in range(need_days):
+        d_str = _day_str(max_d - back * D1)
+        for s in coins:
+            if d_str not in v.setdefault(s, {}):
+                todo.append((s, d_str))
+    todo = todo[:int(cfg['metrics_max_req_per_run'])]
+    info['whale_requests'] = 0
+    info['whale_fetched'] = 0
+    if not todo:
+        info['whale_status'] = 'OK'
+        return
+    base = str(cfg['vision_base']).rstrip('/')
+    t0 = time.time()
+    budget = float(cfg['metrics_budget_s'])
+    blocked = None
+
+    def pull(item):
+        s, d_str = item
+        url = f'{base}/{s}USDT/{s}USDT-metrics-{d_str}.zip'
+        raw = fetch_bytes(url)
+        return s, d_str, parse_vision_metrics_zip(raw)
+
+    with ThreadPoolExecutor(max_workers=int(cfg['metrics_workers'])) as ex:
+        futs = [ex.submit(pull, it) for it in todo]
+        for f in futs:
+            if time.time() - t0 > budget:
+                info['errors'].append('whale_budget')
+                break
+            info['whale_requests'] += 1
+            try:
+                s, d_str, pair = f.result()
+            except urllib.error.HTTPError as e:
+                if e.code in (451, 403, 429, 418):
+                    blocked = 'HTTP_%d' % e.code
+                    info['whale_blocked'] = blocked
+                    break
+                continue
+            except Exception:
+                continue
+            if pair is not None:
+                v.setdefault(s, {})[d_str] = [round(pair[0], 8), round(pair[1], 8)]
+                info['whale_fetched'] += 1
+    for s in coins:
+        cur = v.get(s)
+        if cur and len(cur) > keep_days:
+            for k in sorted(cur)[:-keep_days]:
+                del cur[k]
+    info['whale_status'] = 'BLOCKED' if blocked else 'OK'
+
+
 # ---------------------------------------------------------------- exits
 def _result(row, v, t, px, reason, bars, cfg):
     sign = 1 if row['side'] == 'LONG' else -1
@@ -578,7 +828,7 @@ def summarize(trades):
 
 
 # ---------------------------------------------------------------- main entry
-def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sleep):
+def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sleep, fetch_bytes=None):
     """Один проход. Никогда не бросает исключений. Ничего не отдаёт в probe_candidates / Telegram.
     fetch — GET BingX (scanner.http_json), ext — GET прочих хостов (Binance public)."""
     c = dict(DEFAULT, **(cfg or {}))
@@ -687,9 +937,14 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
         return any(r['strategy'] == model and r['symbol'] == sym and r['ib'].get('exit_t') == t + H1 for r in trades)
 
     oi_cache = load_json(os.path.join(root, OI_FILE), {})
+    whale_cache = load_json(os.path.join(root, WHALE_FILE), {})
     coins = [x for x in c['core11']]
+    mc_whale = dict(c.get('c14s2_top_acct_vs_pos') or DEFAULT['c14s2_top_acct_vs_pos'])
+    if mc_whale.get('enabled', True) and grids:
+        whale_update_cache(fetch_bytes, mc_whale, whale_cache, coins, last_closed, info)
     for model, key in ((N_VWAP, 'vwap_range_mr_sens'), (N_DIP, 'mt_m1trend_d1dip'), (N_C9, 'c9s2_retail_vs_trend'),
-                       (N_ASIA, 'c11s1_asia_vwap'), (N_OIF, 'c12s2_mkt_oi_flush')):
+                       (N_ASIA, 'c11s1_asia_vwap'), (N_OIF, 'c12s2_mkt_oi_flush'),
+                       (N_WK, 'c14s1_wk_open_magnet'), (N_WHALE, 'c14s2_top_acct_vs_pos')):
         mc = dict(c.get(key) or DEFAULT[key])
         if not mc.get('enabled', True):
             continue
@@ -711,7 +966,7 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                 prog[model] = t
             info['entries'][model] = n_entries
             continue
-        model_syms = coins if model == N_ASIA else syms          # c11s1 — как в исследовании, только 11 монет
+        model_syms = coins if model in (N_ASIA, N_WK, N_WHALE) else syms  # только 11 монет, как в исследовании
         for t in bars_todo:
             for s in model_syms:
                 g = grids.get(s)
@@ -730,6 +985,10 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                     sig, why = signal_dip(g, i, mc)
                 elif model == N_ASIA:
                     sig, why = signal_asia(g, i, mc)
+                elif model == N_WK:
+                    sig, why = signal_wk_open(g, i, mc)
+                elif model == N_WHALE:
+                    sig, why = signal_whale(g, i, mc, whale_cache.get('v', {}).get(s, {}))
                 else:
                     sig, why = None, None
                     # дешёвый префильтр без сети: тренд + откат по 24ч-доходности
@@ -812,9 +1071,11 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
         save_json(os.path.join(root, BARS_FILE), cache)
         save_json(os.path.join(root, LSR_FILE), lsr_cache)
         save_json(os.path.join(root, OI_FILE), oi_cache)
+        save_json(os.path.join(root, WHALE_FILE), whale_cache)
         save_json(os.path.join(root, SUMMARY_FILE), {'updated_ms': now_ms, 'summary': summ, 'skips': skips,
                                                       'lsr_blocked': info.get('lsr_blocked'), 'oi_blocked': info.get('oi_blocked'),
-                                                      'oi_status': info.get('oi_status'), 'oi_flush': info.get('oi_flush')})
+                                                      'oi_status': info.get('oi_status'), 'oi_flush': info.get('oi_flush'),
+                                                      'whale_status': info.get('whale_status'), 'whale_blocked': info.get('whale_blocked')})
     except OSError as e:
         info['errors'].append('save_' + type(e).__name__)
     info['summary'] = {m: {'total': summ[m]['total'], 'open': summ[m]['ALL']['intrabar']['n_open']} for m in MODELS}
@@ -877,10 +1138,10 @@ def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exit
     return n
 
 
-def scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sleep):
+def scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sleep, fetch_bytes=None):
     """Обёртка: любая ошибка → статус, исключения наружу не идут (на live-сканер не влияет)."""
     try:
-        return _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep)
+        return _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep, fetch_bytes)
     except Exception as e:
         return {'status': 'ERROR_' + type(e).__name__, 'errors': [str(e)[:120]], 'entries': {}, 'skips': {}}
 

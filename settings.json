@@ -427,6 +427,36 @@
       ],
       "oi_keep": 60,
       "oi_pace_s": 0.1
+    },
+    "c14s1_wk_open_magnet": {
+      "enabled": true,
+      "z": 1.5,
+      "days": "early",
+      "tp_mult": 0.7,
+      "sl_mult": 1.5,
+      "er_bars": 72,
+      "er_max": 9.0,
+      "after_hours": 6,
+      "max_hold_bars": 24
+    },
+    "c14s2_top_acct_vs_pos": {
+      "enabled": true,
+      "dz": 1.5,
+      "pz": 1.5,
+      "sgn": 1,
+      "tp_sigma": 1.0,
+      "sl_sigma": 1.0,
+      "ret_hours": 24,
+      "z_window": 30,
+      "z_minp": 15,
+      "pub_hour_utc": 8,
+      "ffill_limit_h": 48,
+      "max_hold_bars": 48,
+      "vision_base": "https://data.binance.vision/data/futures/um/daily/metrics",
+      "metrics_keep_days": 45,
+      "metrics_max_req_per_run": 180,
+      "metrics_budget_s": 30,
+      "metrics_workers": 6
     }
   },
   "equity_tiers": {

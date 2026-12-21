@@ -577,8 +577,8 @@ def main():
         print('rs_long: error ('+type(e).__name__+')')
     try:
         # RESEARCH_PAPERS: 3 бумажные модели (свой журнал research_paper_log.json); в probe_candidates/Telegram НЕ попадают.
-        _rpi=research_papers.scan(ROOT,marketdata,scan_symbols,int(time.time()*1000),_pub_settings['research_papers'],http_json,http_json)
-        print(f"research_papers: status={_rpi.get('status')} symbols={_rpi.get('symbols')} grids={_rpi.get('grids')} boot={_rpi.get('boot')} new_bar={_rpi.get('new_bar')} entries={_rpi.get('entries')} open={_rpi.get('summary')} lsr_requests={_rpi.get('lsr_requests')} lsr_blocked={_rpi.get('lsr_blocked')} lsr_warm={_rpi.get('lsr_warm')} lsr_warm_error={_rpi.get('lsr_warm_error')} oi_status={_rpi.get('oi_status')} oi_blocked={_rpi.get('oi_blocked')} oi_flush={_rpi.get('oi_flush')} seconds={_rpi.get('seconds')} errors={_rpi.get('errors')}")
+        _rpi=research_papers.scan(ROOT,marketdata,scan_symbols,int(time.time()*1000),_pub_settings['research_papers'],http_json,http_json,fetch_bytes=research_papers.http_bytes)
+        print(f"research_papers: status={_rpi.get('status')} symbols={_rpi.get('symbols')} grids={_rpi.get('grids')} boot={_rpi.get('boot')} new_bar={_rpi.get('new_bar')} entries={_rpi.get('entries')} open={_rpi.get('summary')} lsr_requests={_rpi.get('lsr_requests')} lsr_blocked={_rpi.get('lsr_blocked')} lsr_warm={_rpi.get('lsr_warm')} lsr_warm_error={_rpi.get('lsr_warm_error')} oi_status={_rpi.get('oi_status')} oi_blocked={_rpi.get('oi_blocked')} oi_flush={_rpi.get('oi_flush')} whale_status={_rpi.get('whale_status')} whale_blocked={_rpi.get('whale_blocked')} whale_req={_rpi.get('whale_requests')} whale_fetched={_rpi.get('whale_fetched')} seconds={_rpi.get('seconds')} errors={_rpi.get('errors')}")
         print('research_papers skips: '+json.dumps(_rpi.get('skips'),ensure_ascii=False,sort_keys=True))
     except Exception as e:
         print('research_papers: error ('+type(e).__name__+')')
