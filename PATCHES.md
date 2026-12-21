@@ -213,3 +213,10 @@
 - 21.12.2026: точечное исключение из `only_a_signals` — `b_long_by_model` (`settings.json` + `DEFAULTS`/`NESTED` в `public_signals.py`): грейд B для `OVERSOLD_HL_BREAK_LONG_1H` (LONG) при BTC 4H `DOWNTREND`/`TRANSITION` идёт live с риском ≤ 2% и плечом ≤ 10×; UPTREND, грейд C, другие LONG-модели и `b_short_transition` без изменений. Риск 2%, плечо 10×, `live_take_rr` 1.5, `deposit_usd` 20, списки моделей, дневная защита и workflow не менялись. Тесты: `tests/test_b_long_by_model.py`.
 
 - 21.12.2026: в бумажный контур `research_papers.py` (только paper, без Telegram и без влияния на боевые модели/риск/плечо) добавлены две модели цикла 14: `C14S1_WK_OPEN_MAGNET_1H_PAPER` (`c14s1_wk_open_magnet`, z=1.5, Пн–Ср после 06:00 UTC пн, TP=0.7×dist, SL=1.5×dist, H=24, 1h BingX) и `C14S2_TOP_ACCT_VS_POS_1H_PAPER` (`c14s2_top_acct_vs_pos`, dz=1.5, pz=1.5, sgn=+1, TP=SL=1.0σ_дн, H=48, дневной 30д z `ln(top_pos_LSR / top_acct_LSR)` с лагом D+1 08:00 UTC и ffill≤48h; источник — публичный архив `data.binance.vision`, кэш `research_whale_skew_cache.json`). Обновлены `public_signals.py`, `settings.json`, `scanner.py`, `README.md`; workflow `skan.yml` и боевые параметры не менялись. Тесты: `tests/test_research_papers_t31.py`.
+
+## 22.12.2026 — дневной лимит количества сигналов отключён
+
+- `max_signals_per_day: 0` в `settings.json` и `DEFAULTS` (`public_signals.py`). Хелпер `_signal_cap(s)`: `0` / `<=0` / `None` = лимит отключён — нет пропусков `MAX_SIGNALS_PER_DAY_*`, нет уведомления «🧱 Дневной лимит сигналов N из M», резерв `low_priority_max_per_day` не применяется. Положительное значение возвращает прежнее поведение.
+- `signals_sent_today_utc` продолжает считаться.
+- Без изменений: `only_a_signals`, `b_long_by_model`, `b_short_transition`, риск 2%, плечо ≤10×, `live_take_rr` 1.5, `deposit_usd` 20, дневная защита, антидубли/кулдауны, `majors_only`, исключение ручных сделок, списки моделей, workflow.
+- Тесты: дефолт 0; при 0/None/−1 проходят 5+ сигналов; явный `max_signals_per_day: 4` по-прежнему режет и шлёт одно уведомление.

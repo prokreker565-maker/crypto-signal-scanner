@@ -324,7 +324,7 @@ class RiskScaleTests(Base):
     def test_new_risk_constants(self):
         s = ps.load_settings('/nonexistent')
         w = s['weighting']
-        self.assertEqual((s['risk_pct'], s['daily_loss_limit_pct'], s['max_signals_per_day'], s['max_leverage']), (2.0, 6.7, 4, 10))
+        self.assertEqual((s['risk_pct'], s['daily_loss_limit_pct'], s['max_signals_per_day'], s['max_leverage']), (2.0, 6.7, 0, 10))
         self.assertEqual((w['priority_risk_pct'], w['positive_risk_pct'], w['nonpositive_risk_pct']), (2.0, 2.0, 2.0))
         self.assertEqual(s['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 2.0, WEAK: 2.0, 'PUMP_FADE_SHORT_15M_1H': 2.0, VWAP: 2.0, 'OVERSOLD_HL_BREAK_LONG_1H': 2.0, 'CVD_DIVERGENCE_REV_1H': 2.0, 'VP_SUPPORT_LONG_1H': 2.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 2.0})
         w0 = ps.compute_weights([SHORT1, SHORT2, LONG, VWAP, WEAK], {}, None, NOW, s)

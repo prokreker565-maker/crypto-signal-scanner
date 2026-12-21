@@ -653,7 +653,7 @@
     ]
   },
   "daily_loss_limit_pct": 6.7,
-  "max_signals_per_day": 4,
+  "max_signals_per_day": 0,
   "weighting": {
     "enabled": true,
     "window_trades": 20,

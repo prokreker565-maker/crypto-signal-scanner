@@ -108,7 +108,7 @@ class LiveFiltersTests(unittest.TestCase):
         rows = [vrow(symbol=s, rid=f'r{i}') for i, s in enumerate(('AAA', 'BBB', 'CCC'))]
         with grade('A'):
             (notes, rep), st, _ = prep(rows, acct(equity=100.0, closed_trades=3))
-        self.assertEqual(len(sigs(notes)), 2)                                      # low_priority_max_per_day = 2
+        self.assertEqual(len(sigs(notes)), 3)   # max_signals_per_day=0: дневной лимит и резерв low-priority слотов отключены
 
 
 class PromotionAlertTests(unittest.TestCase):

@@ -223,7 +223,7 @@ DEFAULTS = {
     'block_btc_4h_regimes_long': ['TRANSITION', 'UNKNOWN', 'DOWNTREND'],
     'allow_btc_4h_regimes_long_by_model': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION']},
     'daily_loss_limit_pct': 6.7,
-    'max_signals_per_day': 4,
+    'max_signals_per_day': 0,            # 0 / <=0 / None = дневной лимит сигналов отключён (решение 22.12.2026)
     # Адаптивные веса моделей (риск на сделку зависит от скользящих бумажных результатов).
     'weighting': {
         'enabled': True,
@@ -256,6 +256,15 @@ ENV_FLOAT = {'DEPOSIT_USD': 'deposit_usd', 'RISK_PCT': 'risk_pct', 'COST_PCT': '
              'MIN_STOP_PCT': 'min_stop_pct', 'DAILY_LOSS_LIMIT_PCT': 'daily_loss_limit_pct'}
 
 
+
+def _signal_cap(s):
+    """Дневной лимит сигналов; 0 / <=0 / None / мусор = лимит отключён (возвращает 0)."""
+    try:
+        v = int(s.get('max_signals_per_day') or 0)
+    except (TypeError, ValueError):
+        return 0
+    return v if v > 0 else 0
+
 def load_settings(root=None):
     s = dict(DEFAULTS)
     path = Path(root or Path(__file__).resolve().parent) / 'settings.json'
@@ -283,7 +292,7 @@ def load_settings(root=None):
             except ValueError:
                 pass
     raw = os.getenv('MAX_SIGNALS_PER_DAY', '').strip()
-    if raw.isdigit():
+    if raw.lstrip('-').isdigit():
         s['max_signals_per_day'] = int(raw)
     raw = os.getenv('ACTIVE_MODELS', '').strip()
     if raw:
@@ -2178,9 +2187,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                         'why': 'grade', **note(row, s, market)}
             bump(dayc['not_sent_by_grade'], g['grade'])
             skip(row, f"GRADE_{g['grade']}_NOT_SENT_PAPER_TRACKED"); continue
-        if n_today >= int(s['max_signals_per_day']):
-            skip(row, f"MAX_SIGNALS_PER_DAY_{s['max_signals_per_day']}"); continue
-        if row['strategy'] in low_priority and n_low_today >= int(s.get('low_priority_max_per_day', 2)):
+        if _signal_cap(s) and n_today >= _signal_cap(s):
+            skip(row, f"MAX_SIGNALS_PER_DAY_{_signal_cap(s)}"); continue
+        if _signal_cap(s) and row['strategy'] in low_priority and n_low_today >= int(s.get('low_priority_max_per_day', 2)):
             skip(row, f"LOW_PRIORITY_SLOTS_RESERVED_{int(s.get('low_priority_max_per_day', 2))}"); continue
         if rs_stage:
             risk = (rs_stage['a'] if g['grade'] == 'A' else rs_stage['base']) * (protect_factor or 1.0)
@@ -2288,9 +2297,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
              f"{day_r:+.2f}R ≈ {day_pct:+.1f}% депозита (лимит −{s['daily_loss_limit_pct']:g}%). ") +
             'Новые сигналы не отправляются до следующих суток (00:00 UTC = 03:00 МСК).'))
     cap_key = 'PUBLIC_CAP:' + day_key
-    if n_today >= int(s['max_signals_per_day']) and cap_key not in state.get('notified', {}):
+    if _signal_cap(s) and n_today >= _signal_cap(s) and cap_key not in state.get('notified', {}):
         notifications.append((cap_key,
-            f"🧱 Дневной лимит сигналов: {n_today} из {int(s['max_signals_per_day'])} за сутки UTC. "
+            f"🧱 Дневной лимит сигналов: {n_today} из {_signal_cap(s)} за сутки UTC. "
             'Новые сигналы не отправляются до следующих суток (00:00 UTC = 03:00 МСК).'))
     # 5) статистика: суточный файл + скользящая сводка (ветка state), затем недельная/суточная сводки
     _prune(ps['sent'], now); _prune(ps['virtual'], now); _prune(ps['paper'], now)

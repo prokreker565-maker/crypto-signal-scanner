@@ -179,18 +179,32 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(len([k for k, _ in notes if k.startswith('PUBLIC_SIGNAL')]), 3)
         self.assertTrue(any(s['reason'].startswith('MAX_SIGNALS_PER_DAY') for s in rep['skips_this_run']))
 
-    def test_default_cap_is_four_with_single_notice(self):
+    def test_default_cap_disabled_fifth_signal_passes(self):
         s0 = ps.load_settings('/nonexistent')
         self.assertEqual((s0['max_signals_per_day'], s0['daily_loss_limit_pct'], s0['risk_pct'], s0['max_leverage']),
-                         (4, 6.7, 2.0, 10))
+                         (0, 6.7, 2.0, 10))
         rows = [row(rid=f'r{i}', symbol=f'C{i}') for i in range(8)]
-        (notes, rep), st = self.run_prepare(rows)
+        (notes, rep), st = self.run_prepare(rows, settings=dict(S, max_signals_per_day=0))
+        sig = [k for k, _ in notes if k.startswith('PUBLIC_SIGNAL')]
+        caps = [k for k, _ in notes if k.startswith('PUBLIC_CAP:')]
+        self.assertGreaterEqual(len(sig), 5)
+        self.assertEqual(len(caps), 0)
+        self.assertFalse(any(x['reason'].startswith('MAX_SIGNALS_PER_DAY') for x in rep['skips_this_run']))
+        self.assertEqual(rep['signals_sent_today_utc'], len(sig))
+        for v in (None, -1):
+            (n2, _), _ = self.run_prepare(rows, settings=dict(S, max_signals_per_day=v))
+            self.assertEqual(len([k for k, _ in n2 if k.startswith('PUBLIC_SIGNAL')]), len(sig))
+
+    def test_explicit_cap_four_still_works_with_single_notice(self):
+        rows = [row(rid=f'r{i}', symbol=f'C{i}') for i in range(8)]
+        (notes, rep), st = self.run_prepare(rows, settings=dict(S, max_signals_per_day=4))
         sig = [k for k, _ in notes if k.startswith('PUBLIC_SIGNAL')]
         caps = [k for k, _ in notes if k.startswith('PUBLIC_CAP:')]
         self.assertEqual((len(sig), len(caps)), (4, 1))
         self.assertEqual(sum(1 for x in rep['skips_this_run'] if x['reason'].startswith('MAX_SIGNALS')), 4)
         st['notified'][caps[0]] = NOW
-        (notes2, rep2), st = self.run_prepare([row(rid='late', symbol='LATE')], state=st)
+        (notes2, rep2), st = self.run_prepare([row(rid='late', symbol='LATE')], state=st,
+                                               settings=dict(S, max_signals_per_day=4))
         self.assertEqual(notes2, [])        # новых сигналов и повторного уведомления нет
 
     def test_cap_yields_to_higher_weight_models(self):
@@ -202,7 +216,7 @@ class PrepareTests(unittest.TestCase):
         st['public_signals']['sent'].update(filler)
         rows = [row(strategy=SHORT_A, symbol='AAA', rid='a'), row(strategy=SHORT_B, symbol='BBB', rid='b'),
                 row(strategy=SHORT_A, symbol='CCC', rid='c')]
-        (notes, rep), st = self.run_prepare(rows, state=st)      # осталось 2 места из 4
+        (notes, rep), st = self.run_prepare(rows, state=st, settings=dict(S, max_signals_per_day=4))      # осталось 2 места из 4
         self.assertEqual([k for k, _ in notes if k.startswith('PUBLIC_SIGNAL')], ['PUBLIC_SIGNAL:b', 'PUBLIC_SIGNAL:a'])
 
     def test_daily_loss_guard_halts_and_notifies_once(self):
