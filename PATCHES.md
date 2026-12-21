@@ -182,3 +182,10 @@
 - `active_models` + OVERSOLD_HL_BREAK_LONG_1H, `paper_only_models` − OVERSOLD_HL_BREAK_LONG_1H, `low_priority_models` 10.0, `exempt_low_priority_models` (`public_signals.py` DEFAULTS и `settings.json`). Риск 10%, плечо ≤ 15×.
 - `block_btc_4h_regimes_long`, majors-only, список пар, новостные правила, пороги дневной защиты и риск других моделей не менялись; `schedule:` не добавлялся; ордеров нет.
 - Тесты: новый `tests/test_oversold_hl_live.py`; обновлены ожидания в `test_new_longs.py`, `test_low_priority_ramp_exempt.py`, `test_public_extras.py`, `test_protection_report.py`.
+
+## 4 live-изменения: CVD, VP_SUPPORT, OVERSOLD режим BTC, VWAP_RANGE_MR_SENS_LONG (21.12.2026)
+- `CVD_DIVERGENCE_REV_1H` и `VP_SUPPORT_LONG_1H`: переведены из `paper_only_models` в `active_models`, `low_priority_models` (10.0), `risk_ramp.exempt_low_priority_models`; адаптивные веса и автопауза без исключений.
+- `OVERSOLD_HL_BREAK_LONG_1H`: добавлен `allow_btc_4h_regimes_long_by_model` (`DOWNTREND`, `TRANSITION`) в `settings.json` и `public_signals.py`; `UNKNOWN` и остальные лонг-модели остаются под `block_btc_4h_regimes_long`.
+- `VWAP_RANGE_MR_SENS_LONG_1H`: LONG-only live-кандидаты из `research_papers.live_vwap_long_candidates` (вызов в `scanner.py` после `http_retry.STATS`), регистрация в `paper_journal.py` (hold 48, `fixed_take`), `active_models` / `low_priority_models` 10.0 / `exempt_low_priority_models` / `time_exit.bars_by_model` 48. SHORT исключены; `VWAP_RANGE_MR_SENS_1H_PAPER` в research paper не тронута.
+- `majors_only`, список пар, новостные правила, пороги дневной защиты, workflow (`schedule:`) не менялись; ордеров нет.
+- Тесты: новый `tests/test_four_live_promotions.py`; обновлены ожидания в `test_cvd_flow.py`, `test_new_longs.py`, `test_oversold_hl_live.py`, `test_low_priority_ramp_exempt.py`, `test_public_extras.py`, `test_protection_report.py`.

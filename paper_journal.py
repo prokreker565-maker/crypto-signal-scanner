@@ -130,7 +130,7 @@ HOLDS={'CLAUDE_SHORT_4H_RESTORED':30,'KASKAD_SHORT_1H':12,
        'WEAK_BREAKDOWN_ALT_TREND_SHORT_4H_PAPER':18,
        'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER':18,
        'VP_SUPPORT_LONG_1H':12,'OVERSOLD_HL_BREAK_LONG_1H':12,'CVD_DIVERGENCE_REV_1H':12,
-       'PUMP_FADE_SHORT_15M_1H':48,'VWAP_RANGE_REV_1H':48,'RS_LONG_VS_BTC_DOWN_1H':24,'NEWS_IMPULSE_15M':8,'LIQ_CONTINUATION_15M':8,'LIQ_REVERSAL_15M':8,'BREAKOUT_OI_VOL_4H':12,'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H':12,'OI_PRICE_EXPANSION_REAL_OI_LONG_1H':12}
+       'PUMP_FADE_SHORT_15M_1H':48,'VWAP_RANGE_REV_1H':48,'VWAP_RANGE_MR_SENS_LONG_1H':48,'RS_LONG_VS_BTC_DOWN_1H':24,'NEWS_IMPULSE_15M':8,'LIQ_CONTINUATION_15M':8,'LIQ_REVERSAL_15M':8,'BREAKOUT_OI_VOL_4H':12,'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H':12,'OI_PRICE_EXPANSION_REAL_OI_LONG_1H':12}
 HOLDS.update(ALIAS_HOLDS)
 FINAL={'closed','invalid','unverifiable'}
 # PUBLIC: scanner.py ставит 'time_exit' (выход по времени); по умолчанию прежнее значение 'timeout'
@@ -191,7 +191,7 @@ def register(journal, c, *, audit=None):
                  'entry_policy':entry_policy,
                  'source':'BingX','fee_each_side':FEE,
                  'slippage_each_side':slip}
-    if c.get('strategy')=='VWAP_RANGE_REV_1H':
+    if c.get('strategy') in ('VWAP_RANGE_REV_1H','VWAP_RANGE_MR_SENS_LONG_1H'):
         for k in ('vwap_entry','sigma','deviation_sigma','er72','stop_pct_actual','reward_r','stop_below_live_min','fixed_take'):
             if k in c:record[k]=c[k]
     if c.get('strategy')=='RS_LONG_VS_BTC_DOWN_1H':

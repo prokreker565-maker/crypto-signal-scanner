@@ -212,14 +212,16 @@ class AnnotationTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare([row()], bad)
         self.assertEqual(len(notes), 1)
 
-    def test_paper_only_cvd_model_tracked_never_sent(self):
-        r = row(strategy='CVD_DIVERGENCE_REV_1H', side='LONG', symbol='PPP', stop=97.0, take=106.0)
+    def test_cvd_model_promoted_and_paper_only_tracked_never_sent(self):
+        s = ps.load_settings('.')
+        self.assertIn('CVD_DIVERGENCE_REV_1H', s['active_models'])
+        self.assertNotIn('CVD_DIVERGENCE_REV_1H', s['paper_only_models'])
+        r = row(strategy='RS_LONG_VS_BTC_DOWN_1H', side='LONG', symbol='PPP', stop=97.0, take=106.0)
         (notes, rep), st = self.run_prepare([r], FakeProvider(self.rising_sell_rows()), regime='UPTREND')
         self.assertEqual(notes, [])
         rec = st['public_signals']['paper'][r['id']]
         self.assertEqual(rec['cvd_agree'], 'DISAGREE')
         self.assertEqual(st['public_signals']['sent'], {})
-        self.assertIn('CVD_DIVERGENCE_REV_1H', ps.load_settings('.')['paper_only_models'])
 
     def run_prepare_funding(self, rows, funding, enforce=False, regime='DOWNTREND'):
         state = {'notified': {}}
@@ -234,7 +236,7 @@ class AnnotationTests(unittest.TestCase):
         self.assertEqual(len([n for n in notes if n[0].startswith('PUBLIC_SIGNAL')]), 1)
         rec = st['public_signals']['sent'][r['id']]
         self.assertEqual((rec['funding_pass'], rec['funding_pct8h']), ('FAIL', -0.02))
-        p = row(strategy='CVD_DIVERGENCE_REV_1H', side='LONG', symbol='PPP', stop=97.0, take=106.0)
+        p = row(strategy='RS_LONG_VS_BTC_DOWN_1H', side='LONG', symbol='PPP', stop=97.0, take=106.0)
         (notes, rep), st = self.run_prepare_funding([p], {'PPP': {'pct8h': 0.09}}, regime='UPTREND')
         self.assertEqual(st['public_signals']['paper'][p['id']]['funding_pass'], 'FAIL')
         self.assertEqual(notes, [])
@@ -244,7 +246,7 @@ class AnnotationTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare_funding([r], {r['symbol']: {'pct8h': -0.02}}, enforce=True)
         self.assertEqual([n for n in notes if n[0].startswith('PUBLIC_SIGNAL')], [])
         self.assertIn('FUNDING_FAIL_SHORT', json.dumps(rep['skips_this_run']))
-        p = row(strategy='CVD_DIVERGENCE_REV_1H', side='LONG', symbol='PPP', stop=97.0, take=106.0)
+        p = row(strategy='RS_LONG_VS_BTC_DOWN_1H', side='LONG', symbol='PPP', stop=97.0, take=106.0)
         (notes, rep), st = self.run_prepare_funding([p], {'PPP': {'pct8h': 0.09}}, enforce=True, regime='UPTREND')
         self.assertIn(p['id'], st['public_signals']['paper'])         # paper не блокируется
 

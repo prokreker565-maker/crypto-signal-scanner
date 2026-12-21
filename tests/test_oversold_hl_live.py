@@ -40,7 +40,7 @@ class ListsTests(unittest.TestCase):
         self.assertEqual(s['low_priority_max_leverage'], 15)
         self.assertIn(OS, s['risk_ramp']['exempt_low_priority_models'])
         self.assertIn('RS_LONG_VS_BTC_DOWN_1H', s['paper_only_models'])
-        self.assertIn('VP_SUPPORT_LONG_1H', s['paper_only_models'])                     # парная paper-модель осталась paper
+        self.assertIn('VP_SUPPORT_LONG_1H', s['active_models'])                         # VP_SUPPORT также переведена в live (21.12.2026)
         self.assertEqual(s['min_stop_pct'], 2.0)                                     # фильтры не ослаблены
         self.assertTrue(s['only_a_signals'])
         self.assertTrue(s['limit_entry']['enabled'])
@@ -103,17 +103,15 @@ class LiveFiltersTests(unittest.TestCase):
         self.assertEqual(sigs(notes), [])
         self.assertTrue(any('BELOW_2PCT' in x['reason'] for x in rep.get('skips_this_run', [])))
 
-    def test_btc_transition_and_unknown_block_long(self):
-        for regime in ('TRANSITION', 'UNKNOWN'):
-            with grade('A'):
-                (notes, rep), st, _ = prep([vrow()], acct(equity=100.0, closed_trades=3), regime=regime)
-            self.assertEqual(sigs(notes), [])
-            self.assertTrue(any(f'BTC_4H_{regime}_LONG' in x['reason'] for x in rep.get('skips_this_run', [])))
-
-    def test_btc_downtrend_blocks_long(self):
+    def test_btc_unknown_still_blocks_long_while_transition_and_downtrend_allowed(self):
         with grade('A'):
-            (notes, rep), st, _ = prep([vrow('LONG')], acct(equity=100.0, closed_trades=3), regime='DOWNTREND')
+            (notes, rep), st, _ = prep([vrow()], acct(equity=100.0, closed_trades=3), regime='UNKNOWN')
         self.assertEqual(sigs(notes), [])
+        self.assertTrue(any('BTC_4H_UNKNOWN_LONG' in x['reason'] for x in rep.get('skips_this_run', [])))
+        for regime in ('TRANSITION', 'DOWNTREND'):
+            with grade('A'):
+                (notes, rep), st, _ = prep([vrow('LONG')], acct(equity=100.0, closed_trades=3), regime=regime)
+            self.assertEqual(len(sigs(notes)), 1, regime)
 
     def test_low_priority_daily_slot_limit(self):
         rows = [vrow(symbol=s, rid=f'r{i}') for i, s in enumerate(('AAA', 'BBB', 'CCC'))]

@@ -25,6 +25,7 @@ KLINE = 'https://open-api.bingx.com/openApi/swap/v3/quote/klines'
 LSR_PATH = '/futures/data/globalLongShortAccountRatio'
 N_VWAP, N_DIP, N_C9 = 'VWAP_RANGE_MR_SENS_1H_PAPER', 'MT_M1TREND_D1DIP_1D_PAPER', 'C9S2_RETAIL_VS_TREND_1H_PAPER'
 N_ASIA, N_OIF = 'C11S1_ASIA_VWAP_1H_PAPER', 'C12S2_MKT_OI_FLUSH_1H_PAPER'
+N_VWAP_LIVE_LONG = 'VWAP_RANGE_MR_SENS_LONG_1H'
 MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF)
 OI_PATH = '/futures/data/openInterestHist'
 OI_FILE = 'research_oi_cache.json'
@@ -886,3 +887,77 @@ def scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sle
 
 def marketdata_syms(marketdata):
     return {k[0] for k in marketdata if k[1] == '1h'}
+
+
+def vwap_long_candidate(sym, g, i, mc):
+    """LONG-only кандидат VWAP_RANGE_MR_SENS_LONG_1H (логика 1:1 с signal_vwap; SHORT отбрасывается)."""
+    sig, why = signal_vwap(g, i, mc)
+    if not sig:
+        return None, why
+    if sig['side'] != 'LONG':
+        return None, 'SHORT_EXCLUDED'
+    px = g.c[i]
+    tp = sig['tp_px']
+    stop = px * (1 - sig['sl_frac'])
+    if not (stop > 0 and stop < px < tp):
+        return None, 'INVALID_PRICES'
+    sp = abs(px - stop) / px * 100
+    return dict(
+        strategy=N_VWAP_LIVE_LONG, symbol=sym, source='BingX', frame='1h', side='LONG',
+        signal_open_ms=g.t(i), reference_close=px, stop=stop, take=tp, fixed_take=True,
+        vwap_entry=tp, sigma=sig['sigma_d'], deviation_sigma=sig['ind']['dev_sigma'],
+        er72=sig['ind']['er72'], stop_pct_actual=round(sp, 3),
+        reward_r=round(1 / float(mc['sl_mult']), 4), stop_below_live_min=sp < 2.0,
+    ), 'CANDIDATE'
+
+
+def live_vwap_long_candidates(root, marketdata, scan_symbols, now_ms, cfg):
+    """Читает кэш 1h-баров research_bars_1h.json + marketdata и возвращает LONG-only кандидатов для VWAP_RANGE_MR_SENS_LONG_1H."""
+    c = dict(DEFAULT, **(cfg or {}))
+    info = {'status': 'OK', 'symbols': 0, 'checked': 0, 'candidates': 0, 'skipped_short': 0, 'errors': []}
+    mc = dict(DEFAULT['vwap_range_mr_sens'], **(c.get('vwap_range_mr_sens') or {}))
+    if not c.get('enabled', True) or not mc.get('enabled', True):
+        info['status'] = 'DISABLED'
+        return [], info
+    cache = load_json(os.path.join(str(root), BARS_FILE), {})
+    store = cache.get('bars') or {}
+    syms = list(dict.fromkeys([s for s in scan_symbols] + [s for s in c['core11']]))
+    info['symbols'] = len(syms)
+    keep = int(c['cache_bars'])
+    grids = {}
+    for s in syms:
+        merged = {int(b[0]): b for b in store.get(s, [])}
+        bars = (marketdata or {}).get((s, '1h'))
+        if bars:
+            for b in bars:
+                if b['t'] + H1 <= now_ms:
+                    merged[b['t']] = [b['t'], b['o'], b['h'], b['l'], b['c'], b['v']]
+        rows = [merged[t] for t in sorted(merged)][-keep:]
+        if len(rows) >= 30:
+            try:
+                grids[s] = Grid([{'t': r[0], 'o': r[1], 'h': r[2], 'l': r[3], 'c': r[4], 'v': r[5]} for r in rows])
+            except Exception as e:
+                info['errors'].append('grid_' + type(e).__name__)
+    if not grids:
+        return [], info
+    last_closed = min((now_ms // H1) * H1 - H1, max(g.t(g.n - 1) for g in grids.values()))
+    out = []
+    for s in syms:
+        g = grids.get(s)
+        if g is None:
+            continue
+        i = g.idx(last_closed)
+        if i is None or g.c[i] is None:
+            continue
+        info['checked'] += 1
+        try:
+            cand, why = vwap_long_candidate(s, g, i, mc)
+        except Exception as e:
+            info['errors'].append(type(e).__name__)
+            continue
+        if why == 'SHORT_EXCLUDED':
+            info['skipped_short'] += 1
+        elif cand:
+            out.append(cand)
+    info['candidates'] = len(out)
+    return out, info

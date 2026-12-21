@@ -109,8 +109,8 @@ class LatestAndPolicyTests(unittest.TestCase):
 
     def test_paper_only_flags_and_promotion_rule(self):
         s = ps.load_settings('/nonexistent')
-        self.assertIn('VP_SUPPORT_LONG_1H', s['paper_only_models'])
-        self.assertNotIn('VP_SUPPORT_LONG_1H', s['active_models'])
+        self.assertIn('VP_SUPPORT_LONG_1H', s['active_models'])
+        self.assertNotIn('VP_SUPPORT_LONG_1H', s['paper_only_models'])
         # OVERSOLD_HL_BREAK_LONG_1H переведена в live 19.12.2026 (ранее paper_only)
         self.assertIn('OVERSOLD_HL_BREAK_LONG_1H', s['active_models'])
         self.assertNotIn('OVERSOLD_HL_BREAK_LONG_1H', s['paper_only_models'])

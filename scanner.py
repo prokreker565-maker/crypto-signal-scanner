@@ -583,6 +583,12 @@ def main():
     except Exception as e:
         print('research_papers: error ('+type(e).__name__+')')
     print(http_retry.STATS.line())
+    try:
+        _vwl_cands,_vwl_info=research_papers.live_vwap_long_candidates(ROOT,marketdata,scan_symbols,int(time.time()*1000),_pub_settings['research_papers'])
+        probe_candidates.extend(_vwl_cands)
+        print(f"vwap_mr_sens_long: status={_vwl_info.get('status')} symbols={_vwl_info.get('symbols')} checked={_vwl_info.get('checked')} candidates={_vwl_info.get('candidates')} skipped_short={_vwl_info.get('skipped_short')} errors={_vwl_info.get('errors')}")
+    except Exception as e:
+        print('vwap_mr_sens_long: error ('+type(e).__name__+')')
     # Evaluate previously sampled OI at the last completed hourly close.
     # Today's API response must NEVER be retroactively applied to older bars.
     oi_info={'status':'POINT_IN_TIME_PAPER_RESEARCH','sampled':0,'errors':[],
