@@ -6,7 +6,7 @@ import public_signals as ps
 H = 3_600_000
 H4 = 4 * H
 NOW = 1_800_000_000_000 // DAY * DAY + 10 * H if (DAY := ps.DAY_MS) else 0
-S = dict(ps.DEFAULTS, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], force_stage='full'), daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))   # тесты по умолчанию — полный этап   # легаси-тесты старой схемы риска; новая схема — tests/test_risk_stages.py
+S = dict(ps.DEFAULTS, active_models=list(ps.DEFAULTS['active_models']) + ['MTF_LAB_WEEKLY_FLIP_SHORT_1H'], risk_ramp=dict(ps.DEFAULTS['risk_ramp'], force_stage='full'), daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))   # тесты по умолчанию — полный этап   # легаси-тесты старой схемы риска; новая схема — tests/test_risk_stages.py
 # легаси-тесты: рыночный вход и без ступеней эквити (новые функции покрыты в test_growth_upgrades.py)
 S = dict(S, limit_entry=dict(ps.DEFAULTS['limit_entry'], enabled=False), equity_tiers=dict(ps.DEFAULTS['equity_tiers'], enabled=False))
 
@@ -90,7 +90,7 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(len(notes), 1)
         text = notes[0][1]
         for part in ('🔴 ТОРГОВЫЙ СИГНАЛ [B] — SHORT', 'DOGE-USDT', 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'Стоп: 103',
-                     '3.00%', 'Тейк: 94', 'RR 2.0', 'позиция $62.50 (0.625 DOGE)', 'маржа 15× $4.17',
+                     '3.00%', 'Тейк: 95.5', 'RR 1.5', 'позиция $62.50 (0.625 DOGE)', 'маржа 15× $4.17',
                      'риск с комиссией $2.00 (10.00%)', 'вес 10% риска', 'не проверен'):
             self.assertIn(part, text)
         self.assertNotIn('10×', text)

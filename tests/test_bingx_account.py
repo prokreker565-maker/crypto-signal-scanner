@@ -18,7 +18,7 @@ DAY = ps.DAY_MS
 NOW = 1_800_000_000_000 // DAY * DAY + 10 * H
 KEY, SECRET = 'KEY_abcdef123456', 'SECRET_zyxwvu987654'
 S = dict(ps.DEFAULTS, daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))             # force_stage=None: автоматический этап; суточный отчёт выкл. в тестах   # легаси-тесты старой схемы риска; новая схема — tests/test_risk_stages.py
-SHORT2 = 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'
+SHORT2 = 'OI_PRICE_EXPANSION_PROXY_SHORT_1H'
 
 
 class GuardTests(unittest.TestCase):

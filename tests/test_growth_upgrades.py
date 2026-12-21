@@ -14,7 +14,7 @@ import public_signals as ps
 from test_bingx_account import S as SA, NOW, H, acct, row
 
 OI = 'OI_PRICE_EXPANSION_PROXY_SHORT_1H'
-VWAP_LP = 'ROLLING_VWAP_REV_SHORT_15M'
+VWAP_LP = 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'
 ET = dict(ps.DEFAULTS['equity_tiers'], enabled=True)
 NO_LIMIT = dict(SA, early_full_risk=dict(ps.DEFAULTS['early_full_risk'], enabled=True), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False), equity_tiers=dict(ps.DEFAULTS['equity_tiers'], enabled=True), limit_entry=dict(ps.DEFAULTS['limit_entry'], enabled=False))
 

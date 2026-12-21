@@ -14,7 +14,7 @@ RS = ps.DEFAULTS['risk_stages']
 S = dict(ps.DEFAULTS, daily_report_telegram=False, only_a_signals=False,
          majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False),
          protection=dict(ps.DEFAULTS['protection'], disabled_until=None))          # защита включена (в проде временно отключена до 12.12)
-VWAP_LP = 'ROLLING_VWAP_REV_SHORT_15M'
+VWAP_LP = 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'
 
 
 def prep(rows, account, settings=None, state=None, regime='DOWNTREND'):

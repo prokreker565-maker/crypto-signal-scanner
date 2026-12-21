@@ -14,9 +14,9 @@ DAY = ps.DAY_MS
 NOW = 1_800_000_000_000 // DAY * DAY + 10 * H
 S = dict(ps.DEFAULTS, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], force_stage='full'), daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))   # тесты по умолчанию — полный этап   # легаси-тесты старой схемы риска; новая схема — tests/test_risk_stages.py
 SHORT1 = 'OI_PRICE_EXPANSION_PROXY_SHORT_1H'
-SHORT2 = 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'
+SHORT2 = 'OI_PRICE_EXPANSION_PROXY_SHORT_1H'
 LONG = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'
-VWAP = 'ROLLING_VWAP_REV_SHORT_15M'
+VWAP = 'VWAP_RANGE_REV_1H'
 WEAK = 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'
 VP = 'RS_LONG_VS_BTC_DOWN_1H'
 
@@ -232,7 +232,7 @@ class TimeExitTests(Base):
         self.assertEqual(ps.time_exit_bars(WEAK, S), 12)
         s2 = dict(S, time_exit=dict(S['time_exit'], bars_by_model={SHORT1: 10}))
         self.assertEqual(ps.time_exit_bars(SHORT1, s2), 10)
-        self.assertEqual(ps.time_exit_bars(SHORT2, s2), 24)
+        self.assertEqual(ps.time_exit_bars('CVD_DIVERGENCE_REV_1H', s2), 24)
         self.assertIsNone(ps.time_exit_bars(SHORT1, dict(S, time_exit=dict(S['time_exit'], enabled=False))))
 
     def test_apply_time_exit_overrides_holds(self):
@@ -326,7 +326,7 @@ class RiskScaleTests(Base):
         w = s['weighting']
         self.assertEqual((s['risk_pct'], s['daily_loss_limit_pct'], s['max_signals_per_day'], s['max_leverage']), (10.0, 6.7, 4, 15))
         self.assertEqual((w['priority_risk_pct'], w['positive_risk_pct'], w['nonpositive_risk_pct']), (10.0, 10.0, 10.0))
-        self.assertEqual(s['low_priority_models'], {VWAP: 10.0, WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})
+        self.assertEqual(s['low_priority_models'], {WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})
         w0 = ps.compute_weights([SHORT1, SHORT2, LONG, VWAP, WEAK], {}, None, NOW, s)
         self.assertEqual([w0[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [10.0, 10.0, 10.0, 10.0, 10.0])
 
@@ -401,7 +401,7 @@ class RampTests(Base):
                          (5.0, 5.0, 5.0, 5.0))
         self.assertEqual(w['default_risk_pct'], {LONG: 5.0})
         self.assertEqual(w['default_risk_pct_other'], 5.0)
-        self.assertEqual(e['low_priority_models'], {VWAP: 10.0, WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})   # исключены из рампа (exempt_low_priority_models)
+        self.assertEqual(e['low_priority_models'], {WEAK: 10.0, 'PUMP_FADE_SHORT_15M_1H': 10.0, VWAP: 10.0, 'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0, 'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0})   # исключены из рампа (exempt_low_priority_models)
         f = ps.apply_ramp(self.RAMP, {'name': 'full'})
         self.assertEqual((f['risk_pct'], f['weighting']['positive_risk_pct'], f['low_priority_models'][VWAP]), (10.0, 10.0, 10.0))
 

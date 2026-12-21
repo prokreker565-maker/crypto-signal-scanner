@@ -13,8 +13,8 @@ SIG_TS = NOW - 3 * H
 
 
 def sent_entry(sym='SOL', side='SHORT', ts=SIG_TS, sid=None):
-    sid = sid or f'{sym}:1h:MTF_LAB_WEEKLY_FLIP_SHORT_1H:{ts}'
-    return sid, {'ts': ts, 'strategy': 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'symbol': sym, 'side': side, 'entry': 100.0,
+    sid = sid or f'{sym}:1h:OI_PRICE_EXPANSION_PROXY_SHORT_1H:{ts}'
+    return sid, {'ts': ts, 'strategy': 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'symbol': sym, 'side': side, 'entry': 100.0,
                  'stop': 103.0, 'risk_pct': 1.0, 'grade': 'A', 'status': 'closed', 'r': -1.0, 'closed_ms': ts + H}
 
 

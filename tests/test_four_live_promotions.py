@@ -179,5 +179,48 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
         self.assertNotIn(VWAP_L, rp.MODELS)
 
 
+class DemoteAndLiveTakeRrTests(unittest.TestCase):
+    def test_mtf_lab_and_rolling_vwap_demoted_to_paper_only_and_9_live_models(self):
+        for cfg in (S, ps.DEFAULTS):
+            self.assertEqual(len(cfg['active_models']), 9)
+            for m in ('MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'ROLLING_VWAP_REV_SHORT_15M'):
+                self.assertNotIn(m, cfg['active_models'])
+                self.assertIn(m, cfg['paper_only_models'])
+                self.assertNotIn(m, cfg['low_priority_models'])
+                self.assertNotIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
+            self.assertEqual(cfg['live_take_rr'], 1.5)
+
+    def test_demoted_models_never_send_live_and_track_as_paper(self):
+        for m, fr in (('MTF_LAB_WEEKLY_FLIP_SHORT_1H', '1h'), ('ROLLING_VWAP_REV_SHORT_15M', '15m')):
+            r = mk_row(m, side='SHORT', symbol='AAA')
+            r['frame'] = fr
+            (notes, _), st = prep([r], regime='DOWNTREND')
+            self.assertEqual(sigs(notes), [], m)
+            self.assertIn(r['id'], st['public_signals']['paper'], m)
+
+    def test_live_take_rr_caps_far_targets_to_1_5r_and_keeps_closer_targets(self):
+        # SHORT with 2.0R take (entry 100, stop 103, take 94) -> capped to 95.5 (1.5R)
+        r_short = mk_row('OI_PRICE_EXPANSION_PROXY_SHORT_1H', side='SHORT', symbol='BBB', stop_pct=3.0)
+        self.assertAlmostEqual(ps.live_take(r_short, S), 95.5, places=6)
+        (notes, _), st = prep([r_short], regime='DOWNTREND')
+        sg = sigs(notes)
+        self.assertEqual(len(sg), 1)
+        self.assertIn('Тейк: 95.5 · RR 1.5', sg[0][1])
+        self.assertIn('1:1', sg[0][1])   # partial_be +1R line preserved
+        self.assertAlmostEqual(st['public_signals']['sent'][r_short['id']]['take'], 95.5, places=6)
+
+        # LONG with 2.0R take (entry 100, stop 97, take 106) -> capped to 104.5 (1.5R)
+        r_long = mk_row(OS, side='LONG', symbol='CCC', stop_pct=3.0)
+        self.assertAlmostEqual(ps.live_take(r_long, S), 104.5, places=6)
+        (notes_l, _), st_l = prep([r_long], regime='UPTREND')
+        self.assertIn('Тейк: 104.5 · RR 1.5', sigs(notes_l)[0][1])
+        self.assertAlmostEqual(st_l['public_signals']['sent'][r_long['id']]['take'], 104.5, places=6)
+
+        # Closer target (0.67R, e.g. VWAP_RANGE_MR_SENS_LONG_1H) is NOT expanded past VWAP
+        r_vwap = mk_row(VWAP_L, side='LONG', symbol='DDD', stop_pct=3.0)
+        r_vwap['take'] = 102.0   # 0.67R
+        self.assertAlmostEqual(ps.live_take(r_vwap, S), 102.0, places=6)
+
+
 if __name__ == '__main__':
     unittest.main()

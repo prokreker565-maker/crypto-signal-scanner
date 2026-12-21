@@ -2,9 +2,7 @@
   "_comment": "Настройки публичной версии (полу-live: сигналы торговые, но бот ордера не ставит). Любое значение можно переопределить переменной окружения (см. public_signals.py). Отсутствующий ключ берётся из DEFAULTS в public_signals.py. risk_ramp: пока закрыто < trades_threshold live-сигналов, все риски × factor.",
   "active_models": [
     "OI_PRICE_EXPANSION_PROXY_SHORT_1H",
-    "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
     "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H",
-    "ROLLING_VWAP_REV_SHORT_15M",
     "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER",
     "PUMP_FADE_SHORT_15M_1H",
     "VWAP_RANGE_REV_1H",
@@ -20,10 +18,11 @@
     "NEWS_IMPULSE_15M",
     "LIQ_CONTINUATION_15M",
     "LIQ_REVERSAL_15M",
-    "RS_LONG_VS_BTC_DOWN_1H"
+    "RS_LONG_VS_BTC_DOWN_1H",
+    "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
+    "ROLLING_VWAP_REV_SHORT_15M"
   ],
   "low_priority_models": {
-    "ROLLING_VWAP_REV_SHORT_15M": 10,
     "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER": 10,
     "PUMP_FADE_SHORT_15M_1H": 10,
     "VWAP_RANGE_REV_1H": 10,
@@ -102,7 +101,6 @@
     "force_stage": null,
     "offset": 0,
     "exempt_low_priority_models": [
-      "ROLLING_VWAP_REV_SHORT_15M",
       "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER",
       "PUMP_FADE_SHORT_15M_1H",
       "VWAP_RANGE_REV_1H",
@@ -598,6 +596,7 @@
   "max_leverage": 15,
   "min_capped_risk_fraction": 0.5,
   "min_stop_pct": 2,
+  "live_take_rr": 1.5,
   "block_btc_4h_regimes_short": [
     "UNKNOWN"
   ],

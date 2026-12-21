@@ -34,7 +34,7 @@ class ListsTests(unittest.TestCase):
         self.assertIn(VR, s['active_models'])
         self.assertNotIn(VR, s['paper_only_models'])
         self.assertEqual(s['low_priority_models'][VR], 10.0)
-        self.assertEqual(s['low_priority_models']['ROLLING_VWAP_REV_SHORT_15M'], 10.0)
+        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 10.0)
         self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 10.0)
         self.assertEqual(s['low_priority_max_leverage'], 15)
         self.assertIn(VR, s['risk_ramp']['exempt_low_priority_models'])

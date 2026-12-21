@@ -33,18 +33,18 @@ from public_stats import (bump, reason_key, build_daily, build_summary, write_st
 DAY_MS = 86_400_000
 DEFAULTS = {
     # LIVE-модели (идут в Telegram): три основные + две с пониженным весом
-    'active_models': ['OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H',
+    'active_models': ['OI_PRICE_EXPANSION_PROXY_SHORT_1H',
                       'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H',
-                      'ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
+                      'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
                       'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                       'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
-                          'RS_LONG_VS_BTC_DOWN_1H'],
+                          'RS_LONG_VS_BTC_DOWN_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'ROLLING_VWAP_REV_SHORT_15M'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
-    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 10.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 10.0,
+    'low_priority_models': {'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 10.0,
                             'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0,
                             'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0,
                             'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0},
@@ -69,7 +69,7 @@ DEFAULTS = {
             'max_fetches_per_run': 40, 'time_budget_s': 60, 'timeout_s': 8, 'bars': 200, 'scan_symbols_max': 12,
             'short_flow': True, 'short_minutes': 60, 'agg_max_requests': 24, 'agg_max_pages': 6, 'agg_time_budget_s': 40},
     # разгон риска: пока закрытых live-сигналов < trades_threshold — риск и веса × factor (макс. 1%), дальше полный (2%)
-    'risk_ramp': {'enabled': True, 'trades_threshold': 10, 'factor': 0.5, 'force_stage': None, 'offset': 0, 'exempt_low_priority_models': ['ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
+    'risk_ramp': {'enabled': True, 'trades_threshold': 10, 'factor': 0.5, 'force_stage': None, 'offset': 0, 'exempt_low_priority_models': ['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
                                                         'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                                                         'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                                                         'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H']},
@@ -206,6 +206,7 @@ DEFAULTS = {
     'max_leverage': 15,
     'min_capped_risk_fraction': 0.5,  # при ограничении плечом: если реальный риск < 50% плана — сигнал пропускается
     'min_stop_pct': 2.0,
+    'live_take_rr': 1.5,
     'block_btc_4h_regimes_short': ['UNKNOWN'],
     'block_btc_4h_regimes_long': ['TRANSITION', 'UNKNOWN', 'DOWNTREND'],
     'allow_btc_4h_regimes_long_by_model': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION']},
@@ -455,6 +456,22 @@ def sizing_line(sizing, settings, base, equity, margins):
             f"позиция ${sizing['notional']:.2f} ({sizing['qty']:g} {base}), маржа {margins}")
 
 
+def live_take(row, s):
+    """Потолок RR для live-тейка (live_take_rr): если исходный RR > потолка, ужимает тейк до entry ± cap × |entry - stop|."""
+    cap = s.get('live_take_rr')
+    take, ref, stop = row.get('take'), row.get('reference_close'), row.get('stop')
+    if not cap or float(cap) <= 0 or take is None or ref is None or stop is None:
+        return take
+    risk = abs(float(ref) - float(stop))
+    if risk <= 0:
+        return take
+    cap_f = float(cap)
+    if abs(float(take) - float(ref)) / risk <= cap_f + 1e-9:
+        return take
+    sign = 1.0 if str(row.get('side', '')).upper() == 'LONG' else -1.0
+    return float(ref) + sign * cap_f * risk
+
+
 def format_message(row, sizing, regime, settings, priority=False, grade=None, time_exit=None, stage=None, equity=None,
                    protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None):
     side = row['side'].upper()
@@ -549,9 +566,10 @@ def _has_open_duplicate(entries, index, row, now):
 def account_modes(v, t, market, s):
     """R закрытой сделки во всех режимах выхода (plain / partial_be / pyramiding для A) и учётный v['r'] по s['exit_mode']."""
     bars = market.get((t.get('symbol'), t.get('frame')))
+    t_eff = dict(t, take=v['take']) if v.get('take') is not None else t
     try:
-        rp = exit_sim.simulate(t, bars, 'plain')
-        rb = exit_sim.simulate(t, bars, 'partial_be', s['partial_be'])
+        rp = exit_sim.simulate(t_eff, bars, 'plain')
+        rb = exit_sim.simulate(t_eff, bars, 'partial_be', s['partial_be'])
         ry = None
         pump = v.get('strategy') == 'PUMP_FADE_SHORT_15M_1H'
         if (v.get('grade') == 'A' or pump) and (float(v.get('risk_pct') or 0) > 0 or pump):
@@ -2192,9 +2210,10 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
             skip(row, sizing['skip']); continue
         fl = note(row, s, market)
         eq_usd = float(equity) if equity else float(s['deposit_usd'])
-        exit_lines, pyr_plan = exit_plan_lines(row, sizing, g['grade'], rs, stage['name'], eq_usd)
+        send_row = dict(row, take=live_take(row, s))
+        exit_lines, pyr_plan = exit_plan_lines(send_row, sizing, g['grade'], rs, stage['name'], eq_usd)
         notifications.append(('PUBLIC_SIGNAL:' + row['id'],
-                              format_message(row, sizing, regime, rs, priority=bool(o.get('priority')),
+                              format_message(send_row, sizing, regime, rs, priority=bool(o.get('priority')),
                                              grade=g if s['grading'].get('enabled', True) else None,
                                              time_exit=time_exit_bars(row['strategy'], s), stage=stage,
                                              equity=equity, protect=protect_factor, flags=fl,
@@ -2207,7 +2226,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                  **({} if equity else {'notional': round(sizing['notional'], 2)}),
                                  'grade': g['grade'], 'score': g['score'], 'side': side, 'entry': row['reference_close'],
                                  'stop': row['stop'], 'regime': regime, 'sig_ms': row['signal_open_ms'],
-                                 'stage': stage['name'], 'take': row.get('take'),
+                                 'stage': stage['name'], 'take': send_row.get('take'),
                                  **({'pyr_plan': pyr_plan} if pyr_plan else {}),
                                  **({'streak': streak['n']} if boosted else {}),
                                  **({'b_transition': True} if b_exc else {}), **fl}
