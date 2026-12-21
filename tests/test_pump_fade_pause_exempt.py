@@ -24,15 +24,15 @@ class PauseExemptTests(unittest.TestCase):
     def test_config_list(self):
         s = ps.load_settings()
         self.assertEqual(s['weighting']['adaptive_pause_exempt_models'], [PUMP])
-        self.assertEqual(s['low_priority_models'][PUMP], 10.0)
-        self.assertEqual(s['low_priority_max_leverage'], 15)
+        self.assertEqual(s['low_priority_models'][PUMP], 2.0)
+        self.assertEqual(s['low_priority_max_leverage'], 10)
 
     def test_pump_not_paused_others_still_paused(self):
         res = {m: bad() for m in LIVE}
         out = ps.compute_weights(LIVE, res, None, 0, ps.load_settings())
         self.assertFalse(out[PUMP]['paused'])
         self.assertGreater(out[PUMP]['risk_pct'], 0)
-        self.assertLessEqual(out[PUMP]['risk_pct'], 10.0)
+        self.assertLessEqual(out[PUMP]['risk_pct'], 2.0)
         for m in LIVE:
             if m != PUMP:
                 self.assertTrue(out[m]['paused'], m)
@@ -41,7 +41,7 @@ class PauseExemptTests(unittest.TestCase):
     def test_previously_paused_pump_is_released(self):
         out = ps.compute_weights(LIVE, {PUMP: bad()}, {PUMP: {'paused': True}}, 0, ps.load_settings())
         self.assertFalse(out[PUMP]['paused'])
-        self.assertLessEqual(out[PUMP]['risk_pct'], 10.0)
+        self.assertLessEqual(out[PUMP]['risk_pct'], 2.0)
 
     def test_empty_list_restores_pause(self):
         s = dict(S, weighting=dict(ps.DEFAULTS['weighting'], adaptive_pause_exempt_models=[]))
@@ -52,7 +52,7 @@ class PauseExemptTests(unittest.TestCase):
         w = paused_state((PUMP, ROLL))
         o = ps.model_weight(w, PUMP, ps.load_settings())
         self.assertFalse(o['paused'])
-        self.assertEqual(o['risk_pct'], 10.0)
+        self.assertEqual(o['risk_pct'], 2.0)
         self.assertTrue(ps.model_weight(w, ROLL, ps.load_settings())['paused'])   # ROLLING_VWAP не тронут
 
     def test_prepare_sends_pump_despite_saved_pause(self):
@@ -61,8 +61,8 @@ class PauseExemptTests(unittest.TestCase):
             (notes, rep), st = prep([prow()], settings=dict(S, only_a_signals=False), state=state)
         s_ = sigs(notes)
         self.assertEqual(len(s_), 1)
-        self.assertIn('(10.00%)', s_[0][1])
-        self.assertIn('Плечо 15×', s_[0][1])
+        self.assertIn('(2.00%)', s_[0][1])
+        self.assertIn('Плечо 10×', s_[0][1])
 
 
 if __name__ == '__main__':

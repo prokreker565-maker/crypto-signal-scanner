@@ -358,3 +358,16 @@ BTC 4H: RANGE
 4. **`MTF_LAB_WEEKLY_FLIP_SHORT_1H`** и **`ROLLING_VWAP_REV_SHORT_15M`** переведены обратно в `paper_only_models` (убраны из `active_models`, `low_priority_models` и `risk_ramp.exempt_low_priority_models`) — продолжают бумажный учёт без отправки live-сигналов. Итого live-моделей: 9.
 5. **`live_take_rr = 1.5`**: потолок RR для live-тейка в `settings.json` / `public_signals.py`. Сигналы с исходным тейком дальше 1.5R ужимаются до 1.5R (более близкие цели, например VWAP при 0.67R, не меняются); частичный выход `partial_be` (+1R, 50% и стоп в БУ) и бумажный RR не затронуты.
 6. **`ROLLING_VWAP_REV_SHORT_15M` возвращена в live** (21.12.2026, по решению владельца после алерта кандидата на повышение: 60 бумажных сделок, винрейт 60%, +10.0R, PF 1.37, без лучшего дня +3.3R): снова в `active_models`, `low_priority_models` (10%, плечо ≤ 15×) и `risk_ramp.exempt_low_priority_models`; тейк по общему `live_take_rr = 1.5`. `MTF_LAB_WEEKLY_FLIP_SHORT_1H` остаётся в `paper_only_models`. Итого live-моделей: 10, paper-only: 8.
+
+## Риск 2% и плечо ≤ 10× (21.12.2026)
+
+По решению владельца риск-менеджмент возвращён к 2% депозита на сделку и плечу не выше 10× (откат значений коммита a57208e «риск 10% / плечо 15×»):
+- `risk_pct` = 2.0; `max_leverage` = 10; `low_priority_max_leverage` = 10; `leverages_shown` = [10].
+- `low_priority_models`: все 8 low-priority live-моделей — потолок 2.0%.
+- `risk_stages`: stage1/stage2 (база и грейд A), потолки этапов и `drawdown_fallback_risk_pct` — 2.0%.
+- `b_short_transition`: `risk_cap_pct` 2.0, `max_leverage` 10.
+- `streak_boost.max_risk_pct` = 2.0.
+- `weighting`: priority/positive/nonpositive/default — 2.0%.
+- `leverage.max_by_grade` A/B/C = 10, `steps` = [10, 8, 6, 5, 4, 3, 2, 1] (ступенчатый подбор плеча с учётом ликвидации не менялся).
+- Без изменений: `deposit_usd` = 20 (запасной вариант, если реальный эквити не прочитан; `equity_sizing` включён), дневная защита (−2% снижение, −4% стоп, −6% пауза), `position_watch.max_leverage` = 10, `live_take_rr` = 1.5, состав 10 live / 8 paper-only моделей, majors-only, исключения ручных сделок.
+- Тесты обновлены под 2% / 10×.

@@ -44,11 +44,11 @@ DEFAULTS = {
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
                           'RS_LONG_VS_BTC_DOWN_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
-    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 10.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 10.0,
-                            'PUMP_FADE_SHORT_15M_1H': 10.0, 'VWAP_RANGE_REV_1H': 10.0,
-                            'OVERSOLD_HL_BREAK_LONG_1H': 10.0, 'CVD_DIVERGENCE_REV_1H': 10.0,
-                            'VP_SUPPORT_LONG_1H': 10.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 10.0},
-    'low_priority_max_leverage': 15,     # плечо низкоприоритетных live-моделей не выше 15× (с 18.12.2026)
+    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 2.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 2.0,
+                            'PUMP_FADE_SHORT_15M_1H': 2.0, 'VWAP_RANGE_REV_1H': 2.0,
+                            'OVERSOLD_HL_BREAK_LONG_1H': 2.0, 'CVD_DIVERGENCE_REV_1H': 2.0,
+                            'VP_SUPPORT_LONG_1H': 2.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 2.0},
+    'low_priority_max_leverage': 10,     # плечо низкоприоритетных live-моделей не выше 10× (с 21.12.2026)
     'low_priority_max_per_day': 2,       # из max_signals_per_day им доступно не больше стольких слотов
     # промоушен paper -> live вручную (правкой настроек): n >= promote_min_trades и PF > promote_min_pf
     'promote_min_trades': 15,
@@ -172,16 +172,16 @@ DEFAULTS = {
     # ≥ stage2_min_trades реальных сделок с 2026-12-10 И их чистый реализованный результат > 0: 4% / A 5%. Просадка ≥15% от пика —
     # на этап ниже (с этапа 1 → 1%). Потолок на сделку (включая бонус серии): 3% на этапе 1, 5% на этапе 2. Заменяет разгон 1%,
     # equity_tiers и early_full_risk (те остаются в коде, но выключены). Чистый PnL и пик — только в памяти.
-    'risk_stages': {'enabled': True, 'stage1_risk_pct': 10.0, 'stage1_a_risk_pct': 10.0, 'stage2_risk_pct': 10.0, 'stage2_a_risk_pct': 10.0,
-                    'stage2_min_trades': 10, 'drawdown_step_down_pct': 15.0, 'drawdown_fallback_risk_pct': 10.0,
-                    'stage1_cap_pct': 10.0, 'stage2_cap_pct': 10.0, 'peak_lookback_days': 30,
+    'risk_stages': {'enabled': True, 'stage1_risk_pct': 2.0, 'stage1_a_risk_pct': 2.0, 'stage2_risk_pct': 2.0, 'stage2_a_risk_pct': 2.0,
+                    'stage2_min_trades': 10, 'drawdown_step_down_pct': 15.0, 'drawdown_fallback_risk_pct': 2.0,
+                    'stage1_cap_pct': 2.0, 'stage2_cap_pct': 2.0, 'peak_lookback_days': 30,
                     # дневная защита в масштабе риска этапа: снижение риска после ≈1 стопа базового риска, остановка после ≈2 стопов
                     'protection_scaled': True,
                     'protection_stage1': {'reduce_at_pct': 2.0, 'stop_at_pct': 4.0, 'halt_at_pct': 6.0},
                     'protection_stage2': {'reduce_at_pct': 4.0, 'stop_at_pct': 8.0, 'halt_at_pct': 10.0},
                     'protection_fallback': {'reduce_at_pct': 2.0, 'stop_at_pct': 3.0, 'halt_at_pct': 6.7}},
     # исключение из only_a_signals: SHORT грейда B при режиме BTC 4H из regimes отправляется live с урезанным риском (≤ risk_cap_pct) и плечом ≤ max_leverage
-    'b_short_transition': {'enabled': True, 'regimes': ['TRANSITION'], 'risk_cap_pct': 10.0, 'max_leverage': 15},
+    'b_short_transition': {'enabled': True, 'regimes': ['TRANSITION'], 'risk_cap_pct': 2.0, 'max_leverage': 10},
     'pump_fade': {'enabled': True, 'pump_min_pct': 15.0, 'pump_min_hours': 2, 'pump_max_hours': 8, 'min_quote_volume_usd': 300000,
                   'max_deep_checks': 70, 'workers': 4, 'pace_s': 0.05, 'time_budget_s': 45,
                   'wick_frac': 0.5, 'level_tol_pct': 1.0, 'vol_decline_ratio': 0.75, 'min_signs': 2, 'vol_recent_bars': 3,
@@ -189,21 +189,21 @@ DEFAULTS = {
                   'atr_tag_pct': 4.0, 'new_listing_days': 60, 'age_recheck_hours': 24},
     'promotion': {'enabled': True, 'mode': 'suggest', 'min_pf': 1.3, 'min_trades': 25, 'near_min_trades': 15,
                   'min_days': 14, 'wr_warn': 45.0, 'weight_pct': 1.0},
-    'streak_boost': {'enabled': True, 'wins': 3, 'factor': 1.5, 'max_risk_pct': 10.0, 'neutral_abs_r': 0.1, 'lookback': 30},
+    'streak_boost': {'enabled': True, 'wins': 3, 'factor': 1.5, 'max_risk_pct': 2.0, 'neutral_abs_r': 0.1, 'lookback': 30},
     'time_exit_alert': True,
     'filters4h': {'rsi_long_max': 75, 'rsi_short_min': 25, 'st_period': 10, 'st_mult': 3.0},
     'daily_report_telegram': True,       # одна короткая сводка в первом запуске после 00:00 UTC (только Telegram)
     'report_every_days': 1,              # 1 = каждые сутки, 2 = раз в двое суток
     'stats_keep_days': 90,
     'deposit_usd': 20.0,
-    'risk_pct': 10.0,                # максимум риска на сделку, % депозита (с 18.12.2026 — 10% по просьбе пользователя)
+    'risk_pct': 2.0,                 # максимум риска на сделку, % депозита (с 21.12.2026 — 2% по просьбе пользователя)
     'cost_pct': 0.2,                     # запасной вариант, если fees.enabled=false: суммарные издержки (круг) в % от позиции
     # комиссии в размере позиции: убыток по стопу ВКЛЮЧАЯ комиссии (вход+выход по тейкерской ставке) и проскальзывание = целевой риск
     'fees': {'enabled': True, 'taker_fee_pct': 0.05, 'slippage_pct': 0.05},   # taker BingX 0.05% за сторону; slippage_pct — запас на сторону
-    'leverages_shown': [15],
-    'leverage': {'max_by_grade': {'A': 15, 'B': 15, 'C': 15}, 'steps': [15, 12, 10, 8, 6, 5, 4, 3, 2, 1], 'maint_margin_rate': 0.005,
+    'leverages_shown': [10],
+    'leverage': {'max_by_grade': {'A': 10, 'B': 10, 'C': 10}, 'steps': [10, 8, 6, 5, 4, 3, 2, 1], 'maint_margin_rate': 0.005,
                  'mmr_by_symbol': {}, 'liq_buffer_pct': 1.5},
-    'max_leverage': 15,
+    'max_leverage': 10,
     'min_capped_risk_fraction': 0.5,  # при ограничении плечом: если реальный риск < 50% плана — сигнал пропускается
     'min_stop_pct': 2.0,
     'live_take_rr': 1.5,
@@ -218,15 +218,15 @@ DEFAULTS = {
         'window_trades': 20,          # скользящее окно: последние N закрытых бумажных сделок модели
         'fallback_days': 14,          # если закрытых сделок меньше N — берутся сделки за последние D дней
         'min_trades': 10,             # меньше этого — риск по умолчанию (default_risk_pct)
-        'priority_risk_pct': 10.0,     # лучшая модель по среднему R (n >= min_trades, avg R > 0)
-        'positive_risk_pct': 10.0,    # прочие с avg R > 0
-        'nonpositive_risk_pct': 10.0, # avg R <= 0
+        'priority_risk_pct': 2.0,     # лучшая модель по среднему R (n >= min_trades, avg R > 0)
+        'positive_risk_pct': 2.0,    # прочие с avg R > 0
+        'nonpositive_risk_pct': 2.0, # avg R <= 0
         'pause_min_trades': 15,       # пауза, если n >= этого и PF < pause_pf
         'pause_pf': 0.8,
         'unpause_pf': 1.0,            # снятие паузы, когда скользящий PF >= этого
         'adaptive_pause_exempt_models': ['PUMP_FADE_SHORT_15M_1H'],   # эти модели не ставятся на паузу адаптивными весами (остаются со своим риском/капом)
-        'default_risk_pct': {'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H': 10.0},
-        'default_risk_pct_other': 10.0,
+        'default_risk_pct': {'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H': 2.0},
+        'default_risk_pct_other': 2.0,
         'weekly_summary': True,
     },
 }
@@ -1140,7 +1140,7 @@ def risk_stage_choice(cfg, count, net_pnl, equity, peak):
         else:
             fallback, stepped = True, True
     if fallback:
-        fb = float(cfg.get('drawdown_fallback_risk_pct', 10.0))
+        fb = float(cfg.get('drawdown_fallback_risk_pct', 2.0))
         base, a = fb, fb
         cap = float(cfg.get('stage1_cap_pct', 3.0))
     elif st == 2:

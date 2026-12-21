@@ -216,9 +216,9 @@ class IntegrationTests(unittest.TestCase):
         (notes, rep), st, root, log = self.prep([row()], acct(equity=200.0, closed_trades=12))
         text = notes[0][1]
         self.assertIn('Баланс $200.00', text)
-        self.assertIn('риск с комиссией $20.00 (10.00%)', text)       # с 18.12.2026: 10% от эквити
+        self.assertIn('риск с комиссией $4.00 (2.00%)', text)       # с 18.12.2026: 10% от эквити
         (notes, rep), st, root, log = self.prep([row()], acct(equity=200.0, closed_trades=3))
-        self.assertIn('риск с комиссией $10.00 (5.00%)', notes[0][1])  # разгон считается по реальным сделкам
+        self.assertIn('риск с комиссией $2.00 (1.00%)', notes[0][1])  # разгон считается по реальным сделкам
         self.assertIn('Этап: разгон 3/10', notes[0][1])
 
     def test_fallback_to_settings_deposit_without_account(self):

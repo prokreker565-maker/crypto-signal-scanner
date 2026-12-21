@@ -1,5 +1,5 @@
 """OVERSOLD_HL_BREAK_LONG_1H переведена в live (19.12.2026, по решению владельца) как низкоприоритетная модель:
-риск 10% депозита, плечо ≤ 15× (текущие live-настройки после a57208e), обычные фильтры live лонгов
+риск 2% депозита, плечо ≤ 10× (текущие live-настройки после a57208e), обычные фильтры live лонгов
 (грейд A, режим BTC 4H, шок BTC, majors-only, стоп ≥ 2%). Алерт «Кандидат на повышение» для неё больше не срабатывает."""
 import re
 import unittest
@@ -33,11 +33,11 @@ class ListsTests(unittest.TestCase):
         s = ps.load_settings()
         self.assertIn(OS, s['active_models'])
         self.assertNotIn(OS, s['paper_only_models'])
-        self.assertEqual(s['low_priority_models'][OS], 10.0)
-        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 10.0)
-        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 10.0)
-        self.assertEqual(s['low_priority_models']['VWAP_RANGE_REV_1H'], 10.0)
-        self.assertEqual(s['low_priority_max_leverage'], 15)
+        self.assertEqual(s['low_priority_models'][OS], 2.0)
+        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.0)
+        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.0)
+        self.assertEqual(s['low_priority_models']['VWAP_RANGE_REV_1H'], 2.0)
+        self.assertEqual(s['low_priority_max_leverage'], 10)
         self.assertIn(OS, s['risk_ramp']['exempt_low_priority_models'])
         self.assertIn('RS_LONG_VS_BTC_DOWN_1H', s['paper_only_models'])
         self.assertIn('VP_SUPPORT_LONG_1H', s['active_models'])                         # VP_SUPPORT также переведена в live (21.12.2026)
@@ -45,7 +45,7 @@ class ListsTests(unittest.TestCase):
         self.assertTrue(s['only_a_signals'])
         self.assertTrue(s['limit_entry']['enabled'])
         self.assertEqual(s['block_btc_4h_regimes_long'], ['TRANSITION', 'UNKNOWN', 'DOWNTREND'])   # фильтр лонгов не менялся
-        self.assertEqual((s['risk_pct'], s['max_leverage'], s['deposit_usd']), (10.0, 15, 20.0))
+        self.assertEqual((s['risk_pct'], s['max_leverage'], s['deposit_usd']), (2.0, 10, 20.0))
 
 
 class RiskLeverageTests(unittest.TestCase):
@@ -53,13 +53,13 @@ class RiskLeverageTests(unittest.TestCase):
         sg = sigs(notes)
         self.assertEqual(len(sg), 1)
         t = sg[0][1]
-        self.assertIn('вес 10% риска', t)
-        self.assertLessEqual(float(re.search(r'Плечо (\d+(?:\.\d+)?)×', t).group(1)), 15)
+        self.assertIn('вес 2% риска', t)
+        self.assertLessEqual(float(re.search(r'Плечо (\d+(?:\.\d+)?)×', t).group(1)), 10)
         self.assertIn('лимит', t.lower())
         r = [v['risk_pct'] for v in st['public_signals']['sent'].values() if v['strategy'] == OS]
         self.assertEqual(len(r), 1)
-        self.assertLessEqual(r[0], 10.0 + 1e-3)
-        self.assertGreater(r[0], 9.5)
+        self.assertLessEqual(r[0], 2.0 + 1e-3)
+        self.assertGreater(r[0], 1.9)
 
     def test_stage1_long_uptrend(self):
         with grade('A'):
@@ -83,12 +83,12 @@ class RiskLeverageTests(unittest.TestCase):
         self._check(notes, st)
 
     def test_not_paused_by_last20_pf_about_0_91(self):
-        # последние 20 бумажных сделок: сумма ≈ −0.76R, PF ≈ 0.91 ≥ 0.8 → паузы нет, риск 10%
+        # последние 20 бумажных сделок: сумма ≈ −0.76R, PF ≈ 0.91 ≥ 0.8 → паузы нет, риск 2%
         rs = [1.0] * 9 + [-0.95] * 8 + [0.3] * 3
         res = {OS: [{'r': r, 'closed_ms': NOW - i * 3_600_000} for i, r in enumerate(rs)]}
         w = ps.compute_weights([OS], res, None, NOW, ps.load_settings())
         self.assertFalse(w[OS]['paused'])
-        self.assertEqual(w[OS]['risk_pct'], 10.0)
+        self.assertEqual(w[OS]['risk_pct'], 2.0)
 
 
 class LiveFiltersTests(unittest.TestCase):

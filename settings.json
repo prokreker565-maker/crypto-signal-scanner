@@ -23,16 +23,16 @@
     "MTF_LAB_WEEKLY_FLIP_SHORT_1H"
   ],
   "low_priority_models": {
-    "ROLLING_VWAP_REV_SHORT_15M": 10,
-    "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER": 10,
-    "PUMP_FADE_SHORT_15M_1H": 10,
-    "VWAP_RANGE_REV_1H": 10,
-    "OVERSOLD_HL_BREAK_LONG_1H": 10,
-    "CVD_DIVERGENCE_REV_1H": 10,
-    "VP_SUPPORT_LONG_1H": 10,
-    "VWAP_RANGE_MR_SENS_LONG_1H": 10
+    "ROLLING_VWAP_REV_SHORT_15M": 2.0,
+    "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER": 2.0,
+    "PUMP_FADE_SHORT_15M_1H": 2.0,
+    "VWAP_RANGE_REV_1H": 2.0,
+    "OVERSOLD_HL_BREAK_LONG_1H": 2.0,
+    "CVD_DIVERGENCE_REV_1H": 2.0,
+    "VP_SUPPORT_LONG_1H": 2.0,
+    "VWAP_RANGE_MR_SENS_LONG_1H": 2.0
   },
-  "low_priority_max_leverage": 15,
+  "low_priority_max_leverage": 10,
   "low_priority_max_per_day": 2,
   "promote_min_trades": 15,
   "promote_min_pf": 1,
@@ -477,15 +477,15 @@
   },
   "risk_stages": {
     "enabled": true,
-    "stage1_risk_pct": 10,
-    "stage1_a_risk_pct": 10,
-    "stage2_risk_pct": 10,
-    "stage2_a_risk_pct": 10,
+    "stage1_risk_pct": 2.0,
+    "stage1_a_risk_pct": 2.0,
+    "stage2_risk_pct": 2.0,
+    "stage2_a_risk_pct": 2.0,
     "stage2_min_trades": 10,
     "drawdown_step_down_pct": 15,
-    "drawdown_fallback_risk_pct": 10,
-    "stage1_cap_pct": 10,
-    "stage2_cap_pct": 10,
+    "drawdown_fallback_risk_pct": 2.0,
+    "stage1_cap_pct": 2.0,
+    "stage2_cap_pct": 2.0,
     "peak_lookback_days": 30,
     "protection_scaled": true,
     "protection_stage1": {
@@ -509,8 +509,8 @@
     "regimes": [
       "TRANSITION"
     ],
-    "risk_cap_pct": 10,
-    "max_leverage": 15
+    "risk_cap_pct": 2.0,
+    "max_leverage": 10
   },
   "pump_fade": {
     "enabled": true,
@@ -548,7 +548,7 @@
     "enabled": true,
     "wins": 3,
     "factor": 1.5,
-    "max_risk_pct": 10,
+    "max_risk_pct": 2.0,
     "neutral_abs_r": 0.1,
     "lookback": 30
   },
@@ -563,7 +563,7 @@
   "report_every_days": 1,
   "stats_keep_days": 90,
   "deposit_usd": 20,
-  "risk_pct": 10,
+  "risk_pct": 2.0,
   "cost_pct": 0.2,
   "fees": {
     "enabled": true,
@@ -571,17 +571,15 @@
     "slippage_pct": 0.05
   },
   "leverages_shown": [
-    15
+    10
   ],
   "leverage": {
     "max_by_grade": {
-      "A": 15,
-      "B": 15,
-      "C": 15
+      "A": 10,
+      "B": 10,
+      "C": 10
     },
     "steps": [
-      15,
-      12,
       10,
       8,
       6,
@@ -595,7 +593,7 @@
     "mmr_by_symbol": {},
     "liq_buffer_pct": 1.5
   },
-  "max_leverage": 15,
+  "max_leverage": 10,
   "min_capped_risk_fraction": 0.5,
   "min_stop_pct": 2,
   "live_take_rr": 1.5,
@@ -620,9 +618,9 @@
     "window_trades": 20,
     "fallback_days": 14,
     "min_trades": 10,
-    "priority_risk_pct": 10,
-    "positive_risk_pct": 10,
-    "nonpositive_risk_pct": 10,
+    "priority_risk_pct": 2.0,
+    "positive_risk_pct": 2.0,
+    "nonpositive_risk_pct": 2.0,
     "pause_min_trades": 15,
     "pause_pf": 0.8,
     "unpause_pf": 1,
@@ -630,9 +628,9 @@
       "PUMP_FADE_SHORT_15M_1H"
     ],
     "default_risk_pct": {
-      "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H": 10
+      "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H": 2.0
     },
-    "default_risk_pct_other": 10,
+    "default_risk_pct_other": 2.0,
     "weekly_summary": true
   }
 }

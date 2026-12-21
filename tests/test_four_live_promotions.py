@@ -61,9 +61,9 @@ class PromotionSettingsTests(unittest.TestCase):
             for m in (CVD, VP, OS, VWAP_L):
                 self.assertIn(m, cfg['active_models'])
                 self.assertNotIn(m, cfg['paper_only_models'])
-                self.assertEqual(cfg['low_priority_models'][m], 10.0)
+                self.assertEqual(cfg['low_priority_models'][m], 2.0)
                 self.assertIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
-            self.assertEqual(cfg['low_priority_max_leverage'], 15)
+            self.assertEqual(cfg['low_priority_max_leverage'], 10)
             self.assertEqual(cfg['time_exit']['bars_by_model'][VWAP_L], 48)
             self.assertEqual(cfg['block_btc_4h_regimes_long'], ['TRANSITION', 'UNKNOWN', 'DOWNTREND'])
             self.assertEqual(cfg['allow_btc_4h_regimes_long_by_model'], {OS: ['DOWNTREND', 'TRANSITION']})
@@ -88,11 +88,11 @@ class CvdAndVpLiveTests(unittest.TestCase):
             sg = sigs(notes)
             self.assertEqual(len(sg), 1, (m, side))
             txt = sg[0][1]
-            self.assertIn('вес 10% риска', txt)
-            self.assertLessEqual(float(re.search(r'Плечо (\d+(?:\.\d+)?)×', txt).group(1)), 15.0)
+            self.assertIn('вес 2% риска', txt)
+            self.assertLessEqual(float(re.search(r'Плечо (\d+(?:\.\d+)?)×', txt).group(1)), 10.0)
             sent = list(st['public_signals']['sent'].values())
             self.assertEqual(len(sent), 1)
-            self.assertAlmostEqual(sent[0]['risk_pct'], 10.0, places=2)
+            self.assertAlmostEqual(sent[0]['risk_pct'], 2.0, places=2)
 
     def test_vp_auto_pauses_normally_when_pf_below_0_8(self):
         res = {VP: [{'r': -1.0 if i < 14 else 1.0, 'closed_ms': NOW - i * H} for i in range(20)]}
@@ -171,7 +171,7 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
         (notes, _), st = prep([mk_row(VWAP_L, side='LONG')], regime='UPTREND')
         sg = sigs(notes)
         self.assertEqual(len(sg), 1)
-        self.assertIn('вес 10% риска', sg[0][1])
+        self.assertIn('вес 2% риска', sg[0][1])
 
     def test_research_paper_model_remains_intact(self):
         self.assertIn(rp.N_VWAP, rp.MODELS)
@@ -192,7 +192,7 @@ class DemoteAndLiveTakeRrTests(unittest.TestCase):
             rv = 'ROLLING_VWAP_REV_SHORT_15M'
             self.assertIn(rv, cfg['active_models'])
             self.assertNotIn(rv, cfg['paper_only_models'])
-            self.assertEqual(cfg['low_priority_models'][rv], 10.0)
+            self.assertEqual(cfg['low_priority_models'][rv], 2.0)
             self.assertIn(rv, cfg['risk_ramp']['exempt_low_priority_models'])
             self.assertEqual(cfg['live_take_rr'], 1.5)
 

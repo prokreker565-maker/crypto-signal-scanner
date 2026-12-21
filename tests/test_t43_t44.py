@@ -309,10 +309,10 @@ class StreakTests(Base):
     def test_boost_values_and_hard_cap(self):
         c = self.CFG
         self.assertEqual(ps.boosted_risk(1.0, c), 1.5)
-        self.assertEqual(ps.boosted_risk(2.0, c), 3.0)                                     # 2×1.5=3, кап 10%
-        self.assertAlmostEqual(ps.boosted_risk(1.5, c), 2.25)
-        self.assertEqual(ps.boosted_risk(5.0, c), 7.5)
-        self.assertEqual(ps.boosted_risk(8.0, c), 10.0)                                   # 8×1.5=12 → кап 10
+        self.assertEqual(ps.boosted_risk(2.0, c), 2.0)                                     # 2×1.5=3, кап 2%
+        self.assertAlmostEqual(ps.boosted_risk(1.5, c), 2.0)
+        self.assertEqual(ps.boosted_risk(5.0, c), 2.0)
+        self.assertEqual(ps.boosted_risk(8.0, c), 2.0)                                   # 8×1.5=12 → кап 2
 
     def test_real_trades_preferred(self):
         pf = [{'closed': True, 'r': 1.0, 'exit_t': 10}, {'closed': True, 'r': 0.7, 'exit_t': 20}, {'closed': True, 'r': -1.0, 'exit_t': 30},
@@ -335,7 +335,7 @@ class StreakTests(Base):
         st = {'notified': {}, 'public_signals': {'sent': self.wins(3)}}
         (notes, _), st = self.run_prepare([r], state=st, settings=self.boost_settings())
         txt = self.sig(notes)[0][1]
-        self.assertIn('Серия 3✅ → риск 10%', txt)                                         # full: 10% × 1.5 → кап 10%
+        self.assertIn('Серия 3✅ → риск 2%', txt)                                         # full: 10% × 1.5 → кап 10%
         self.assertEqual(st['public_signals']['sent'][r['id']]['streak'], 3)
         sent = self.wins(3, last_r=-1.0)                                                   # последний — убыток
         (notes, _), st = self.run_prepare([row(rid='n2')], state={'notified': {}, 'public_signals': {'sent': sent}},
@@ -349,7 +349,7 @@ class StreakTests(Base):
         ramp = dict(S['risk_ramp'], force_stage='ramp')
         (notes, _), st = self.run_prepare([row()], state={'notified': {}, 'public_signals': {'sent': self.wins(3)}},
                                           settings=self.boost_settings(risk_ramp=ramp))
-        self.assertIn('Серия 3✅ → риск 7.5%', self.sig(notes)[0][1])
+        self.assertIn('Серия 3✅ → риск 1.5%', self.sig(notes)[0][1])
 
     def test_protection_overrides_boost(self):
         # дневной убыток ≈ −2% (одна закрытая сегодня потеря 1R при 2%)

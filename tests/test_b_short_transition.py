@@ -25,19 +25,19 @@ class BShortTransitionTests(unittest.TestCase):
 
     def test_defaults(self):
         c = ps.DEFAULTS['b_short_transition']
-        self.assertEqual((c['enabled'], c['regimes'], c['risk_cap_pct'], c['max_leverage']), (True, ['TRANSITION'], 10.0, 15))
+        self.assertEqual((c['enabled'], c['regimes'], c['risk_cap_pct'], c['max_leverage']), (True, ['TRANSITION'], 2.0, 10))
 
     def test_b_short_in_transition_is_sent_with_cap_and_label(self):
         (notes, rep), st = self.run_prepare([row(rid='b1')])
         self.assertEqual(len(notes), 1)
         text = notes[0][1]
-        self.assertIn('[B · TRANSITION · риск 10%]', text)
+        self.assertIn('[B · TRANSITION · риск 2%]', text)
         self.assertIn('SHORT', text)
         self.assertIn('Исключение: грейд B', text)
         sent = st['public_signals']['sent']['b1'] if 'public_signals' in st else None
-        # с 18.12.2026 риск 10% (потолок исключения B-TRANSITION тоже 10%)
-        self.assertIn('риск с комиссией $2.00 (10.00%)', text)
-        self.assertIn('маржа 15×', text)
+        # с 18.12.2026 риск 2% (потолок исключения B-TRANSITION тоже 10%)
+        self.assertIn('риск с комиссией $0.40 (2.00%)', text)
+        self.assertIn('маржа 10×', text)
 
     def test_counts_toward_daily_cap_and_book(self):
         s2 = dict(SA, max_signals_per_day=1)
@@ -85,7 +85,7 @@ class BShortTransitionTests(unittest.TestCase):
         s2 = dict(SA, b_short_transition=dict(ps.DEFAULTS['b_short_transition'], regimes=['TRANSITION', 'RANGE']))
         (notes, rep), st = self.run_prepare([row(rid='b1')], regime='RANGE', settings=s2)
         self.assertEqual(len(notes), 1)
-        self.assertIn('[B · RANGE · риск 10%]', notes[0][1])
+        self.assertIn('[B · RANGE · риск 2%]', notes[0][1])
 
     def closed(self, n, r):
         ts = NOW - 3_600_000
@@ -102,7 +102,7 @@ class BShortTransitionTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare([row(rid='b1', symbol='NEW')], state=self.closed(1, -1.0))
         sig = [t for k, t in notes if k.startswith('PUBLIC_SIGNAL')]
         self.assertEqual(len(sig), 1)
-        self.assertIn('[B · TRANSITION · риск 5%]', sig[0])
+        self.assertIn('[B · TRANSITION · риск 1%]', sig[0])
         self.assertIn('Защита: риск ×0.5', sig[0])
 
 

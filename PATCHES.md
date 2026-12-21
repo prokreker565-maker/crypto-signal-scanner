@@ -196,3 +196,16 @@
 - Возвращена в `active_models`, `low_priority_models` (10.0) и `risk_ramp.exempt_low_priority_models`, убрана из `paper_only_models` (`settings.json`, `public_signals.py` DEFAULTS). Live-моделей: 10, paper-only: 8.
 - `MTF_LAB_WEEKLY_FLIP_SHORT_1H` остаётся paper-only; `live_take_rr: 1.5` и изменения `d7efe16` без изменений. `majors_only`, пары, новости, защита, `schedule:` не тронуты; ордеров нет.
 - Тесты: `test_four_live_promotions.py`, `test_rolling_vwap_half_risk.py`, `test_low_priority_ramp_exempt.py`, `test_public_extras.py`, `test_protection_report.py`.
+
+## Риск 2% и плечо ≤ 10× (21.12.2026)
+
+По решению владельца риск-менеджмент возвращён к 2% депозита на сделку и плечу не выше 10× (откат значений коммита a57208e «риск 10% / плечо 15×»):
+- `risk_pct` = 2.0; `max_leverage` = 10; `low_priority_max_leverage` = 10; `leverages_shown` = [10].
+- `low_priority_models`: все 8 low-priority live-моделей — потолок 2.0%.
+- `risk_stages`: stage1/stage2 (база и грейд A), потолки этапов и `drawdown_fallback_risk_pct` — 2.0%.
+- `b_short_transition`: `risk_cap_pct` 2.0, `max_leverage` 10.
+- `streak_boost.max_risk_pct` = 2.0.
+- `weighting`: priority/positive/nonpositive/default — 2.0%.
+- `leverage.max_by_grade` A/B/C = 10, `steps` = [10, 8, 6, 5, 4, 3, 2, 1] (ступенчатый подбор плеча с учётом ликвидации не менялся).
+- Без изменений: `deposit_usd` = 20 (запасной вариант, если реальный эквити не прочитан; `equity_sizing` включён), дневная защита (−2% снижение, −4% стоп, −6% пауза), `position_watch.max_leverage` = 10, `live_take_rr` = 1.5, состав 10 live / 8 paper-only моделей, majors-only, исключения ручных сделок.
+- Тесты обновлены под 2% / 10×.

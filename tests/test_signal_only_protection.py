@@ -199,7 +199,7 @@ class StageTests(unittest.TestCase):
         (notes, rep), st = prep([row()], acct(equity=80.0, closed_trades=3, peak_equity=80.0,
                                               trades=[trade(pnl=-0.2 * dep, exit_t=NOW // DAY * DAY - 2 * H)]),
                                 state=state_with({sid: e}))
-        self.assertIn('понижен до 10%', signals(notes)[0][1])
+        self.assertIn('понижен до 2%', signals(notes)[0][1])
 
 
 if __name__ == '__main__':
