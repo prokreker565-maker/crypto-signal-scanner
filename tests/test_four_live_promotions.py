@@ -61,7 +61,7 @@ class PromotionSettingsTests(unittest.TestCase):
             for m in (CVD, VP, OS, VWAP_L):
                 self.assertIn(m, cfg['active_models'])
                 self.assertNotIn(m, cfg['paper_only_models'])
-                self.assertEqual(cfg['low_priority_models'][m], 2.0)
+                self.assertEqual(cfg['low_priority_models'][m], 2.5)
                 self.assertIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
             self.assertEqual(cfg['low_priority_max_leverage'], 10)
             self.assertEqual(cfg['time_exit']['bars_by_model'][VWAP_L], 48)
@@ -92,7 +92,7 @@ class CvdAndVpLiveTests(unittest.TestCase):
             self.assertLessEqual(float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', txt).group(1)), 10.0)
             sent = list(st['public_signals']['sent'].values())
             self.assertEqual(len(sent), 1)
-            self.assertAlmostEqual(sent[0]['risk_pct'], 2.0, places=2)
+            self.assertAlmostEqual(sent[0]['risk_pct'], 1.5, places=2)
 
     def test_vp_auto_pauses_normally_when_pf_below_0_8(self):
         res = {VP: [{'r': -1.0 if i < 14 else 1.0, 'closed_ms': NOW - i * H} for i in range(20)]}
@@ -182,26 +182,26 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
 class DemoteAndLiveTakeRrTests(unittest.TestCase):
     def test_mtf_lab_paper_only_rolling_vwap_back_live_and_10_live_models(self):
         for cfg in (S, ps.DEFAULTS):
-            self.assertEqual(len(cfg['active_models']), 10)
-            self.assertEqual(len(cfg['paper_only_models']), 8)
-            m = 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'
-            self.assertNotIn(m, cfg['active_models'])
-            self.assertIn(m, cfg['paper_only_models'])
-            self.assertNotIn(m, cfg['low_priority_models'])
-            self.assertNotIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
+            self.assertEqual(len(cfg['active_models']), 12)
+            self.assertEqual(len(cfg['paper_only_models']), 6)
+            for m in ('MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H'):
+                self.assertIn(m, cfg['active_models'])
+                self.assertNotIn(m, cfg['paper_only_models'])
+                self.assertNotIn(m, cfg['low_priority_models'])
+                self.assertNotIn(m, cfg['risk_ramp']['exempt_low_priority_models'])
             rv = 'ROLLING_VWAP_REV_SHORT_15M'
             self.assertIn(rv, cfg['active_models'])
             self.assertNotIn(rv, cfg['paper_only_models'])
-            self.assertEqual(cfg['low_priority_models'][rv], 2.0)
+            self.assertEqual(cfg['low_priority_models'][rv], 2.5)
             self.assertIn(rv, cfg['risk_ramp']['exempt_low_priority_models'])
             self.assertEqual(cfg['live_take_rr'], 1.5)
 
-    def test_mtf_lab_never_sends_live_and_tracks_as_paper(self):
+    def test_mtf_lab_sends_live_after_promotion(self):
         r = mk_row('MTF_LAB_WEEKLY_FLIP_SHORT_1H', side='SHORT', symbol='AAA')
         r['frame'] = '1h'
         (notes, _), st = prep([r], regime='DOWNTREND')
-        self.assertEqual(sigs(notes), [])
-        self.assertIn(r['id'], st['public_signals']['paper'])
+        self.assertEqual(len(sigs(notes)), 1)
+        self.assertIn(r['id'], st['public_signals']['sent'])
 
     def test_live_take_rr_caps_far_targets_to_1_5r_and_keeps_closer_targets(self):
         # SHORT with 2.0R take (entry 100, stop 103, take 94) -> capped to 95.5 (1.5R)

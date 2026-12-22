@@ -30,15 +30,15 @@ class ExemptTests(tx.Base):
 
     def test_apply_ramp_keeps_two_models_at_1pct_and_halves_others(self):
         e = ps.apply_ramp(RAMP, {'name': 'ramp'})
-        self.assertEqual(e['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 2.0, WEAK: 2.0, PUMP: 2.0, VWAP: 2.0, 'OVERSOLD_HL_BREAK_LONG_1H': 2.0, 'CVD_DIVERGENCE_REV_1H': 2.0, 'VP_SUPPORT_LONG_1H': 2.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 2.0})
-        self.assertEqual(e['risk_pct'], 1.0)
-        self.assertEqual(e['weighting']['priority_risk_pct'], 1.0)
+        self.assertEqual(e['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 2.5, WEAK: 2.5, PUMP: 2.5, VWAP: 2.5, 'OVERSOLD_HL_BREAK_LONG_1H': 2.5, 'CVD_DIVERGENCE_REV_1H': 2.5, 'VP_SUPPORT_LONG_1H': 2.5, 'VWAP_RANGE_MR_SENS_LONG_1H': 2.5})
+        self.assertEqual(e['risk_pct'], 1.25)
+        self.assertEqual(e['weighting']['priority_risk_pct'], 0.75)
         # флаг пустой -> прежнее поведение: ×0.5
         off = dict(RAMP, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], exempt_low_priority_models=[]))
-        self.assertEqual(ps.apply_ramp(off, {'name': 'ramp'})['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 1.0, WEAK: 1.0, PUMP: 1.0, VWAP: 1.0, 'OVERSOLD_HL_BREAK_LONG_1H': 1.0, 'CVD_DIVERGENCE_REV_1H': 1.0, 'VP_SUPPORT_LONG_1H': 1.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 1.0})
+        self.assertEqual(ps.apply_ramp(off, {'name': 'ramp'})['low_priority_models'], {'ROLLING_VWAP_REV_SHORT_15M': 1.25, WEAK: 1.25, PUMP: 1.25, VWAP: 1.25, 'OVERSOLD_HL_BREAK_LONG_1H': 1.25, 'CVD_DIVERGENCE_REV_1H': 1.25, 'VP_SUPPORT_LONG_1H': 1.25, 'VWAP_RANGE_MR_SENS_LONG_1H': 1.25})
 
     def test_sent_signal_of_low_priority_model_has_1pct_in_ramp(self):
-        for m, txt, pct in ((VWAP, 'Риск: $0.20 (1.00%)', 1.0), (WEAK, 'Риск: $0.20 (1.00%)', 1.0)):
+        for m, txt, pct in ((VWAP, 'Риск: $0.15 (0.75%)', 0.75), (WEAK, 'Риск: $0.15 (0.75%)', 0.75)):
             r = tx.row(strategy=m, symbol='DOGE', rid='x' + m)
             (notes, rep), st = self.prep([r])
             sig = self.sig(notes)
@@ -47,7 +47,7 @@ class ExemptTests(tx.Base):
             self.assertAlmostEqual(st['public_signals']['sent']['x' + m]['risk_pct'], pct, places=3)
 
     def test_streak_bonus_capped_at_1pct_for_them(self):
-        for m, txt in ((VWAP, 'Риск: $0.30 (1.50%)'), (WEAK, 'Риск: $0.30 (1.50%)')):
+        for m, txt in ((VWAP, 'Риск: $0.23 (1.13%)'), (WEAK, 'Риск: $0.23 (1.13%)')):
             r = tx.row(strategy=m, symbol='DOGE', rid='s' + m)
             (notes, rep), st = self.prep([r], sent=wins(3))
             sig = self.sig(notes)
@@ -58,14 +58,14 @@ class ExemptTests(tx.Base):
     def test_other_models_ramp_unchanged_and_streak_still_boosts_them(self):
         r = tx.row(strategy=tx.SHORT1, symbol='DOGE', rid='o1')                 # без серии: 5% (разгон от 10%)
         (notes, _), st = self.prep([r])
-        self.assertIn('Риск: $0.20 (1.00%)', self.sig(notes)[0][1])
+        self.assertIn('Риск: $0.15 (0.75%)', self.sig(notes)[0][1])
         (notes, _), st = self.prep([tx.row(strategy=tx.SHORT1, symbol='SOL', rid='o2')], sent=wins(3))
         self.assertIn('Риск: $', self.sig(notes)[0][1])         # 5% × 1.5, ниже капа 10%
 
     def test_flag_off_restores_halving(self):
         off = dict(RAMP, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], exempt_low_priority_models=[]))
         (notes, _), st = self.prep([tx.row(strategy=VWAP, symbol='DOGE', rid='f1')], settings=off)
-        self.assertIn('Риск: $0.20 (1.00%)', self.sig(notes)[0][1])            # разгон: потолок risk_pct 5% (низкий приоритет 10% × 0.5 = 5%)
+        self.assertIn('Риск: $0.15 (0.75%)', self.sig(notes)[0][1])            # разгон: 1.5% × 0.5 = 0.75%
 
     def test_daily_protection_can_still_reduce_them(self):
         sent = {f'x{i}': {'ts': NOW - H, 'strategy': tx.SHORT2, 'symbol': f'X{i}', 'status': 'closed', 'r': -1.0,
@@ -73,7 +73,7 @@ class ExemptTests(tx.Base):
         s2 = dict(RAMP, protection=dict(ps.DEFAULTS['protection'], disabled_until=None))
         (notes, rep), st = self.prep([tx.row(strategy=VWAP, symbol='NEW', rid='p1')], sent=sent, settings=s2)
         self.assertEqual(rep['protection_tier'], 'REDUCE')
-        self.assertIn('Риск: $0.10 (0.50%)', self.sig(notes)[0][1])            # разгон 5% × защита 0.5
+        self.assertIn('Риск: $0.08 (0.38%)', self.sig(notes)[0][1])            # разгон 0.75% × защита 0.5
 
 
 if __name__ == '__main__':
@@ -91,5 +91,5 @@ class StoredWeightsTests(tx.Base):
         with mock.patch.object(ps, 'btc_regime', return_value='DOWNTREND'):
             ps.prepare('/tmp', {'trades': []}, {'trades': []}, st, {}, NOW, None, RAMP)
         w = st['public_signals']['weights']['models']
-        self.assertEqual((w[VWAP]['risk_pct'], w[WEAK]['risk_pct']), (1.0, 1.0))
+        self.assertEqual((w[VWAP]['risk_pct'], w[WEAK]['risk_pct']), (0.75, 0.75))
 

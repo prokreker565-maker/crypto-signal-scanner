@@ -27,7 +27,7 @@ class BLongByModelTests(unittest.TestCase):
         s = ps.load_settings()
         self.assertTrue(s['only_a_signals'])
         self.assertEqual(s['b_short_transition'], {'enabled': True, 'regimes': ['TRANSITION'], 'risk_cap_pct': 2.0, 'max_leverage': 10})
-        self.assertEqual((s['risk_pct'], s['max_leverage'], s['live_take_rr'], s['deposit_usd']), (2.0, 10, 1.5, 150.0))
+        self.assertEqual((s['risk_pct'], s['max_leverage'], s['live_take_rr'], s['deposit_usd']), (2.5, 10, 1.5, 150.0))
 
     def test_b_sent_in_downtrend_and_transition_with_caps(self):
         for regime in ('DOWNTREND', 'TRANSITION'):

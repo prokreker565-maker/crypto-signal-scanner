@@ -38,16 +38,17 @@ DEFAULTS = {
                       'ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
                       'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
-                      'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H'],
+                      'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H',
+                      'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
-    'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
+    'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
-                          'RS_LONG_VS_BTC_DOWN_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'],
+                          'RS_LONG_VS_BTC_DOWN_1H'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
-    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 2.0, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 2.0,
-                            'PUMP_FADE_SHORT_15M_1H': 2.0, 'VWAP_RANGE_REV_1H': 2.0,
-                            'OVERSOLD_HL_BREAK_LONG_1H': 2.0, 'CVD_DIVERGENCE_REV_1H': 2.0,
-                            'VP_SUPPORT_LONG_1H': 2.0, 'VWAP_RANGE_MR_SENS_LONG_1H': 2.0},
+    'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 2.5, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 2.5,
+                            'PUMP_FADE_SHORT_15M_1H': 2.5, 'VWAP_RANGE_REV_1H': 2.5,
+                            'OVERSOLD_HL_BREAK_LONG_1H': 2.5, 'CVD_DIVERGENCE_REV_1H': 2.5,
+                            'VP_SUPPORT_LONG_1H': 2.5, 'VWAP_RANGE_MR_SENS_LONG_1H': 2.5},
     'low_priority_max_leverage': 10,     # плечо низкоприоритетных live-моделей не выше 10× (с 21.12.2026)
     'low_priority_max_per_day': 2,       # из max_signals_per_day им доступно не больше стольких слотов
     # промоушен paper -> live вручную (правкой настроек): n >= promote_min_trades и PF > promote_min_pf
@@ -148,13 +149,17 @@ DEFAULTS = {
                                              'min_daily_chain': 20},
                         'c9s2_retail_vs_trend': {'enabled': True, 'lookback': 720, 'lz': 1.0, 'pz': 0.0, 'tp_sigma': 1.5,
                                                  'sl_sigma': 1.5, 'max_hold_bars': 72, 'lsr_hosts': ['https://fapi.binance.com'],
-                                                 'lsr_max_age_h': 1, 'lsr_warm_per_run': 12, 'lsr_budget_s': 60,
-                                                 'lsr_keep': 760, 'lsr_pace_s': 0.1},
+                                                 'lsr_max_age_h': 48, 'vision_ffill_h': 48, 'lsr_warm_per_run': 12, 'lsr_budget_s': 60,
+                                                 'lsr_keep': 760, 'lsr_pace_s': 0.1,
+                                                 'vision_base': 'https://data.binance.vision/data/futures/um/daily/metrics',
+                                                 'metrics_keep_days': 35, 'metrics_workers': 6, 'pub_hour_utc': 8},
                         'c11s1_asia_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 0.3, 'tp_mult': 1.0,
                                             'sl_mult': 1.5, 'entry_hour_max': 4, 'exit_hour': 8, 'max_hold_bars': 24},
                         'c12s2_mkt_oi_flush': {'enabled': True, 'oi_hours': 24, 'oi_drop': 0.05, 'ret_z': 1.0, 'tp_sigma': 1.5,
                                                'sl_sigma': 1.5, 'max_hold_bars': 72, 'oi_hosts': ['https://fapi.binance.com'],
-                                               'oi_keep': 60, 'oi_pace_s': 0.1},
+                                               'oi_keep': 120, 'oi_max_lag_h': 48, 'oi_pace_s': 0.1,
+                                               'vision_base': 'https://data.binance.vision/data/futures/um/daily/metrics',
+                                               'metrics_keep_days': 5, 'metrics_workers': 6, 'pub_hour_utc': 8},
                         'c14s1_wk_open_magnet': {'enabled': True, 'z': 1.5, 'days': 'early', 'tp_mult': 0.7, 'sl_mult': 1.5,
                                                  'er_bars': 72, 'er_max': 9.0, 'after_hours': 6, 'max_hold_bars': 24},
                         'c14s2_top_acct_vs_pos': {'enabled': True, 'dz': 1.5, 'pz': 1.5, 'sgn': 1, 'tp_sigma': 1.0, 'sl_sigma': 1.0,
@@ -180,9 +185,9 @@ DEFAULTS = {
     # ≥ stage2_min_trades реальных сделок с 2026-12-10 И их чистый реализованный результат > 0: 4% / A 5%. Просадка ≥15% от пика —
     # на этап ниже (с этапа 1 → 1%). Потолок на сделку (включая бонус серии): 3% на этапе 1, 5% на этапе 2. Заменяет разгон 1%,
     # equity_tiers и early_full_risk (те остаются в коде, но выключены). Чистый PnL и пик — только в памяти.
-    'risk_stages': {'enabled': True, 'stage1_risk_pct': 2.0, 'stage1_a_risk_pct': 2.0, 'stage2_risk_pct': 2.0, 'stage2_a_risk_pct': 2.0,
-                    'stage2_min_trades': 10, 'drawdown_step_down_pct': 15.0, 'drawdown_fallback_risk_pct': 2.0,
-                    'stage1_cap_pct': 2.0, 'stage2_cap_pct': 2.0, 'peak_lookback_days': 30,
+    'risk_stages': {'enabled': True, 'stage1_risk_pct': 1.5, 'stage1_a_risk_pct': 1.5, 'stage2_risk_pct': 1.5, 'stage2_a_risk_pct': 1.5,
+                    'stage2_min_trades': 10, 'drawdown_step_down_pct': 15.0, 'drawdown_fallback_risk_pct': 1.5,
+                    'stage1_cap_pct': 2.5, 'stage2_cap_pct': 2.5, 'peak_lookback_days': 30,
                     # дневная защита в масштабе риска этапа: снижение риска после ≈1 стопа базового риска, остановка после ≈2 стопов
                     'protection_scaled': True,
                     'protection_stage1': {'reduce_at_pct': 2.0, 'stop_at_pct': 4.0, 'halt_at_pct': 6.0},
@@ -201,14 +206,14 @@ DEFAULTS = {
                   'atr_tag_pct': 4.0, 'new_listing_days': 60, 'age_recheck_hours': 24},
     'promotion': {'enabled': True, 'mode': 'suggest', 'min_pf': 1.3, 'min_trades': 25, 'near_min_trades': 15,
                   'min_days': 14, 'wr_warn': 45.0, 'weight_pct': 1.0},
-    'streak_boost': {'enabled': True, 'wins': 3, 'factor': 1.5, 'max_risk_pct': 2.0, 'neutral_abs_r': 0.1, 'lookback': 30},
+    'streak_boost': {'enabled': True, 'wins': 3, 'factor': 1.5, 'max_risk_pct': 2.5, 'neutral_abs_r': 0.1, 'lookback': 30},
     'time_exit_alert': True,
     'filters4h': {'rsi_long_max': 75, 'rsi_short_min': 25, 'st_period': 10, 'st_mult': 3.0},
     'daily_report_telegram': True,       # одна короткая сводка в первом запуске после 00:00 UTC (только Telegram)
     'report_every_days': 1,              # 1 = каждые сутки, 2 = раз в двое суток
     'stats_keep_days': 90,
     'deposit_usd': 20.0,
-    'risk_pct': 2.0,                 # максимум риска на сделку, % депозита (с 21.12.2026 — 2% по просьбе пользователя)
+    'risk_pct': 2.5,                 # максимум риска на сделку, % депозита (2.5% для топ-моделей PF >= 1.8, 1.5% базовый)
     'cost_pct': 0.2,                     # запасной вариант, если fees.enabled=false: суммарные издержки (круг) в % от позиции
     # комиссии в размере позиции: убыток по стопу ВКЛЮЧАЯ комиссии (вход+выход по тейкерской ставке) и проскальзывание = целевой риск
     'fees': {'enabled': True, 'taker_fee_pct': 0.05, 'slippage_pct': 0.05},   # taker BingX 0.05% за сторону; slippage_pct — запас на сторону
@@ -230,15 +235,17 @@ DEFAULTS = {
         'window_trades': 20,          # скользящее окно: последние N закрытых бумажных сделок модели
         'fallback_days': 14,          # если закрытых сделок меньше N — берутся сделки за последние D дней
         'min_trades': 10,             # меньше этого — риск по умолчанию (default_risk_pct)
-        'priority_risk_pct': 2.0,     # лучшая модель по среднему R (n >= min_trades, avg R > 0)
-        'positive_risk_pct': 2.0,    # прочие с avg R > 0
-        'nonpositive_risk_pct': 2.0, # avg R <= 0
+        'top_pf_threshold': 1.8,      # топ-модели с PF >= порога (и n >= min_trades, avg R > 0) получают top_pf_risk_pct
+        'top_pf_risk_pct': 2.5,       # риск топ-моделей (PF >= 1.8)
+        'priority_risk_pct': 1.5,     # лучшая модель по среднему R (если PF < top_pf_threshold)
+        'positive_risk_pct': 1.5,    # прочие с avg R > 0
+        'nonpositive_risk_pct': 1.5, # avg R <= 0
         'pause_min_trades': 15,       # пауза, если n >= этого и PF < pause_pf
         'pause_pf': 0.8,
         'unpause_pf': 1.0,            # снятие паузы, когда скользящий PF >= этого
         'adaptive_pause_exempt_models': ['PUMP_FADE_SHORT_15M_1H'],   # эти модели не ставятся на паузу адаптивными весами (остаются со своим риском/капом)
-        'default_risk_pct': {'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H': 2.0},
-        'default_risk_pct_other': 2.0,
+        'default_risk_pct': {'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H': 1.5},
+        'default_risk_pct_other': 1.5,
         'weekly_summary': True,
     },
 }
@@ -782,13 +789,19 @@ def compute_weights(models, results_by_model, prev, now, s, paper_models=()):
     pos = [m for m in ready if out[m]['avg_r'] > 0]
     if pos:
         best = max(pos, key=lambda m: (out[m]['avg_r'], out[m]['n']))
+    top_pf_thr = w.get('top_pf_threshold')
+    top_pf_risk = float(w.get('top_pf_risk_pct', w['priority_risk_pct']))
     for m in models:
         o = out[m]
         if o['paused']:
             o['risk_pct'] = 0.0; o['basis'] = 'paused'
         elif o['n'] >= int(w['min_trades']):
             if m == best:
-                o['risk_pct'], o['priority'], o['basis'] = float(w['priority_risk_pct']), True, 'best_avg_r'
+                o['priority'] = True
+            if top_pf_thr is not None and o['pf'] is not None and o['pf'] >= float(top_pf_thr) and o['avg_r'] > 0:
+                o['risk_pct'], o['basis'] = top_pf_risk, 'top_pf'
+            elif m == best:
+                o['risk_pct'], o['basis'] = float(w['priority_risk_pct']), 'best_avg_r'
             elif o['avg_r'] > 0:
                 o['risk_pct'], o['basis'] = float(w['positive_risk_pct']), 'avg_r_positive'
             else:
@@ -1604,8 +1617,9 @@ def apply_ramp(s, stage):
     f = float(s['risk_ramp'].get('factor', 0.5))
     s['risk_pct'] = round(float(s['risk_pct']) * f, 4)
     w = dict(s['weighting'])
-    for k in ('priority_risk_pct', 'positive_risk_pct', 'nonpositive_risk_pct', 'default_risk_pct_other'):
-        w[k] = round(float(w[k]) * f, 4)
+    for k in ('top_pf_risk_pct', 'priority_risk_pct', 'positive_risk_pct', 'nonpositive_risk_pct', 'default_risk_pct_other'):
+        if k in w and w[k] is not None:
+            w[k] = round(float(w[k]) * f, 4)
     w['default_risk_pct'] = {m: round(float(v) * f, 4) for m, v in w['default_risk_pct'].items()}
     s['weighting'] = w
     exempt = set(s['risk_ramp'].get('exempt_low_priority_models') or [])   # эти модели не режутся рампом (остаются ≤ своего капа)
@@ -2182,7 +2196,10 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         if _signal_cap(s) and row['strategy'] in low_priority and n_low_today >= int(s.get('low_priority_max_per_day', 2)):
             skip(row, f"LOW_PRIORITY_SLOTS_RESERVED_{int(s.get('low_priority_max_per_day', 2))}"); continue
         if rs_stage:
-            risk = (rs_stage['a'] if g['grade'] == 'A' else rs_stage['base']) * (protect_factor or 1.0)
+            stage_risk = rs_stage['a'] if g['grade'] == 'A' else rs_stage['base']
+            if s['weighting'].get('enabled', True) and not rs_stage['fallback'] and o.get('basis') == 'top_pf':
+                stage_risk = min(max(stage_risk, float(o.get('risk_pct', stage_risk))), rs_stage['cap'])
+            risk = stage_risk * (protect_factor or 1.0)
         else:
             risk = float(o.get('risk_pct', s['risk_pct'])) * (protect_factor or 1.0)
         if eq_tier and row['strategy'] not in low_priority and not b_exc and not b_long_exc:

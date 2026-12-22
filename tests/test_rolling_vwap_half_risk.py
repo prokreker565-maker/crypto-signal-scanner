@@ -23,11 +23,11 @@ def sent_risk(st):
 class HalfRiskTests(unittest.TestCase):
     def test_settings(self):
         s = ps.load_settings()
-        self.assertEqual(s['low_priority_models'][RV], 2.0)
+        self.assertEqual(s['low_priority_models'][RV], 2.5)
         self.assertNotIn('ROLLING_VWAP_REV_SHORT_15M', s['paper_only_models'])
         self.assertIn('ROLLING_VWAP_REV_SHORT_15M', s['active_models'])
-        self.assertEqual(s['low_priority_models']['ROLLING_VWAP_REV_SHORT_15M'], 2.0)
-        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.0)
+        self.assertEqual(s['low_priority_models']['ROLLING_VWAP_REV_SHORT_15M'], 2.5)
+        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.5)
 
     def _check(self, notes, st, b_tag=False):
         sig = [n for n in notes if n[0].startswith('PUBLIC_SIGNAL')]
@@ -38,8 +38,8 @@ class HalfRiskTests(unittest.TestCase):
             self.assertIn('Риск: $', t)
         r = sent_risk(st)
         self.assertEqual(len(r), 1)
-        self.assertLessEqual(r[0], 2.0 + 1e-3)
-        self.assertGreater(r[0], 1.9)
+        self.assertLessEqual(r[0], 2.5 + 1e-3)
+        self.assertGreater(r[0], 1.4)
 
     def test_stage1_grade_a(self):
         with grade('A'):

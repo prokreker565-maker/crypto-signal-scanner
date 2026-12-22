@@ -33,9 +33,9 @@ class ListsTests(unittest.TestCase):
         s = ps.load_settings()
         self.assertIn(VR, s['active_models'])
         self.assertNotIn(VR, s['paper_only_models'])
-        self.assertEqual(s['low_priority_models'][VR], 2.0)
-        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.0)
-        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.0)
+        self.assertEqual(s['low_priority_models'][VR], 2.5)
+        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.5)
+        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.5)
         self.assertEqual(s['low_priority_max_leverage'], 10)
         self.assertIn(VR, s['risk_ramp']['exempt_low_priority_models'])
         self.assertIn('RS_LONG_VS_BTC_DOWN_1H', s['paper_only_models'])
@@ -55,8 +55,8 @@ class RiskLeverageTests(unittest.TestCase):
         self.assertIn('лимит', t.lower())
         r = [v['risk_pct'] for v in st['public_signals']['sent'].values() if v['strategy'] == VR]
         self.assertEqual(len(r), 1)
-        self.assertLessEqual(r[0], 2.0 + 1e-3)
-        self.assertGreater(r[0], 1.9)
+        self.assertLessEqual(r[0], 2.5 + 1e-3)
+        self.assertGreater(r[0], 1.4)
 
     def test_stage1_short_and_long(self):
         for side, regime in (('SHORT', 'DOWNTREND'), ('LONG', 'UPTREND')):

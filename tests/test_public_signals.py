@@ -32,8 +32,8 @@ class SizingTests(unittest.TestCase):
     def test_basic_sizing_matches_formula(self):
         z = ps.size_position(100.0, 103.0, 'SHORT', S, None)
         self.assertIsNone(z['skip'])
-        self.assertAlmostEqual(z['risk_usd'], 0.4)             # 2% от $20 (с 18.12.2026)
-        self.assertAlmostEqual(z['notional'], 0.4 / (0.03 + 0.002), places=1)
+        self.assertAlmostEqual(z['risk_usd'], 0.5)             # 2.5% от $20 (потолок risk_pct)
+        self.assertAlmostEqual(z['notional'], 0.5 / (0.03 + 0.002), places=1)
         self.assertAlmostEqual(z['margins'][10], z['notional'] / 10, places=1)
         self.assertEqual(list(z['margins']), [10])             # показывается плечо 10x
         self.assertFalse(z['capped'])
@@ -90,8 +90,8 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(len(notes), 1)
         text = notes[0][1]
         for part in ('🔴 SHORT DOGE-USDT · 1h [B]', 'DOGE-USDT', 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'Стоп: 103',
-                     '3.00%', 'Тейк: 95.5', '(1.5R)', 'Сумма (USDT): $12.50 (0.125 DOGE)', 'Маржа (10x изол.): $1.25',
-                     'Риск: $0.40 (2.00%)', 'не проверен'):
+                     '3.00%', 'Тейк: 95.5', '(1.5R)', 'Сумма (USDT): $9.38 (0.09375 DOGE)', 'Маржа (10x изол.): $0.94',
+                     'Риск: $0.30 (1.50%)', 'не проверен'):
             self.assertIn(part, text)
         self.assertNotIn('15×', text)
 
@@ -182,7 +182,7 @@ class PrepareTests(unittest.TestCase):
     def test_default_cap_disabled_fifth_signal_passes(self):
         s0 = ps.load_settings('/nonexistent')
         self.assertEqual((s0['max_signals_per_day'], s0['daily_loss_limit_pct'], s0['risk_pct'], s0['max_leverage']),
-                         (0, 6.7, 2.0, 10))
+                         (0, 6.7, 2.5, 10))
         rows = [row(rid=f'r{i}', symbol=f'C{i}') for i in range(8)]
         (notes, rep), st = self.run_prepare(rows, settings=dict(S, max_signals_per_day=0))
         sig = [k for k, _ in notes if k.startswith('PUBLIC_SIGNAL')]
@@ -303,7 +303,7 @@ class WeightTests(unittest.TestCase):
 
     def test_defaults_before_ten_trades(self):
         w = self.weights(self.results(**{SHORT_A: [1.0] * 9}))
-        self.assertEqual([w[m]['risk_pct'] for m in (SHORT_A, SHORT_B, LONG_C)], [2.0, 2.0, 2.0])
+        self.assertEqual([w[m]['risk_pct'] for m in (SHORT_A, SHORT_B, LONG_C)], [1.5, 1.5, 1.5])
         self.assertFalse(any(o['priority'] for o in w.values()))
 
     def test_best_gets_priority_others_by_sign(self):
@@ -311,15 +311,15 @@ class WeightTests(unittest.TestCase):
                               SHORT_B: [2.0, -0.5] * 6,          # avg +0.75  -> best
                               LONG_C: [-1.0, 0.5] * 6})          # avg -0.25
         w = self.weights(res)
-        self.assertEqual((w[SHORT_B]['risk_pct'], w[SHORT_B]['priority']), (2.0, True))
-        self.assertEqual((w[SHORT_A]['risk_pct'], w[SHORT_A]['priority']), (2.0, False))
-        self.assertEqual((w[LONG_C]['risk_pct'], w[LONG_C]['priority']), (2.0, False))
+        self.assertEqual((w[SHORT_B]['risk_pct'], w[SHORT_B]['priority']), (2.5, True))
+        self.assertEqual((w[SHORT_A]['risk_pct'], w[SHORT_A]['priority']), (2.5, False))
+        self.assertEqual((w[LONG_C]['risk_pct'], w[LONG_C]['priority']), (1.5, False))
 
     def test_no_priority_if_best_avg_not_positive(self):
         res = self.results(**{SHORT_A: [-1.0, 0.5] * 6, SHORT_B: [-1.0, 0.8] * 6})
         w = self.weights(res)
         self.assertFalse(any(o['priority'] for o in w.values()))
-        self.assertEqual((w[SHORT_A]['risk_pct'], w[SHORT_B]['risk_pct']), (2.0, 2.0))
+        self.assertEqual((w[SHORT_A]['risk_pct'], w[SHORT_B]['risk_pct']), (1.5, 1.5))
 
     def test_risk_never_above_cap(self):
         res = self.results(**{SHORT_A: [1.0] * 12})
@@ -344,7 +344,7 @@ class WeightTests(unittest.TestCase):
 
     def test_weighting_disabled_uses_flat_risk(self):
         s = dict(S, weighting=dict(S['weighting'], enabled=False))
-        self.assertEqual(ps.model_weight({'models': {SHORT_A: {'risk_pct': 1.0}}}, SHORT_A, s)['risk_pct'], 2.0)   # веса выключены -> плоский риск = потолок risk_pct
+        self.assertEqual(ps.model_weight({'models': {SHORT_A: {'risk_pct': 1.0}}}, SHORT_A, s)['risk_pct'], 2.5)   # веса выключены -> плоский риск = потолок risk_pct
 
 
 class WeightedPrepareTests(PrepareTests):
@@ -377,8 +377,8 @@ class WeightedPrepareTests(PrepareTests):
         self.assertIn('[A] ⭐', text['PUBLIC_SIGNAL:b'])
         self.assertNotIn('⭐', text['PUBLIC_SIGNAL:a'])
         self.assertIn('Риск: $', text['PUBLIC_SIGNAL:a'])
-        self.assertIn('Риск: $0.40 (2.00%)', text['PUBLIC_SIGNAL:b'])
-        self.assertIn('Риск: $0.40 (2.00%)', text['PUBLIC_SIGNAL:a'])
+        self.assertIn('Риск: $0.50 (2.50%)', text['PUBLIC_SIGNAL:b'])
+        self.assertIn('Риск: $0.50 (2.50%)', text['PUBLIC_SIGNAL:a'])
 
     def test_higher_weight_sent_first_and_preferred_when_room_for_one(self):
         st = self.state_with(**{SHORT_A: [1.0, -0.5] * 6, SHORT_B: [2.0, -0.5] * 6})
@@ -431,9 +431,9 @@ class WeightedPrepareTests(PrepareTests):
                                                              'models': {SHORT_A: {'risk_pct': 3.0, 'n': 0, 'paused': False,
                                                                                   'priority': False}}}}}
         (notes, rep), st = self.run_prepare([row()], state=st)      # старые веса (2%) с другими настройками -> пересчёт
-        self.assertEqual(st['public_signals']['weights']['models'][SHORT_A]['risk_pct'], 2.0)
-        self.assertIn('Риск: $0.40 (2.00%)', notes[0][1])
-        self.assertEqual(ps.model_weight({'models': {SHORT_A: {'risk_pct': 3.0}}}, SHORT_A, S)['risk_pct'], 2.0)
+        self.assertEqual(st['public_signals']['weights']['models'][SHORT_A]['risk_pct'], 1.5)
+        self.assertIn('Риск: $0.30 (1.50%)', notes[0][1])
+        self.assertEqual(ps.model_weight({'models': {SHORT_A: {'risk_pct': 3.0}}}, SHORT_A, S)['risk_pct'], 2.5)
 
     def test_weekly_summary_monday_once(self):
         monday = NOW + 3 * ps.DAY_MS                    # NOW — пятница

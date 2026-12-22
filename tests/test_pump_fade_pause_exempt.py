@@ -24,7 +24,7 @@ class PauseExemptTests(unittest.TestCase):
     def test_config_list(self):
         s = ps.load_settings()
         self.assertEqual(s['weighting']['adaptive_pause_exempt_models'], [PUMP])
-        self.assertEqual(s['low_priority_models'][PUMP], 2.0)
+        self.assertEqual(s['low_priority_models'][PUMP], 2.5)
         self.assertEqual(s['low_priority_max_leverage'], 10)
 
     def test_pump_not_paused_others_still_paused(self):
@@ -52,7 +52,7 @@ class PauseExemptTests(unittest.TestCase):
         w = paused_state((PUMP, ROLL))
         o = ps.model_weight(w, PUMP, ps.load_settings())
         self.assertFalse(o['paused'])
-        self.assertEqual(o['risk_pct'], 2.0)
+        self.assertEqual(o['risk_pct'], 1.5)
         self.assertTrue(ps.model_weight(w, ROLL, ps.load_settings())['paused'])   # ROLLING_VWAP не тронут
 
     def test_prepare_sends_pump_despite_saved_pause(self):
@@ -61,7 +61,7 @@ class PauseExemptTests(unittest.TestCase):
             (notes, rep), st = prep([prow()], settings=dict(S, only_a_signals=False), state=state)
         s_ = sigs(notes)
         self.assertEqual(len(s_), 1)
-        self.assertIn('(2.00%)', s_[0][1])
+        self.assertIn('(1.50%)', s_[0][1])
         self.assertIn('Маржа (10x изол.)', s_[0][1])
 
 

@@ -33,10 +33,10 @@ class ListsTests(unittest.TestCase):
         s = ps.load_settings()
         self.assertIn(OS, s['active_models'])
         self.assertNotIn(OS, s['paper_only_models'])
-        self.assertEqual(s['low_priority_models'][OS], 2.0)
-        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.0)
-        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.0)
-        self.assertEqual(s['low_priority_models']['VWAP_RANGE_REV_1H'], 2.0)
+        self.assertEqual(s['low_priority_models'][OS], 2.5)
+        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.5)
+        self.assertEqual(s['low_priority_models']['PUMP_FADE_SHORT_15M_1H'], 2.5)
+        self.assertEqual(s['low_priority_models']['VWAP_RANGE_REV_1H'], 2.5)
         self.assertEqual(s['low_priority_max_leverage'], 10)
         self.assertIn(OS, s['risk_ramp']['exempt_low_priority_models'])
         self.assertIn('RS_LONG_VS_BTC_DOWN_1H', s['paper_only_models'])
@@ -45,7 +45,7 @@ class ListsTests(unittest.TestCase):
         self.assertTrue(s['only_a_signals'])
         self.assertTrue(s['limit_entry']['enabled'])
         self.assertEqual(s['block_btc_4h_regimes_long'], ['TRANSITION', 'UNKNOWN', 'DOWNTREND'])   # фильтр лонгов не менялся
-        self.assertEqual((s['risk_pct'], s['max_leverage'], s['deposit_usd']), (2.0, 10, 150.0))
+        self.assertEqual((s['risk_pct'], s['max_leverage'], s['deposit_usd']), (2.5, 10, 150.0))
 
 
 class RiskLeverageTests(unittest.TestCase):
@@ -58,8 +58,8 @@ class RiskLeverageTests(unittest.TestCase):
         self.assertIn('лимит', t.lower())
         r = [v['risk_pct'] for v in st['public_signals']['sent'].values() if v['strategy'] == OS]
         self.assertEqual(len(r), 1)
-        self.assertLessEqual(r[0], 2.0 + 1e-3)
-        self.assertGreater(r[0], 1.9)
+        self.assertLessEqual(r[0], 2.5 + 1e-3)
+        self.assertGreater(r[0], 1.4)
 
     def test_stage1_long_uptrend(self):
         with grade('A'):
@@ -88,7 +88,7 @@ class RiskLeverageTests(unittest.TestCase):
         res = {OS: [{'r': r, 'closed_ms': NOW - i * 3_600_000} for i, r in enumerate(rs)]}
         w = ps.compute_weights([OS], res, None, NOW, ps.load_settings())
         self.assertFalse(w[OS]['paused'])
-        self.assertEqual(w[OS]['risk_pct'], 2.0)
+        self.assertEqual(w[OS]['risk_pct'], 1.5)
 
 
 class LiveFiltersTests(unittest.TestCase):

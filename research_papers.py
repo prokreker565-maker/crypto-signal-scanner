@@ -50,12 +50,16 @@ DEFAULT = {
                            'max_hold_bars': 48},
     'mt_m1trend_d1dip': {'enabled': True, 'ret_bars': 720, 'rsi_k': 10, 'hold_bars': 96, 'sl_sigma': 3.0, 'min_daily_chain': 20},
     'c9s2_retail_vs_trend': {'enabled': True, 'lookback': 720, 'lz': 1.0, 'pz': 0.0, 'tp_sigma': 1.5, 'sl_sigma': 1.5,
-                             'max_hold_bars': 72, 'lsr_hosts': ['https://fapi.binance.com'], 'lsr_max_age_h': 1,
-                             'lsr_warm_per_run': 12, 'lsr_budget_s': 60, 'lsr_keep': 760, 'lsr_pace_s': 0.1},
+                             'max_hold_bars': 72, 'lsr_hosts': ['https://fapi.binance.com'], 'lsr_max_age_h': 48,
+                             'vision_ffill_h': 48, 'lsr_warm_per_run': 12, 'lsr_budget_s': 60, 'lsr_keep': 760,
+                             'lsr_pace_s': 0.1, 'vision_base': VISION_BASE, 'metrics_keep_days': 35,
+                             'metrics_workers': 6, 'pub_hour_utc': 8},
     'c11s1_asia_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 0.3, 'tp_mult': 1.0, 'sl_mult': 1.5,
                         'entry_hour_max': 4, 'exit_hour': 8, 'max_hold_bars': 24},
     'c12s2_mkt_oi_flush': {'enabled': True, 'oi_hours': 24, 'oi_drop': 0.05, 'ret_z': 1.0, 'tp_sigma': 1.5, 'sl_sigma': 1.5,
-                           'max_hold_bars': 72, 'oi_hosts': ['https://fapi.binance.com'], 'oi_keep': 60, 'oi_pace_s': 0.1},
+                           'max_hold_bars': 72, 'oi_hosts': ['https://fapi.binance.com'], 'oi_keep': 120,
+                           'oi_max_lag_h': 48, 'oi_pace_s': 0.1, 'vision_base': VISION_BASE, 'metrics_keep_days': 5,
+                           'metrics_workers': 6, 'pub_hour_utc': 8},
     'c14s1_wk_open_magnet': {'enabled': True, 'z': 1.5, 'days': 'early', 'tp_mult': 0.7, 'sl_mult': 1.5, 'er_bars': 72,
                              'er_max': 9.0, 'after_hours': 6, 'max_hold_bars': 24},
     'c14s2_top_acct_vs_pos': {'enabled': True, 'dz': 1.5, 'pz': 1.5, 'sgn': 1, 'tp_sigma': 1.0, 'sl_sigma': 1.0,
@@ -253,15 +257,16 @@ def zscore_lsr(series, i, w=720, minp=360):
     return None if sd <= 0 else (series[i] - m) / sd
 
 
-def lsr_hourly(g, lsr):
-    """{ts: ratio} → {i: ln(ratio)} для бара i берётся запись с timestamp = t_i + 1ч (срез на закрытии бара); ffill(limit=3)."""
+def lsr_hourly(g, lsr, ffill_limit=3):
+    """{ts: ratio} → {i: ln(ratio)} для бара i берётся запись с timestamp = t_i + 1ч (срез на закрытии бара); ffill(limit=ffill_limit)."""
     out, last, gap = {}, None, 0
+    lim = int(ffill_limit)
     for i in range(g.n):
         v = lsr.get(str(g.t(i) + H1))
         if v is not None and v > 0:
             last, gap = math.log(v), 0
             out[i] = last
-        elif last is not None and gap < 3:
+        elif last is not None and gap < lim:
             gap += 1
             out[i] = last
         else:
@@ -348,13 +353,19 @@ def signal_asia(g, i, cfg):
             'ind': {'vwap24': vw, 'dev_sigma': round(dev, 4), 'er72': round(er, 4)}}, 'SIGNAL'
 
 
-def oi_at(series, ts):
-    """Значение OI на срезе ts (ffill не дальше 3 ч, как _met(...).ffill(limit=3))."""
-    for k in range(4):
-        v = series.get(str(ts - k * H1))
+def oi_at_ts(series, ts, max_lag_h=3):
+    """Возвращает (значение OI, timestamp среза) на ts с ffill не дальше max_lag_h часов."""
+    for k in range(int(max_lag_h) + 1):
+        t_k = ts - k * H1
+        v = series.get(str(t_k))
         if v is not None and v > 0:
-            return float(v)
-    return None
+            return float(v), t_k
+    return None, None
+
+
+def oi_at(series, ts, max_lag_h=3):
+    """Значение OI на срезе ts (ffill не дальше max_lag_h ч, по умолчанию 3 ч)."""
+    return oi_at_ts(series, ts, max_lag_h)[0]
 
 
 def _median(xs):
@@ -369,14 +380,15 @@ def oi_flush_state(grids, oi, coins, t, cfg):
     """Рыночное условие c12s2 на баре t (open). -> (lo, info). Бар t ↔ срез OI с timestamp t+1ч (≈ последний 5-мин срез часа в архиве).
     lo = median ln(OI_t/OI_{t-k}) < -d  И  median ((C_t/C_{t-k} - 1) / σ_дн) < -rz (медианы по доступным монетам)."""
     k = int(cfg['oi_hours'])
+    max_lag = int(cfg.get('oi_max_lag_h', 3))
     mo, mr, ok = [], [], []
     for s in coins:
         g = grids.get(s)
         i = g.idx(t) if g else None
         if i is None or g.c[i] is None:
             continue
-        o1 = oi_at(oi.get(s, {}), t + H1)
-        o0 = oi_at(oi.get(s, {}), t + H1 - k * H1)
+        o1, ts1 = oi_at_ts(oi.get(s, {}), t + H1, max_lag)
+        o0 = oi_at(oi.get(s, {}), ts1 - k * H1, 3) if ts1 is not None else None
         if o1 is not None:
             ok.append(s)
             if o0 is not None:
@@ -491,23 +503,57 @@ def http_bytes(url, timeout=15):
         return r.read()
 
 
-def parse_vision_metrics_zip(raw_bytes):
-    """Извлекает последнее валидное значение (sum_toptrader_LSR, count_toptrader_LSR) за UTC-день из zip data.binance.vision."""
+def _parse_create_time_ms(val):
+    if not val:
+        return None
+    s = str(val).strip()
+    try:
+        dt = datetime.datetime.strptime(s[:19], '%Y-%m-%d %H:%M:%S').replace(tzinfo=datetime.timezone.utc)
+        return int(dt.timestamp() * 1000)
+    except ValueError:
+        return None
+
+
+def parse_vision_metrics_zip_all(raw_bytes):
+    """Разбирает дневной zip data.binance.vision за один проход для C14S2 (whale), C9S2 (lsr) и C12S2 (oi).
+    Почасовые срезы (lsr, oi) привязываются к закрытию часа: ts_ms если ровно на часе, иначе ((ts_ms // H1) + 1) * H1."""
+    out = {'whale': None, 'lsr': {}, 'oi': {}}
     with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
         names = zf.namelist()
         if not names:
-            return None
-        last = None
+            return out
         with zf.open(names[0]) as f:
             for row in csv.DictReader(io.TextIOWrapper(f, encoding='utf-8')):
                 try:
                     pos = float(row['sum_toptrader_long_short_ratio'])
                     acct = float(row['count_toptrader_long_short_ratio'])
+                    if pos > 0 and acct > 0:
+                        out['whale'] = (pos, acct)
                 except (KeyError, TypeError, ValueError):
+                    pass
+                ts_ms = _parse_create_time_ms(row.get('create_time'))
+                if ts_ms is None:
                     continue
-                if pos > 0 and acct > 0:
-                    last = (pos, acct)
-        return last
+                h_close = ts_ms if (ts_ms % H1 == 0) else ((ts_ms // H1) + 1) * H1
+                key = str(h_close)
+                try:
+                    lsr_v = float(row['count_long_short_ratio'])
+                    if lsr_v > 0:
+                        out['lsr'][key] = lsr_v
+                except (KeyError, TypeError, ValueError):
+                    pass
+                try:
+                    oi_v = float(row['sum_open_interest'])
+                    if oi_v > 0:
+                        out['oi'][key] = oi_v
+                except (KeyError, TypeError, ValueError):
+                    pass
+    return out
+
+
+def parse_vision_metrics_zip(raw_bytes):
+    """Извлекает последнее валидное значение (sum_toptrader_LSR, count_toptrader_LSR) за UTC-день из zip data.binance.vision."""
+    return parse_vision_metrics_zip_all(raw_bytes)['whale']
 
 
 def whale_daily_z(sym_days, t, cfg):
@@ -595,14 +641,34 @@ def signal_whale(g, i, cfg, sym_days):
             'ind': {'skew_z': round(skz, 4), 'ret_z_24h': round(r, 4), 'metrics_day': dstr}}, 'SIGNAL'
 
 
-def whale_update_cache(fetch_bytes, cfg, cache, coins, last_closed, info):
-    """Догружает недостающие дневные zip-архивы data.binance.vision для CORE11 (от свежих дней к старым)."""
+def _vision_max_day(last_closed, cfg):
+    pub_h = int(cfg.get('pub_hour_utc', 8))
+    lag_ms = D1 + (pub_h - 1) * H1
+    return ((last_closed - lag_ms) // D1) * D1
+
+
+def _merge_vision_series(cache, sym, d_str, series, keep_hours, keep_days):
+    if not series:
+        return
+    cur = cache.setdefault('v', {}).setdefault(sym, {})
+    cur.update(series)
+    if keep_hours and len(cur) > keep_hours:
+        for k in sorted(cur, key=int)[:-keep_hours]:
+            del cur[k]
+    days = cache.setdefault('days', {}).setdefault(sym, {})
+    days[d_str] = 1
+    if keep_days and len(days) > keep_days:
+        for k in sorted(days)[:-keep_days]:
+            del days[k]
+
+
+def whale_update_cache(fetch_bytes, cfg, cache, coins, last_closed, info, lsr_cache=None, oi_cache=None, vision_mem=None):
+    """Догружает недостающие дневные zip-архивы data.binance.vision для CORE11 (от свежих дней к старым).
+    Попутно наполняет lsr_cache и oi_cache (и vision_mem) из тех же zip без повторных скачиваний."""
     if fetch_bytes is None:
         info['whale_status'] = 'NO_FETCHER'
         return
-    pub_h = int(cfg['pub_hour_utc'])
-    lag_ms = D1 + (pub_h - 1) * H1
-    max_d = ((last_closed - lag_ms) // D1) * D1
+    max_d = _vision_max_day(last_closed, cfg)
     need_days = int(cfg['z_window']) + 5
     keep_days = int(cfg['metrics_keep_days'])
     v = cache.setdefault('v', {})
@@ -625,9 +691,11 @@ def whale_update_cache(fetch_bytes, cfg, cache, coins, last_closed, info):
 
     def pull(item):
         s, d_str = item
+        if vision_mem is not None and (s, d_str) in vision_mem:
+            return s, d_str, vision_mem[(s, d_str)], False
         url = f'{base}/{s}USDT/{s}USDT-metrics-{d_str}.zip'
         raw = fetch_bytes(url)
-        return s, d_str, parse_vision_metrics_zip(raw)
+        return s, d_str, parse_vision_metrics_zip_all(raw), True
 
     with ThreadPoolExecutor(max_workers=int(cfg['metrics_workers'])) as ex:
         futs = [ex.submit(pull, it) for it in todo]
@@ -637,7 +705,7 @@ def whale_update_cache(fetch_bytes, cfg, cache, coins, last_closed, info):
                 break
             info['whale_requests'] += 1
             try:
-                s, d_str, pair = f.result()
+                s, d_str, parsed, _fetched = f.result()
             except urllib.error.HTTPError as e:
                 if e.code in (451, 403, 429, 418):
                     blocked = 'HTTP_%d' % e.code
@@ -646,15 +714,88 @@ def whale_update_cache(fetch_bytes, cfg, cache, coins, last_closed, info):
                 continue
             except Exception:
                 continue
+            if vision_mem is not None:
+                vision_mem[(s, d_str)] = parsed
+            pair = parsed.get('whale')
             if pair is not None:
                 v.setdefault(s, {})[d_str] = [round(pair[0], 8), round(pair[1], 8)]
                 info['whale_fetched'] += 1
+            if lsr_cache is not None and parsed.get('lsr'):
+                _merge_vision_series(lsr_cache, s, d_str, parsed['lsr'], 760, keep_days)
+            if oi_cache is not None and parsed.get('oi'):
+                _merge_vision_series(oi_cache, s, d_str, parsed['oi'], 120, keep_days)
     for s in coins:
         cur = v.get(s)
         if cur and len(cur) > keep_days:
             for k in sorted(cur)[:-keep_days]:
                 del cur[k]
     info['whale_status'] = 'BLOCKED' if blocked else 'OK'
+
+
+def vision_fill_series(fetch_bytes, cfg, target_cache, syms, last_closed, field, keep_hours, ctl,
+                       t0=None, budget_s=30.0, vision_mem=None, sib_cache=None, sib_field=None, sib_keep_hours=None):
+    """Догружает почасовые ряды (lsr или oi) из дневных zip data.binance.vision, переиспользуя vision_mem."""
+    base = str(cfg.get('vision_base', VISION_BASE)).rstrip('/')
+    max_d = _vision_max_day(last_closed, cfg)
+    keep_days = int(cfg.get('metrics_keep_days', 35 if field == 'lsr' else 5))
+    need_days = keep_days
+    workers = int(cfg.get('metrics_workers', 6))
+    t0 = time.time() if t0 is None else t0
+    todo = []
+    for back in range(need_days):
+        d_str = _day_str(max_d - back * D1)
+        for s in syms:
+            if d_str in target_cache.setdefault('days', {}).setdefault(s, {}):
+                continue
+            if vision_mem is not None and (s, d_str) in vision_mem:
+                parsed = vision_mem[(s, d_str)]
+                if parsed.get(field):
+                    _merge_vision_series(target_cache, s, d_str, parsed[field], keep_hours, keep_days)
+                if sib_cache is not None and sib_field and parsed.get(sib_field):
+                    _merge_vision_series(sib_cache, s, d_str, parsed[sib_field], sib_keep_hours or keep_hours, keep_days)
+                continue
+            todo.append((s, d_str))
+    if not todo:
+        return 0
+    not_found_by_sym = {}
+    fetched_by_sym = {}
+    fetched = 0
+
+    def pull(item):
+        s, d_str = item
+        url = f'{base}/{s}USDT/{s}USDT-metrics-{d_str}.zip'
+        raw = fetch_bytes(url)
+        return s, d_str, parse_vision_metrics_zip_all(raw)
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futs = [(it, ex.submit(pull, it)) for it in todo]
+        for (s_it, _d_it), f in futs:
+            if time.time() - t0 > budget_s:
+                break
+            ctl['requests'] += 1
+            try:
+                s, d_str, parsed = f.result()
+            except urllib.error.HTTPError as e:
+                if e.code in (451, 403, 429, 418):
+                    ctl['blocked'] = 'HTTP_%d' % e.code
+                    raise LsrError('HTTP_%d' % e.code)
+                if e.code in (400, 404):
+                    not_found_by_sym[s_it] = not_found_by_sym.get(s_it, 0) + 1
+                continue
+            except Exception:
+                continue
+            if vision_mem is not None:
+                vision_mem[(s, d_str)] = parsed
+            if parsed.get(field):
+                _merge_vision_series(target_cache, s, d_str, parsed[field], keep_hours, keep_days)
+                fetched_by_sym[s] = fetched_by_sym.get(s, 0) + 1
+                fetched += 1
+            if sib_cache is not None and sib_field and parsed.get(sib_field):
+                _merge_vision_series(sib_cache, s, d_str, parsed[sib_field], sib_keep_hours or keep_hours, keep_days)
+    for s in syms:
+        if not_found_by_sym.get(s, 0) >= 3 and not fetched_by_sym.get(s) and not target_cache.get('v', {}).get(s):
+            raise LsrError('SYMBOL_UNSUPPORTED')
+    return fetched
 
 
 # ---------------------------------------------------------------- exits
@@ -938,10 +1079,12 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
 
     oi_cache = load_json(os.path.join(root, OI_FILE), {})
     whale_cache = load_json(os.path.join(root, WHALE_FILE), {})
+    vision_mem = {}
     coins = [x for x in c['core11']]
     mc_whale = dict(c.get('c14s2_top_acct_vs_pos') or DEFAULT['c14s2_top_acct_vs_pos'])
     if mc_whale.get('enabled', True) and grids:
-        whale_update_cache(fetch_bytes, mc_whale, whale_cache, coins, last_closed, info)
+        whale_update_cache(fetch_bytes, mc_whale, whale_cache, coins, last_closed, info,
+                           lsr_cache=lsr_cache, oi_cache=oi_cache, vision_mem=vision_mem)
     for model, key in ((N_VWAP, 'vwap_range_mr_sens'), (N_DIP, 'mt_m1trend_d1dip'), (N_C9, 'c9s2_retail_vs_trend'),
                        (N_ASIA, 'c11s1_asia_vwap'), (N_OIF, 'c12s2_mkt_oi_flush'),
                        (N_WK, 'c14s1_wk_open_magnet'), (N_WHALE, 'c14s2_top_acct_vs_pos')):
@@ -962,7 +1105,8 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
         if model == N_OIF:
             for t in bars_todo:
                 n_entries += _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar,
-                                      trades, ids, now_ms, core11, sleep)
+                                      trades, ids, now_ms, core11, sleep, fetch_bytes=fetch_bytes,
+                                      vision_mem=vision_mem, lsr_cache=lsr_cache)
                 prog[model] = t
             info['entries'][model] = n_entries
             continue
@@ -1001,7 +1145,13 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                         why = 'LSR_BUDGET'
                     else:
                         try:
-                            lsr_update(ext, mc, lsr_cache, s, t + H1, ctl)
+                            if fetch_bytes is not None:
+                                vision_fill_series(fetch_bytes, mc, lsr_cache, [s], t, 'lsr', int(mc['lsr_keep']),
+                                                   ctl, t0=ext_budget_t0, budget_s=float(mc['lsr_budget_s']),
+                                                   vision_mem=vision_mem, sib_cache=oi_cache, sib_field='oi',
+                                                   sib_keep_hours=120)
+                            else:
+                                lsr_update(ext, mc, lsr_cache, s, t + H1, ctl)
                         except LsrError as e:
                             why = 'LSR_' + str(e)
                             if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
@@ -1011,13 +1161,16 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                         except Exception as e:
                             why = 'LSR_ERR_' + type(e).__name__
                         if why is None:
-                            sleep(float(mc['lsr_pace_s']))
+                            if fetch_bytes is None:
+                                sleep(float(mc['lsr_pace_s']))
                             have = lsr_cache.get('v', {}).get(s, {})
                             newest = max((int(k) for k in have), default=0)
-                            if newest < t + H1 - int(mc['lsr_max_age_h']) * H1 + 0:
+                            max_age_h = int(mc['lsr_max_age_h']) if fetch_bytes is not None else min(int(mc['lsr_max_age_h']), 1)
+                            if newest < t + H1 - max_age_h * H1:
                                 why = 'LSR_STALE'
                             else:
-                                lx = lsr_hourly(g, {k: float(v) for k, v in have.items()})
+                                ffill_h = int(mc.get('vision_ffill_h', 48)) if fetch_bytes is not None else 3
+                                lx = lsr_hourly(g, {k: float(v) for k, v in have.items()}, ffill_limit=ffill_h)
                                 sig, why = signal_c9(g, i, mc, lx)
                 if not sig:
                     skip(model, why or 'NO_SIGNAL')
@@ -1046,9 +1199,17 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
             if len(have) >= int(mc9['lsr_keep']) - 40 and max((int(k) for k in have), default=0) >= last_closed:
                 continue
             try:
-                lsr_update(ext, mc9, lsr_cache, s, last_closed + H1, ctl)
-                warmed += 1
-                sleep(float(mc9['lsr_pace_s']))
+                if fetch_bytes is not None:
+                    got = vision_fill_series(fetch_bytes, mc9, lsr_cache, [s], last_closed, 'lsr', int(mc9['lsr_keep']),
+                                             ctl, t0=ext_budget_t0, budget_s=float(mc9['lsr_budget_s']),
+                                             vision_mem=vision_mem, sib_cache=oi_cache, sib_field='oi',
+                                             sib_keep_hours=120)
+                    if got:
+                        warmed += 1
+                else:
+                    lsr_update(ext, mc9, lsr_cache, s, last_closed + H1, ctl)
+                    warmed += 1
+                    sleep(float(mc9['lsr_pace_s']))
             except LsrError as e:
                 info['lsr_warm_error'] = str(e)
                 if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
@@ -1083,25 +1244,41 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
     return info
 
 
-def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar, trades, ids, now_ms, core11, sleep):
+def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar, trades, ids, now_ms, core11, sleep,
+             fetch_bytes=None, vision_mem=None, lsr_cache=None):
     """c12s2_mkt_oi_flush на баре t: при появлении условия — LONG по всем 11 монетам с данными (цена и OI)."""
     model = N_OIF
     if info.get('oi_blocked'):
         skip(model, 'OI_' + info['oi_blocked'])
         return 0
-    for s in coins:
+    if fetch_bytes is not None:
         try:
-            oi_update(ext, mc, oi_cache, s, t + H1, ctl)
-            sleep(float(mc['oi_pace_s']))
+            vision_fill_series(fetch_bytes, mc, oi_cache, coins, t, 'oi', int(mc['oi_keep']),
+                               ctl, budget_s=30.0, vision_mem=vision_mem,
+                               sib_cache=lsr_cache, sib_field='lsr', sib_keep_hours=760)
         except LsrError as e:
             if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
                 info['oi_blocked'] = str(e)
                 info['oi_status'] = 'BLOCKED_' + str(e)
                 skip(model, 'OI_' + str(e))
                 return 0
-            info.setdefault('oi_errors', []).append(s + ':' + str(e))
+            info.setdefault('oi_errors', []).append(str(e))
         except Exception as e:
-            info.setdefault('oi_errors', []).append(s + ':' + type(e).__name__)
+            info.setdefault('oi_errors', []).append(type(e).__name__)
+    else:
+        for s in coins:
+            try:
+                oi_update(ext, mc, oi_cache, s, t + H1, ctl)
+                sleep(float(mc['oi_pace_s']))
+            except LsrError as e:
+                if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
+                    info['oi_blocked'] = str(e)
+                    info['oi_status'] = 'BLOCKED_' + str(e)
+                    skip(model, 'OI_' + str(e))
+                    return 0
+                info.setdefault('oi_errors', []).append(s + ':' + str(e))
+            except Exception as e:
+                info.setdefault('oi_errors', []).append(s + ':' + type(e).__name__)
     info['oi_status'] = 'OK'
     lo, st = oi_flush_state(grids, oi_cache.get('v', {}), coins, t, mc)
     lo_prev, _ = oi_flush_state(grids, oi_cache.get('v', {}), coins, t - H1, mc)

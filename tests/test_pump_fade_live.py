@@ -45,11 +45,10 @@ class LiveListTests(unittest.TestCase):
         s = ps.load_settings()
         self.assertIn(PUMP, s['active_models'])
         self.assertNotIn(PUMP, s['paper_only_models'])
-        self.assertEqual(s['low_priority_models'][PUMP], 2.0)
+        self.assertEqual(s['low_priority_models'][PUMP], 2.5)
         self.assertEqual(s['low_priority_max_leverage'], 10)
         self.assertIn(PUMP, s['risk_ramp']['exempt_low_priority_models'])
-        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.0)
-        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.0)
+        self.assertEqual(s['low_priority_models']['WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'], 2.5)
         self.assertIn('RS_LONG_VS_BTC_DOWN_1H', s['paper_only_models'])          # остальные paper-модели не тронуты
 
 
@@ -60,23 +59,23 @@ class RiskLeverageTests(unittest.TestCase):
                 (notes, rep), st = prep([prow()], acct(equity=100.0, closed_trades=3, peak_equity=100.0), settings=dict(S, only_a_signals=False))
             s_ = sigs(notes)
             self.assertEqual(len(s_), 1, g)
-            self.assertIn('(2.00%)', s_[0][1])
+            self.assertIn('(1.50%)', s_[0][1])
             self.assertIn('Маржа (10x изол.)', s_[0][1])   # стоп 4%: 10× не проходит запас до ликвидации
-            self.assertLessEqual(st['public_signals']['sent'][prow()['id']]['risk_pct'], 2.0 + 1e-3)
+            self.assertLessEqual(st['public_signals']['sent'][prow()['id']]['risk_pct'], 1.5 + 1e-3)
 
     def test_stage2_still_1pct(self):
         with grade('A'):
             (notes, rep), st = prep([prow('1h')], acct(equity=100.0, closed_trades=12, peak_equity=100.0, net_pnl_since=5.0))
         s_ = sigs(notes)
         self.assertEqual(len(s_), 1)
-        self.assertIn('(2.00%)', s_[0][1])                       # с 18.12.2026 низкий приоритет тоже 10%
+        self.assertIn('(1.50%)', s_[0][1])                       # базовый риск 1.5% (2.5% при PF >= 1.8)
         self.assertIn('Маржа (10x изол.)', s_[0][1])
 
     def test_streak_bonus_does_not_raise_above_1pct(self):
         s = dict(S, streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=True))
         with grade('A'), mock.patch.object(ps, 'streak_info', return_value={'active': True, 'n': 3}):
             (notes, rep), st = prep([prow()], acct(equity=100.0, closed_trades=12, peak_equity=100.0, net_pnl_since=5.0), settings=s)
-        self.assertIn('(2.00%)', sigs(notes)[0][1])
+        self.assertIn('(2.25%)', sigs(notes)[0][1])
 
     def test_live_filters_apply(self):
         with grade('A'):

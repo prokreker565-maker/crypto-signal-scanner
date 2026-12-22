@@ -209,7 +209,7 @@ class DashboardAndTransitionTests(tx.Base):
         text, notes, rep, st = self.report({}, s)
         first, second = text.splitlines()[:2]
         self.assertEqual(first, '✅ Торговля разрешена')
-        for part in ('Макс. риск 1%', 'Этап: разгон 0/10', 'Только A: вкл', 'Live-моделей: 10'):
+        for part in ('Макс. риск 1.25%', 'Этап: разгон 0/10', 'Только A: вкл', 'Live-моделей: 12'):
             self.assertIn(part, second)
         text, *_ = self.report({}, dict(self.S_ON, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False)))
         self.assertIn('Только A: выкл', text.splitlines()[1])
@@ -217,12 +217,12 @@ class DashboardAndTransitionTests(tx.Base):
     def test_header_full_stage_and_reduce_and_pause(self):
         full = dict(self.S_ON, risk_ramp=dict(S['risk_ramp'], force_stage='full'))
         text, *_ = self.report({}, full)
-        self.assertIn('Макс. риск 2%', text.splitlines()[1])
+        self.assertIn('Макс. риск 2.5%', text.splitlines()[1])
         self.assertIn('полный риск', text.splitlines()[1])
-        # −2%: «Защита: риск ×0.5», макс. риск 1%
+        # −2%: «Защита: риск ×0.5», макс. риск 1.25%
         text, *_ = self.report(closed_sent(1, -1.0, 2.0), full)
         self.assertEqual(text.splitlines()[0], '🛡 Защита: риск ×0.5')
-        self.assertIn('Макс. риск 1%', text.splitlines()[1])
+        self.assertIn('Макс. риск 1.25%', text.splitlines()[1])
         text, *_ = self.report(closed_sent(3, -0.5, 2.0), full)               # −3%
         self.assertEqual(text.splitlines()[0], '⛔ Пауза до 00:00 UTC')
         # временный override отключает защиту: в шапке — «разрешена» и пометка
@@ -235,7 +235,7 @@ class DashboardAndTransitionTests(tx.Base):
         stage = {'name': 'full', 'threshold': 10, 'cap': 2.0, 'count': 12}
         text = ps.daily_report_text({'sent': {}, 'virtual': {}, 'paper': {}, 'stats': {'days': {}}}, NOW, self.S_ON,
                                     {'live_sent': {}, 'paper_only': {}}, stage, status={'state': 'OK', 'paused': 1})
-        self.assertIn('Live-моделей: 9 из 10 (на паузе 1)', text)
+        self.assertIn('Live-моделей: 11 из 12 (на паузе 1)', text)
 
     def test_one_message_per_transition(self):
         keys = lambda notes: [k.split(':')[0] for k, _ in notes if k.startswith('PUBLIC_PROTECT') or k.startswith('PUBLIC_HALT')]

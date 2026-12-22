@@ -355,8 +355,12 @@ class RegistrationTests(unittest.TestCase):
     def test_models_registered_paper_only_not_live(self):
         s = ps.load_settings(tempfile.mkdtemp())
         for n in dm.NAMES:
-            self.assertIn(n, s['paper_only_models'])
-            self.assertNotIn(n, s['active_models'])
+            if n == dm.REAL_SHORT:
+                self.assertIn(n, s['active_models'])
+                self.assertNotIn(n, s['paper_only_models'])
+            else:
+                self.assertIn(n, s['paper_only_models'])
+                self.assertNotIn(n, s['active_models'])
         import paper_journal as pj
         for n in dm.NAMES:
             self.assertIn(n, pj.HOLDS)

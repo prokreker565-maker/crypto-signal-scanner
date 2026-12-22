@@ -36,7 +36,7 @@ class BShortTransitionTests(unittest.TestCase):
         self.assertIn('исключение грейд B', text)
         sent = st['public_signals']['sent']['b1'] if 'public_signals' in st else None
         # с 18.12.2026 риск 2% (потолок исключения B-TRANSITION тоже 10%)
-        self.assertIn('Риск: $0.40 (2.00%)', text)
+        self.assertIn('Риск: $0.30 (1.50%)', text)
         self.assertIn('Маржа (10x изол.)', text)
 
     def test_counts_toward_daily_cap_and_book(self):

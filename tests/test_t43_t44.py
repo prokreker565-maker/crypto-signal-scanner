@@ -309,10 +309,10 @@ class StreakTests(Base):
     def test_boost_values_and_hard_cap(self):
         c = self.CFG
         self.assertEqual(ps.boosted_risk(1.0, c), 1.5)
-        self.assertEqual(ps.boosted_risk(2.0, c), 2.0)                                     # 2×1.5=3, кап 2%
-        self.assertAlmostEqual(ps.boosted_risk(1.5, c), 2.0)
-        self.assertEqual(ps.boosted_risk(5.0, c), 2.0)
-        self.assertEqual(ps.boosted_risk(8.0, c), 2.0)                                   # 8×1.5=12 → кап 2
+        self.assertEqual(ps.boosted_risk(2.0, c), 2.5)                                     # 2×1.5=3, кап 2.5%
+        self.assertAlmostEqual(ps.boosted_risk(1.5, c), 2.25)
+        self.assertEqual(ps.boosted_risk(5.0, c), 2.5)
+        self.assertEqual(ps.boosted_risk(8.0, c), 2.5)                                   # 8×1.5=12 → кап 2.5
 
     def test_real_trades_preferred(self):
         pf = [{'closed': True, 'r': 1.0, 'exit_t': 10}, {'closed': True, 'r': 0.7, 'exit_t': 20}, {'closed': True, 'r': -1.0, 'exit_t': 30},

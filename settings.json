@@ -10,27 +10,27 @@
     "OVERSOLD_HL_BREAK_LONG_1H",
     "CVD_DIVERGENCE_REV_1H",
     "VP_SUPPORT_LONG_1H",
-    "VWAP_RANGE_MR_SENS_LONG_1H"
+    "VWAP_RANGE_MR_SENS_LONG_1H",
+    "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
+    "MTF_LAB_WEEKLY_FLIP_SHORT_1H"
   ],
   "paper_only_models": [
     "BREAKOUT_OI_VOL_4H",
-    "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
     "OI_PRICE_EXPANSION_REAL_OI_LONG_1H",
     "NEWS_IMPULSE_15M",
     "LIQ_CONTINUATION_15M",
     "LIQ_REVERSAL_15M",
-    "RS_LONG_VS_BTC_DOWN_1H",
-    "MTF_LAB_WEEKLY_FLIP_SHORT_1H"
+    "RS_LONG_VS_BTC_DOWN_1H"
   ],
   "low_priority_models": {
-    "ROLLING_VWAP_REV_SHORT_15M": 2.0,
-    "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER": 2.0,
-    "PUMP_FADE_SHORT_15M_1H": 2.0,
-    "VWAP_RANGE_REV_1H": 2.0,
-    "OVERSOLD_HL_BREAK_LONG_1H": 2.0,
-    "CVD_DIVERGENCE_REV_1H": 2.0,
-    "VP_SUPPORT_LONG_1H": 2.0,
-    "VWAP_RANGE_MR_SENS_LONG_1H": 2.0
+    "ROLLING_VWAP_REV_SHORT_15M": 2.5,
+    "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER": 2.5,
+    "PUMP_FADE_SHORT_15M_1H": 2.5,
+    "VWAP_RANGE_REV_1H": 2.5,
+    "OVERSOLD_HL_BREAK_LONG_1H": 2.5,
+    "CVD_DIVERGENCE_REV_1H": 2.5,
+    "VP_SUPPORT_LONG_1H": 2.5,
+    "VWAP_RANGE_MR_SENS_LONG_1H": 2.5
   },
   "low_priority_max_leverage": 10,
   "low_priority_max_per_day": 2,
@@ -396,11 +396,16 @@
       "lsr_hosts": [
         "https://fapi.binance.com"
       ],
-      "lsr_max_age_h": 1,
+      "lsr_max_age_h": 48,
       "lsr_warm_per_run": 12,
       "lsr_budget_s": 60,
       "lsr_keep": 760,
-      "lsr_pace_s": 0.1
+      "lsr_pace_s": 0.1,
+      "vision_ffill_h": 48,
+      "vision_base": "https://data.binance.vision/data/futures/um/daily/metrics",
+      "metrics_keep_days": 35,
+      "metrics_workers": 6,
+      "pub_hour_utc": 8
     },
     "c11s1_asia_vwap": {
       "enabled": true,
@@ -425,8 +430,13 @@
       "oi_hosts": [
         "https://fapi.binance.com"
       ],
-      "oi_keep": 60,
-      "oi_pace_s": 0.1
+      "oi_keep": 120,
+      "oi_pace_s": 0.1,
+      "oi_max_lag_h": 48,
+      "vision_base": "https://data.binance.vision/data/futures/um/daily/metrics",
+      "metrics_keep_days": 5,
+      "metrics_workers": 6,
+      "pub_hour_utc": 8
     },
     "c14s1_wk_open_magnet": {
       "enabled": true,
@@ -507,15 +517,15 @@
   },
   "risk_stages": {
     "enabled": true,
-    "stage1_risk_pct": 2.0,
-    "stage1_a_risk_pct": 2.0,
-    "stage2_risk_pct": 2.0,
-    "stage2_a_risk_pct": 2.0,
+    "stage1_risk_pct": 1.5,
+    "stage1_a_risk_pct": 1.5,
+    "stage2_risk_pct": 1.5,
+    "stage2_a_risk_pct": 1.5,
     "stage2_min_trades": 10,
     "drawdown_step_down_pct": 15,
-    "drawdown_fallback_risk_pct": 2.0,
-    "stage1_cap_pct": 2.0,
-    "stage2_cap_pct": 2.0,
+    "drawdown_fallback_risk_pct": 1.5,
+    "stage1_cap_pct": 2.5,
+    "stage2_cap_pct": 2.5,
     "peak_lookback_days": 30,
     "protection_scaled": true,
     "protection_stage1": {
@@ -589,7 +599,7 @@
     "enabled": true,
     "wins": 3,
     "factor": 1.5,
-    "max_risk_pct": 2.0,
+    "max_risk_pct": 2.5,
     "neutral_abs_r": 0.1,
     "lookback": 30
   },
@@ -604,7 +614,7 @@
   "report_every_days": 1,
   "stats_keep_days": 90,
   "deposit_usd": 150,
-  "risk_pct": 2.0,
+  "risk_pct": 2.5,
   "cost_pct": 0.2,
   "fees": {
     "enabled": true,
@@ -659,9 +669,9 @@
     "window_trades": 20,
     "fallback_days": 14,
     "min_trades": 10,
-    "priority_risk_pct": 2.0,
-    "positive_risk_pct": 2.0,
-    "nonpositive_risk_pct": 2.0,
+    "priority_risk_pct": 1.5,
+    "positive_risk_pct": 1.5,
+    "nonpositive_risk_pct": 1.5,
     "pause_min_trades": 15,
     "pause_pf": 0.8,
     "unpause_pf": 1,
@@ -669,9 +679,11 @@
       "PUMP_FADE_SHORT_15M_1H"
     ],
     "default_risk_pct": {
-      "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H": 2.0
+      "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H": 1.5
     },
-    "default_risk_pct_other": 2.0,
-    "weekly_summary": true
+    "default_risk_pct_other": 1.5,
+    "weekly_summary": true,
+    "top_pf_threshold": 1.8,
+    "top_pf_risk_pct": 2.5
   }
 }
