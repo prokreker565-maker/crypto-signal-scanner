@@ -603,7 +603,7 @@
   "daily_report_telegram": true,
   "report_every_days": 1,
   "stats_keep_days": 90,
-  "deposit_usd": 20,
+  "deposit_usd": 150,
   "risk_pct": 2.0,
   "cost_pct": 0.2,
   "fees": {

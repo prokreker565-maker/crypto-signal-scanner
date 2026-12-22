@@ -45,7 +45,7 @@ class ListsTests(unittest.TestCase):
         self.assertTrue(s['only_a_signals'])
         self.assertTrue(s['limit_entry']['enabled'])
         self.assertEqual(s['block_btc_4h_regimes_long'], ['TRANSITION', 'UNKNOWN', 'DOWNTREND'])   # фильтр лонгов не менялся
-        self.assertEqual((s['risk_pct'], s['max_leverage'], s['deposit_usd']), (2.0, 10, 20.0))
+        self.assertEqual((s['risk_pct'], s['max_leverage'], s['deposit_usd']), (2.0, 10, 150.0))
 
 
 class RiskLeverageTests(unittest.TestCase):
