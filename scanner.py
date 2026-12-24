@@ -299,10 +299,13 @@ def signal(symbol, frame, candles):
     return results
 
 
-def telegram(text):
+def telegram(text, reply_markup=None):
     token=os.getenv('TELEGRAM_BOT_TOKEN','').strip(); chat=os.getenv('TELEGRAM_CHAT_ID','').strip()
     if not token or not chat:return False
-    p=urllib.parse.urlencode({'chat_id':chat,'text':text,'disable_web_page_preview':'true'}).encode()
+    payload={'chat_id':chat,'text':text,'disable_web_page_preview':'true'}
+    if reply_markup is not None:
+        payload['reply_markup']=json.dumps(reply_markup,ensure_ascii=False)
+    p=urllib.parse.urlencode(payload).encode()
     req=urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage',data=p,method='POST')
     with urllib.request.urlopen(req,timeout=15) as resp:
         result=json.loads(resp.read())
@@ -1132,6 +1135,12 @@ def main():
     _acct=bingx_account.snapshot(dict(_pub_s2['account'],watch_orders=bool((_pub_s2.get('position_watch') or {}).get('enabled',True)),peak_lookback_days=(int((_pub_s2.get('risk_stages') or {}).get('peak_lookback_days',30)) if (_pub_s2.get('risk_stages') or {}).get('enabled') else (int((_pub_s2.get('equity_tiers') or {}).get('peak_lookback_days',30)) if (_pub_s2.get('equity_tiers') or {}).get('enabled') else 0)),net_pnl_since=bool((_pub_s2.get('risk_stages') or {}).get('enabled'))),os.environ,int(time.time()*1000),report_days=public_signals.report_days_due(state,int(time.time()*1000),_pub_s2))
     public_signals.ACCOUNT=_acct
     print(bingx_account.status_line(_acct))
+    try:
+        _tg_cb=public_signals.poll_telegram_callbacks(state,os.environ)
+        if _tg_cb.get('processed'):
+            print(f"telegram_callbacks: processed={_tg_cb['processed']} action={_tg_cb.get('last_action')}")
+    except Exception as e:
+        print('telegram_callbacks: error ('+type(e).__name__+')')
     notifications,public_signals_report=public_signals.prepare(
         ROOT,paper_state,lab_for_profit,state,marketdata,int(time.time()*1000),
         contracts_payload=contracts)
@@ -1158,7 +1167,7 @@ def main():
         if key in regime_blocked_ids:
             continue
         try:
-            if telegram(msg):
+            if telegram(msg, reply_markup=public_signals.notification_reply_markup(key)):
                 if not key.startswith('PRIVATE:'): state['notified'][key]=now_ms
                 notified+=1
                 if key.startswith('WATCH_DIGEST:'):

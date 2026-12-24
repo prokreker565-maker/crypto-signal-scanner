@@ -7,6 +7,7 @@
 import hashlib
 import hmac
 import os
+from datetime import datetime
 from math import isfinite
 
 MIN = 60_000
@@ -26,17 +27,36 @@ def base_symbol(sym):
     return str(sym or '').upper().replace('-USDT', '').replace('USDT', '')
 
 
+def _ts_ms(val):
+    if val is None or val == '':
+        return 0
+    num = _f(val, 0.0)
+    if num > 0:
+        return int(num)
+    if isinstance(val, str):
+        s = val.strip()
+        if s.endswith('Z'):
+            s = s[:-1] + '+00:00'
+        try:
+            return int(datetime.fromisoformat(s).timestamp() * 1000)
+        except ValueError:
+            pass
+    return 0
+
+
 def norm_fill(x):
     """Приводит исполнение BingX к единому виду; None, если не хватает обязательных полей."""
     sym = base_symbol(x.get('symbol'))
-    price, qty = _f(x.get('price')), abs(_f(x.get('qty') if x.get('qty') is not None else x.get('volume')))
-    t = int(_f(x.get('time') if x.get('time') is not None else x.get('filledTm'), 0))
+    price = _f(x.get('price') if x.get('price') is not None else x.get('avgPrice'))
+    qty = abs(_f(x.get('qty') if x.get('qty') is not None else x.get('volume')))
+    t = _ts_ms(x.get('time')) or _ts_ms(x.get('filledTime')) or _ts_ms(x.get('filledTm'))
     side = str(x.get('side') or '').upper()
     if not sym or price <= 0 or qty <= 0 or t <= 0 or side not in ('BUY', 'SELL'):
         return None
     ps = str(x.get('positionSide') or '').upper()
+    pnl = _f(x.get('realizedPnl') if x.get('realizedPnl') is not None else x.get('realizedPNL'))
     return {'sym': sym, 'side': side, 'pos_side': ps if ps in ('LONG', 'SHORT') else 'NET', 'price': price, 'qty': qty,
-            't': t, 'pnl': _f(x.get('realizedPnl')), 'fee': _f(x.get('fee') if x.get('fee') is not None else x.get('commission')),
+            't': t, 'pnl': pnl, 'fee': _f(x.get('fee') if x.get('fee') is not None else x.get('commission')),
             'oid': str(x.get('orderId') or ''), 'tid': str(x.get('tradeId') or '')}
 
 

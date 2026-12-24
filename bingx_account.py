@@ -22,7 +22,8 @@ ALLOWED_PATHS = frozenset({
     '/openApi/swap/v2/user/balance',            # баланс/эквити USDT-M
     '/openApi/swap/v2/user/positions',          # открытые позиции
     '/openApi/swap/v2/user/income',             # история PnL / комиссии / фандинг
-    '/openApi/swap/v2/trade/allFillOrders',     # история исполнений (закрытые сделки)
+    '/openApi/swap/v2/trade/allFillOrders',     # история исполнений (закрытые сделки, до 30 дней)
+    '/openApi/swap/v2/trade/fillHistory',       # история исполнений с пагинацией (резерв, до 7 дней)
     '/openApi/swap/v2/trade/openOrders',        # открытые/условные ордера (только чтение: есть ли стоп-лосс у позиции)
 })
 # Явный запрет (defense in depth): даже если allowlist когда-нибудь расширят по ошибке
@@ -71,9 +72,10 @@ def sign(secret, query):
 class Client:
     """Подписанный GET-клиент. Ключи только в памяти, в исключениях и репрезентации их нет."""
 
-    def __init__(self, api_key, secret, timeout=10, opener=None, clock=time.time, max_calls=16):
+    def __init__(self, api_key, secret, timeout=10, opener=None, clock=time.time, max_calls=16, retries=1, sleep=time.sleep):
         self._key, self._secret = api_key, secret
         self.timeout, self.clock, self.max_calls, self.calls = timeout, clock, max_calls, 0
+        self.retries, self._sleep = max(0, int(retries)), sleep
         self._opener = opener or urllib.request.build_opener(_NoRedirect)
 
     def __repr__(self):
@@ -81,30 +83,56 @@ class Client:
 
     def get(self, path, params=None):
         check_request('GET', path)                       # allowlist ДО любых действий
-        if self.calls >= self.max_calls:
-            raise AccountError('call_budget')
-        self.calls += 1
-        q = dict(params or {})
-        q['timestamp'] = int(self.clock() * 1000)
-        q['recvWindow'] = 5000
-        qs = urllib.parse.urlencode(q)
-        url = f'{BASE}{path}?{qs}&signature={sign(self._secret, qs)}'
-        req = urllib.request.Request(url, method='GET', headers={'X-BX-APIKEY': self._key,
-                                                                'User-Agent': 'WealthScanner/0.1'})
-        try:
-            with self._opener.open(req, timeout=self.timeout) as resp:
-                doc = json.loads(resp.read().decode())
-        except urllib.error.HTTPError as e:
+        for attempt in range(self.retries + 1):
+            if self.calls >= self.max_calls:
+                raise AccountError('call_budget')
+            self.calls += 1
+            q = dict(params or {})
+            q['timestamp'] = int(self.clock() * 1000)
+            q['recvWindow'] = 5000
+            qs = urllib.parse.urlencode(q)
+            url = f'{BASE}{path}?{qs}&signature={sign(self._secret, qs)}'
+            req = urllib.request.Request(url, method='GET', headers={'X-BX-APIKEY': self._key,
+                                                                    'User-Agent': 'WealthScanner/0.1',
+                                                                    'Accept': 'application/json'})
+            can_retry = attempt < self.retries and self.calls < self.max_calls
             try:
-                doc = json.loads(e.read().decode())
-            except Exception:
-                raise AccountError(f'http_{e.code}') from None
-        except Exception as e:
-            raise AccountError('network_' + type(e).__name__) from None
-        code = str(doc.get('code', 0)) if isinstance(doc, dict) else 'bad_payload'
-        if code != '0':
-            raise AccountError(f'api_{code}')
-        return doc.get('data')
+                with self._opener.open(req, timeout=self.timeout) as resp:
+                    raw = resp.read()
+                text = raw.decode('utf-8', errors='replace').strip()
+                if not text:
+                    if can_retry:
+                        self._sleep(0.25)
+                        continue
+                    raise AccountError('empty_body')
+                try:
+                    doc = json.loads(text)
+                except json.JSONDecodeError:
+                    if can_retry:
+                        self._sleep(0.25)
+                        continue
+                    raise AccountError('bad_json') from None
+            except AccountError:
+                raise
+            except urllib.error.HTTPError as e:
+                try:
+                    doc = json.loads(e.read().decode('utf-8', errors='replace'))
+                except Exception:
+                    if e.code in (429, 500, 502, 503, 504) and can_retry:
+                        self._sleep(0.25)
+                        continue
+                    raise AccountError(f'http_{e.code}') from None
+            except (urllib.error.URLError, TimeoutError) as e:
+                if can_retry:
+                    self._sleep(0.25)
+                    continue
+                raise AccountError('network_' + type(e).__name__) from None
+            except Exception as e:
+                raise AccountError('network_' + type(e).__name__) from None
+            code = str(doc.get('code', 0)) if isinstance(doc, dict) else 'bad_payload'
+            if code != '0':
+                raise AccountError(f'api_{code}')
+            return doc.get('data')
 
 
 # ---------- разбор ответов ----------
@@ -182,7 +210,15 @@ def parse_open_orders(data):
 
 
 def parse_fills(data):
-    rows = data.get('fill_orders') or data.get('fills') or [] if isinstance(data, dict) else (data or [])
+    if isinstance(data, dict):
+        rows = data.get('fill_orders')
+        if rows is None:
+            rows = data.get('fill_history_orders')
+        if rows is None:
+            rows = data.get('fills')
+        rows = rows or []
+    else:
+        rows = data or []
     return rows if isinstance(rows, list) else []
 
 
@@ -276,25 +312,50 @@ def snapshot(cfg, env, now_ms, client=None, sleep=time.sleep, report_days=0):
     all_fills = []
 
     def history():
-        since = max(parse_date_ms(cfg.get('count_trades_since', '')), now_ms - 85 * DAY_MS)
+        since = max(parse_date_ms(cfg.get('count_trades_since', '')), now_ms - 30 * DAY_MS)
         # окно для портфеля шире «с даты старта»: минимум portfolio_lookback_days (чтобы видеть вход открытых позиций)
-        start = max(now_ms - 85 * DAY_MS, min(since, now_ms - int(cfg.get('portfolio_lookback_days', 7)) * DAY_MS))
-        total, t, seen_ids = set(), start, set()
-        while t < now_ms:
-            end = min(t + 7 * DAY_MS - 1, now_ms)
-            fills = parse_fills(client.get('/openApi/swap/v2/trade/allFillOrders',
-                                           {'tradingUnit': 'COIN', 'startTs': t, 'endTs': end}))
+        start = max(now_ms - 30 * DAY_MS, min(since, now_ms - int(cfg.get('portfolio_lookback_days', 7)) * DAY_MS))
+        total, seen_ids = set(), set()
+
+        def ingest(fills):
             for x in fills:
-                fid = str(x.get('tradeId') or '') + '/' + str(x.get('orderId') or '') + '/' + str(x.get('time'))
+                ts_val = portfolio._ts_ms(x.get('time')) or portfolio._ts_ms(x.get('filledTime')) or portfolio._ts_ms(x.get('filledTm'))
+                fid = str(x.get('tradeId') or '') + '/' + str(x.get('orderId') or '') + '/' + str(ts_val)
                 if fid in seen_ids:
                     continue
                 seen_ids.add(fid)
                 all_fills.append(x)
-                if _f(x.get('realizedPnl')) != 0 and int(_f(x.get('time'), 0)) >= since:
+                pnl_val = _f(x.get('realizedPnl') if x.get('realizedPnl') is not None else x.get('realizedPNL'))
+                if pnl_val != 0 and ts_val >= since:
                     total.add(str(x.get('orderId') or x.get('tradeId')))
-            t = end + 1
-            if t < now_ms:
+
+        def fallback_fill_history():
+            lo = max(start, now_ms - 7 * DAY_MS + 60_000)
+            for page in range(1, 6):
+                data = client.get('/openApi/swap/v2/trade/fillHistory',
+                                  {'startTs': lo, 'endTs': now_ms, 'pageIndex': page, 'pageSize': 1000})
+                rows = parse_fills(data)
+                ingest(rows)
+                total_rows = int(_f((data or {}).get('total'), 0)) if isinstance(data, dict) else 0
+                if len(rows) < 1000 or (total_rows and page * 1000 >= total_rows):
+                    break
                 sleep(0.25)
+
+        t = start
+        try:
+            while t < now_ms:
+                end = min(t + 7 * DAY_MS - 1, now_ms)
+                fills = parse_fills(client.get('/openApi/swap/v2/trade/allFillOrders',
+                                               {'tradingUnit': 'COIN', 'startTs': t, 'endTs': end}))
+                ingest(fills)
+                t = end + 1
+                if t < now_ms:
+                    sleep(0.25)
+        except AccountError as e:
+            if e.code in ('empty_body', 'bad_json', 'network_JSONDecodeError') or e.code.startswith('http_'):
+                fallback_fill_history()
+            else:
+                raise
         return len(total)
     out['closed_trades'] = part('history', history)
     if out['parts'].get('history') == 'ok':

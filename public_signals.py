@@ -16,6 +16,8 @@ import json
 import math
 import os
 import re
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -1900,6 +1902,116 @@ def daily_report_text(ps, now, s, summary, stage, acct=None, equity=None, status
     return '\n'.join(lines)
 
 
+
+def pause_reply_markup(day_key):
+    """Две inline-кнопки управления дневной паузой в Telegram."""
+    return {
+        'inline_keyboard': [
+            [{'text': '⛔ Оставить паузу', 'callback_data': f'pause_keep:{day_key}'}],
+            [{'text': '▶️ Снять паузу (не заходил)', 'callback_data': f'pause_resume:{day_key}'}],
+        ]
+    }
+
+
+def notification_reply_markup(key):
+    """Возвращает reply_markup для уведомлений, которым нужны кнопки (пауза до 00:00 UTC)."""
+    if isinstance(key, str) and (key.startswith('PUBLIC_PROTECT_STOP:') or key.startswith('PUBLIC_HALT:')):
+        day_key = key.split(':', 1)[1]
+        if len(day_key) == 10:
+            return pause_reply_markup(day_key)
+    return None
+
+
+def poll_telegram_callbacks(state, env=None, opener=None, timeout=5):
+    """Опрос callback_query из Telegram getUpdates в начале прохода (короткий timeout, строго свой chat_id)."""
+    env = os.environ if env is None else env
+    token = (env.get('TELEGRAM_BOT_TOKEN') or '').strip()
+    expected_chat = (env.get('TELEGRAM_CHAT_ID') or '').strip()
+    if not token or not expected_chat:
+        return {'ok': False, 'reason': 'not_configured', 'processed': 0, 'last_action': None}
+    ps = state.setdefault('public_signals', {})
+    offset = ps.get('tg_update_offset')
+
+    def _tg_call(method, payload):
+        try:
+            data = urllib.parse.urlencode(payload).encode('utf-8')
+            req = urllib.request.Request(f'https://api.telegram.org/bot{token}/{method}', data=data, method='POST')
+            open_fn = opener.open if opener is not None else urllib.request.urlopen
+            with open_fn(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode('utf-8', errors='replace'))
+        except Exception:
+            return None
+
+    params = {'timeout': 0, 'allowed_updates': json.dumps(['callback_query'])}
+    if offset is not None:
+        try:
+            params['offset'] = int(offset)
+        except (TypeError, ValueError):
+            pass
+    resp = _tg_call('getUpdates', params)
+    if not isinstance(resp, dict) or not resp.get('ok'):
+        return {'ok': False, 'reason': 'poll_failed', 'processed': 0, 'last_action': None}
+    updates = resp.get('result') or []
+    if not isinstance(updates, list):
+        return {'ok': True, 'reason': None, 'processed': 0, 'last_action': None}
+
+    max_uid = None
+    processed = 0
+    last_action = None
+    for u in updates:
+        if not isinstance(u, dict):
+            continue
+        uid = u.get('update_id')
+        if isinstance(uid, int):
+            max_uid = uid if max_uid is None else max(max_uid, uid)
+        cq = u.get('callback_query')
+        if not isinstance(cq, dict):
+            continue
+        msg = cq.get('message') or {}
+        chat_id = str((msg.get('chat') or {}).get('id', '')).strip()
+        if chat_id != expected_chat:
+            continue
+        data = str(cq.get('data') or '').strip()
+        cq_id = str(cq.get('id') or '').strip()
+        msg_id = msg.get('message_id')
+        if data.startswith('pause_resume:'):
+            day_key = data.split(':', 1)[1].strip()
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day_key):
+                continue
+            ps['pause_override_day'] = day_key
+            day_rec = (ps.get('stats') or {}).get('days', {}).get(day_key)
+            if isinstance(day_rec, dict):
+                day_rec['protect_stop'] = False
+            if cq_id:
+                _tg_call('answerCallbackQuery', {'callback_query_id': cq_id, 'text': 'Пауза снята — сигналы продолжатся'})
+            if msg_id is not None:
+                _tg_call('editMessageReplyMarkup', {'chat_id': expected_chat, 'message_id': msg_id, 'reply_markup': json.dumps({'inline_keyboard': []})})
+            _tg_call('sendMessage', {'chat_id': expected_chat,
+                                     'text': f'▶️ Пауза на {day_key} снята — продолжаю присылать сигналы.',
+                                     'disable_web_page_preview': 'true'})
+            processed += 1
+            last_action = f'resume:{day_key}'
+        elif data.startswith('pause_keep:'):
+            day_key = data.split(':', 1)[1].strip()
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day_key):
+                continue
+            if ps.get('pause_override_day') == day_key:
+                ps.pop('pause_override_day', None)
+            if cq_id:
+                _tg_call('answerCallbackQuery', {'callback_query_id': cq_id, 'text': 'Пауза остаётся до 00:00 UTC'})
+            if msg_id is not None:
+                _tg_call('editMessageReplyMarkup', {'chat_id': expected_chat, 'message_id': msg_id, 'reply_markup': json.dumps({'inline_keyboard': []})})
+            _tg_call('sendMessage', {'chat_id': expected_chat,
+                                     'text': f'⛔ Ок, пауза на {day_key} остаётся до 00:00 UTC (07:00 НСК).',
+                                     'disable_web_page_preview': 'true'})
+            processed += 1
+            last_action = f'keep:{day_key}'
+
+    if max_uid is not None:
+        ps['tg_update_offset'] = max_uid + 1
+    return {'ok': True, 'reason': None, 'processed': processed, 'last_action': last_action}
+
+
 def prepare(root, paper, lab, state, market, now, contracts_payload=None, settings=None):
     """Возвращает (notifications, report). notifications = [(key, text)] для telegram()."""
     s = settings or load_settings(root)
@@ -2072,8 +2184,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
     prot = dict(s['protection'], **{k: v for k, v in (prot_over or {}).items() if k in ('reduce_at_pct', 'stop_at_pct')})
     tier = None
     protection_off = protection_disabled(prot, now)
-    if protection_off:
-        halted = False                                # временный override: никаких стопов по дневному убытку
+    pause_overridden = str(ps.get('pause_override_day') or '') == day_key
+    if protection_off or pause_overridden:
+        halted = False                                # временный override или ручное снятие паузы кнопкой
     elif prot.get('enabled', True):
         if day_pct <= -float(prot['stop_at_pct']):
             tier = 'STOP'
@@ -2081,7 +2194,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
             tier = 'REDUCE'
     protect_factor = float(prot.get('reduce_factor', 0.5)) if tier == 'REDUCE' else None
     streak = streak_info(ps, acct, dict(s, protection=prot), now, day_pct, tier, halted, _early_pf(ps, acct, s))
-    block_adds = bool(tier or halted or day_pct <= -float(prot.get('reduce_at_pct', 2.0) if prot_over else s['pyramiding'].get('no_adds_day_pct', 2.0)))
+    block_adds = bool(tier or halted or (not pause_overridden and day_pct <= -float(prot.get('reduce_at_pct', 2.0) if prot_over else s['pyramiding'].get('no_adds_day_pct', 2.0))))
     majors_label, majors_set = majors_state(ps, dayc_blocked(ps, day_key), s, market, now, tier, halted, day_key)
     notifications, skips = [], []
     try:
@@ -2293,7 +2406,8 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
             (f"⛔ Пауза до 00:00 UTC: результат сделок по сигналам сканера за сутки UTC {day_pct:+.1f}% " if sig_day else f"⛔ Пауза до 00:00 UTC: результат по счёту BingX за сутки UTC {day_pct:+.1f}% " if acct_day else
              f"⛔ Пауза до 00:00 UTC: бумажный результат отправленных сигналов за сутки UTC {day_r:+.2f}R ≈ {day_pct:+.1f}% депозита ")
             + f"(порог −{float(prot['stop_at_pct']):g}%). Новые сигналы не отправляются до следующих суток "
-              "(00:00 UTC = 07:00 по Новосибирску)."))
+              "(00:00 UTC = 07:00 по Новосибирску).\n"
+              "Если не заходил в эти сделки — нажми «Снять паузу», и сигналы продолжатся на ближайшем проходе (до 15 мин)."))
     if halted and halt_key not in state.get('notified', {}) and stop_key not in state.get('notified', {}):
         notifications.append((halt_key,
             (f"⛔ Дневной лимит убытка: результат сделок по сигналам сканера за сутки UTC {day_pct:+.1f}% "
@@ -2302,7 +2416,8 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
              f"(лимит −{s['daily_loss_limit_pct']:g}%). " if acct_day else
              f"⛔ Дневной лимит убытка: бумажный результат отправленных сигналов за сутки UTC "
              f"{day_r:+.2f}R ≈ {day_pct:+.1f}% депозита (лимит −{s['daily_loss_limit_pct']:g}%). ") +
-            'Новые сигналы не отправляются до следующих суток (00:00 UTC = 03:00 МСК).'))
+            'Новые сигналы не отправляются до следующих суток (00:00 UTC = 07:00 по Новосибирску).\n'
+            'Если не заходил в эти сделки — нажми «Снять паузу», и сигналы продолжатся на ближайшем проходе (до 15 мин).'))
     cap_key = 'PUBLIC_CAP:' + day_key
     if _signal_cap(s) and n_today >= _signal_cap(s) and cap_key not in state.get('notified', {}):
         notifications.append((cap_key,
