@@ -363,14 +363,14 @@ class LeverageTests(unittest.TestCase):
     def test_message_line_and_a_vs_b_in_prepare(self):
         txt = ps.format_message(row(stop=103.0), sz(stop_pct=3.0, max_lev=10), 'DOWNTREND', dict(ps.DEFAULTS, deposit_usd=200.0),
                                 equity=200.0)
-        self.assertIn('Маржа (10x изол.): $', txt)
+        self.assertIn('Плечо: 10x', txt)
         self.assertIn('Риск: $', txt)
         self.assertIn('Риск: $', txt)
-        self.assertIn('Сумма (USDT): $', txt)
-        self.assertIn('Маржа (10x изол.): $', txt)
+        self.assertIn('<b>Ставить: $', txt)
+        self.assertIn('Плечо: 10x', txt)
         txt2 = ps.format_message(row(stop=109.0), sz(stop_pct=9.0, max_lev=10), 'DOWNTREND', dict(ps.DEFAULTS, deposit_usd=200.0))
-        self.assertIn('Маржа (8x изол.)', txt2)
-        self.assertIn('Маржа (8x изол.)', txt2)
+        self.assertIn('Плечо: 8x', txt2)
+        self.assertIn('Плечо: 8x', txt2)
 
 
 class LeverageIntegration(Base):
@@ -380,11 +380,11 @@ class LeverageIntegration(Base):
         (notes, rep), st = self.run_prepare([r], market=mk, settings=dict(S, deposit_usd=100.0, risk_pct=12.0))
         a = self.sig(notes)[0][1]
         self.assertIn('[A]', a)
-        self.assertIn('Маржа (10x изол.)', a)
+        self.assertIn('Плечо: 10x', a)
         (notes, rep), st = self.run_prepare([r], settings=dict(S, deposit_usd=100.0, risk_pct=12.0))
         b = self.sig(notes)[0][1]
         self.assertIn('[B]', b)
-        self.assertIn('Маржа (10x изол.)', b)
+        self.assertIn('Плечо: 10x', b)
 
 
 if __name__ == '__main__':

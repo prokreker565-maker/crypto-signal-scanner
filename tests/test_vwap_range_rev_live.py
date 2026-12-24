@@ -51,7 +51,7 @@ class RiskLeverageTests(unittest.TestCase):
         self.assertEqual(len(sg), 1)
         t = sg[0][1]
         self.assertIn('Риск: $', t)
-        self.assertLessEqual(float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', t).group(1)), 10)
+        self.assertLessEqual(float(re.search(r'Плечо: (\d+(?:\.\d+)?)x', t).group(1)), 10)
         self.assertIn('лимит', t.lower())
         r = [v['risk_pct'] for v in st['public_signals']['sent'].values() if v['strategy'] == VR]
         self.assertEqual(len(r), 1)

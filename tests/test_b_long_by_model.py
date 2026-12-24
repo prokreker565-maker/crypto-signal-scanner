@@ -37,7 +37,7 @@ class BLongByModelTests(unittest.TestCase):
             t = sg[0][1]
             self.assertIn(f'[B · {regime}]', t)
             self.assertIn('исключение грейд B', t)
-            self.assertLessEqual(float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', t).group(1)), 10)
+            self.assertLessEqual(float(re.search(r'Плечо: (\d+(?:\.\d+)?)x', t).group(1)), 10)
             sent = [v for v in st['public_signals']['sent'].values() if v['strategy'] == OS]
             self.assertEqual(len(sent), 1)
             self.assertLessEqual(sent[0]['risk_pct'], 2.0 + 1e-3)
@@ -69,7 +69,7 @@ class BLongByModelTests(unittest.TestCase):
         s3 = dict(SA, b_long_by_model=dict(ps.DEFAULTS['b_long_by_model'], risk_cap_pct=0.5, max_leverage=3))
         notes, rep, st = run('B', 'DOWNTREND', settings=s3)
         t = sigs(notes)[0][1]
-        self.assertLessEqual(float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', t).group(1)), 3)
+        self.assertLessEqual(float(re.search(r'Плечо: (\d+(?:\.\d+)?)x', t).group(1)), 3)
         sent = [v for v in st['public_signals']['sent'].values() if v['strategy'] == OS]
         self.assertLessEqual(sent[0]['risk_pct'], 0.5 + 1e-3)
 

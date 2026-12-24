@@ -33,9 +33,9 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertLessEqual(z['actual_risk_usd'], 75.0 + 1e-9)
         self.assertFalse(z['capped'])
         txt = self.render()
-        last = txt.split('\n')[-1]
-        self.assertEqual(last, f"<b>Hash Hedge $10k:</b> Кол-во {z['notional']:.0f} USDT · Стоимость (5x) {z['margin']:.0f} USDT (риск $75)")
-        self.assertIn('Сумма (USDT)', txt)                 # строки BingX на месте
+        self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Стоимость: ${z['margin']:.0f}</b> (5x, изолированная)\n"
+                      f"Кол-во: {z['notional']:.0f} USDT · риск $75", txt)
+        self.assertIn('<b>Ставить: $', txt)                # строки BingX на месте
 
     def test_long_side_same_math(self):
         a = ps.hash_hedge_sizing(100.0, 97.0, HH)
@@ -48,7 +48,7 @@ class HashHedgeSizingTests(unittest.TestCase):
 
     def test_top_models_only_false_shows_for_all(self):
         s = dict(ps.load_settings(), hash_hedge=dict(HH, top_models_only=False))
-        self.assertIn('<b>Hash Hedge $10k:</b>', self.render(s=s, top_tier=False))
+        self.assertIn('<b>Hash Hedge $10k</b>', self.render(s=s, top_tier=False))
 
     def test_tight_stop_hits_9900_cap(self):
         # стоп ~2% (минимум сканера min_stop_pct=2): 75 / 0.0206 ≈ 3641 — не упирается;
@@ -60,8 +60,8 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertAlmostEqual(z['actual_risk_usd'], 9900.0 * (0.005 + 0.0006), places=6)
         self.assertLess(z['actual_risk_usd'], 75.0)
         txt = self.render(row=_row(ref=100.0, stop=100.5, take=99.0))
-        self.assertEqual(txt.split('\n')[-1],
-                         f"<b>Hash Hedge $10k:</b> Кол-во 9900 USDT · Стоимость (5x) 1980 USDT (риск ${z['actual_risk_usd']:.2f})")
+        self.assertIn(f"<b>Hash Hedge $10k</b>\n<b>Стоимость: $1980</b> (5x, изолированная)\n"
+                      f"Кол-во: 9900 USDT · риск ${z['actual_risk_usd']:.2f}", txt)
         self.assertLessEqual(z['notional'], 9985.02)
 
     def test_cap_via_max_margin_pct_fallback(self):
@@ -81,7 +81,8 @@ class HashHedgeSizingTests(unittest.TestCase):
 
     def test_limit_price_not_used_market_entry(self):
         lim = {'price': 99.5, 'valid_bars': 2}
-        self.assertEqual(self.render(limit=lim).split('\n')[-1], self.render().split('\n')[-1])
+        self.assertEqual(ps.hash_hedge_line(_row(), ps.load_settings(), limit=lim, top_tier=True),
+                         ps.hash_hedge_line(_row(), ps.load_settings(), top_tier=True))
 
     def test_top_tier_matches_weighting_basis(self):
         s = ps.load_settings()
@@ -124,7 +125,7 @@ class TelegramBoldPayloadTests(unittest.TestCase):
         row = _row()
         sz = ps.size_position(row['reference_close'], row['stop'], row['side'], s)
         txt = ps.format_message(row, sz, 'DOWNTREND', s, top_tier=True)
-        self.assertTrue(txt.split('\n')[-1].startswith('<b>Hash Hedge $10k:</b> Кол-во '))
+        self.assertIn('\n<b>Hash Hedge $10k</b>\n<b>Стоимость: $', txt)
         self.assertEqual(ps.telegram_text_payload(txt)['parse_mode'], 'HTML')
 
 

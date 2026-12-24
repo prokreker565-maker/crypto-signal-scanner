@@ -126,7 +126,7 @@ class Upgrade2TieredRiskTests(unittest.TestCase):
         self.assertIn('(2.50%)', by_id['sig_os'])
         self.assertIn('(1.50%)', by_id['sig_pf'])
         for txt in by_id.values():
-            lev = float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', txt).group(1))
+            lev = float(re.search(r'Плечо: (\d+(?:\.\d+)?)x', txt).group(1))
             self.assertLessEqual(lev, 10.0)
 
 

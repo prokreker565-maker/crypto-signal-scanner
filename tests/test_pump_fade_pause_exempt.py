@@ -62,7 +62,7 @@ class PauseExemptTests(unittest.TestCase):
         s_ = sigs(notes)
         self.assertEqual(len(s_), 1)
         self.assertIn('(1.50%)', s_[0][1])
-        self.assertIn('Маржа (10x изол.)', s_[0][1])
+        self.assertIn('Плечо: 10x', s_[0][1])
 
 
 if __name__ == '__main__':

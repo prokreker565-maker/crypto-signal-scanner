@@ -69,13 +69,13 @@ class SignalRiskTests(unittest.TestCase):
             (notes, rep), st, root = prep([row()], a)
         t = text(notes)
         self.assertIn('Риск: $1.20 (1.50%)', t)
-        self.assertIn('Маржа (10x изол.)', t)
+        self.assertIn('Плечо: 10x', t)
         self.assertIn('Риск: $', t)
         with grade('A'):
             (notes, rep), st, root = prep([row()], a)
         t = text(notes)
         self.assertIn('Риск: $1.20 (1.50%)', t)
-        self.assertIn('Маржа (10x изол.)', t)
+        self.assertIn('Плечо: 10x', t)
 
     def test_stage2_after_10_trades_with_net_profit(self):
         # с 13.12.2026 плюс по ВСЕМУ счёту (включая ручные сделки) этап 2 не включает: нужен плюс по сделкам сигналов

@@ -128,7 +128,7 @@ class GradingTests(Base):
         mk.update(bars_for('BBB', '1h', b['signal_open_ms'], vol_last=100.0))
         (notes, rep), st = self.run_prepare([b, a], market=mk, settings=dict(S, max_signals_per_day=1))
         self.assertEqual(len(self.sig(notes)), 1)
-        self.assertIn('AAA-USDT', self.sig(notes)[0][1])
+        self.assertIn('AAAUSDT', self.sig(notes)[0][1])
 
 
 class ShockTests(Base):
@@ -152,7 +152,7 @@ class ShockTests(Base):
         (notes, rep), st = self.run_prepare([lg, sh], market=mk, regime='UPTREND')
         self.assertIn('BTC_SHOCK_DOWN_LONG', self.reasons(rep))
         texts = ' '.join(n[1] for n in notes)
-        self.assertNotIn('LLL-USDT', texts)
+        self.assertNotIn('LLLUSDT', texts)
 
     def test_up_shock_blocks_short_not_long(self):
         lg = row(strategy=LONG, side='LONG', stop=97.0, take=106.0, symbol='LLL')
@@ -161,8 +161,8 @@ class ShockTests(Base):
         (notes, rep), st = self.run_prepare([lg, sh], market=mk, regime='UPTREND')
         self.assertIn('BTC_SHOCK_UP_SHORT', self.reasons(rep))
         texts = ' '.join(n[1] for n in notes)
-        self.assertIn('LLL-USDT', texts)
-        self.assertNotIn('SSS-USDT', texts)
+        self.assertIn('LLLUSDT', texts)
+        self.assertNotIn('SSSUSDT', texts)
 
     def test_shock_off_switch_and_stats_counted(self):
         sh = row(symbol='SSS')
@@ -245,13 +245,13 @@ class TimeExitTests(Base):
     def test_message_line_per_timeframe(self):
         r1 = row()
         (notes, rep), st = self.run_prepare([r1])
-        self.assertIn('выход по времени ~24ч', notes[0][1])
+        self.assertIn('Выход по времени: через ~24ч', notes[0][1])
         r15 = row(strategy=VWAP, frame='15m', symbol='QQQ')
         (notes, rep), st = self.run_prepare([r15])
-        self.assertIn('выход по времени ~12ч', notes[0][1])
+        self.assertIn('Выход по времени: через ~12ч', notes[0][1])
         r4 = row(strategy=WEAK, frame='4h', symbol='ZZZ')
         (notes, rep), st = self.run_prepare([r4])
-        self.assertIn('выход по времени ~48ч', notes[0][1])
+        self.assertIn('Выход по времени: через ~48ч', notes[0][1])
 
     def test_journal_closes_by_time_exit_at_close(self):
         base = 1_800_000_000_000 - (1_800_000_000_000 % H)
@@ -466,7 +466,7 @@ class FiveLiveModelsTests(Base):
         text = [n[1] for n in self.sig(notes)]
         self.assertEqual(len(text), 4)
         joined = ' '.join(text)
-        for sym in ('S1-USDT', 'S2-USDT', 'LG-USDT'):
+        for sym in ('S1USDT', 'S2USDT', 'LGUSDT'):
             self.assertIn(sym, joined)
         low = [t for t in text if VWAP in t or WEAK in t]
         self.assertEqual(len(low), 1)                          # оригинальные три первыми; в 4-й слот — одна из low-priority
@@ -476,7 +476,7 @@ class FiveLiveModelsTests(Base):
         rows = [row(strategy=VP, side='LONG', stop=97.0, take=106.0, symbol='P1'), row(symbol='S1')]
         (notes, rep), st = self.run_prepare(rows, regime='DOWNTREND')
         self.assertEqual(len(notes), 1)
-        self.assertNotIn('P1-USDT', notes[0][1])
+        self.assertNotIn('P1USDT', notes[0][1])
         self.assertEqual(st['public_signals']['sent'].keys().__len__(), 1)
         self.assertIn(rows[0]['id'], st['public_signals']['paper'])
 

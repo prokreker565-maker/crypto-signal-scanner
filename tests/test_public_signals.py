@@ -89,15 +89,15 @@ class PrepareTests(unittest.TestCase):
         (notes, rep), st = self.run_prepare([row()])
         self.assertEqual(len(notes), 1)
         text = notes[0][1]
-        for part in ('🔴 SHORT DOGE-USDT · 1h [B]', 'DOGE-USDT', 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'Стоп: 103',
-                     '3.00%', 'Тейк: 95.5', '(1.5R)', 'Сумма (USDT): $9.38 (0.09375 DOGE)', 'Маржа (10x изол.): $0.94',
+        for part in ('🔴 <b>ШОРТ — DOGEUSDT</b>', 'DOGEUSDT', 'OI_PRICE_EXPANSION_PROXY_SHORT_1H', 'Стоп: 103',
+                     '3.00%', 'Тейк: 95.5', '(1.5R)', '(позиция с 10x: $9.38)', '<b>Ставить: $0.94</b>', 'Кол-во: 0.09375 DOGE', 'Плечо: 10x',
                      'Риск: $0.30 (1.50%)', 'не проверен'):
             self.assertIn(part, text)
         self.assertNotIn('15×', text)
 
     def test_message_is_concise(self):
         (notes, rep), st = self.run_prepare([row()])
-        self.assertLessEqual(len(notes[0][1].splitlines()), 16)
+        self.assertLessEqual(len(notes[0][1].splitlines()), 22)
 
     def test_no_duplicate_while_same_symbol_model_open(self):
         first = row(rid='DOGE:first')
@@ -149,7 +149,7 @@ class PrepareTests(unittest.TestCase):
             (notes, rep), st = self.run_prepare([r], regime=regime)
             self.assertEqual(len(notes), 1 if ok else 0, regime)
             if ok:
-                self.assertIn('🟢 LONG DOGE-USDT · 1h [B]', notes[0][1])
+                self.assertIn('🟢 <b>ЛОНГ — DOGEUSDT</b>', notes[0][1])
                 self.assertIn('🟢', notes[0][1])
                 self.assertIn('Риск: $', notes[0][1])
             else:
@@ -374,7 +374,7 @@ class WeightedPrepareTests(PrepareTests):
         rows = [row(strategy=SHORT_A, symbol='AAA', rid='a'), row(strategy=SHORT_B, symbol='BBB', rid='b')]
         (notes, rep), st = self.run_prepare(rows, state=st)
         text = {k: v for k, v in notes if k.startswith('PUBLIC_SIGNAL')}
-        self.assertIn('[A] ⭐', text['PUBLIC_SIGNAL:b'])
+        self.assertIn('</b> ⭐', text['PUBLIC_SIGNAL:b'])
         self.assertNotIn('⭐', text['PUBLIC_SIGNAL:a'])
         self.assertIn('Риск: $', text['PUBLIC_SIGNAL:a'])
         self.assertIn('Риск: $0.50 (2.50%)', text['PUBLIC_SIGNAL:b'])

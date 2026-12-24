@@ -572,7 +572,8 @@ def _hh_amt(x):
 
 
 def hash_hedge_line(row, settings, limit=None, top_tier=False):
-    """Одна строка для алерта: «HH $10k: Кол-во … USDT · Стоимость (5x) … USDT (риск $…)» или None."""
+    """Блок Hash Hedge для алерта (только топ-модели): заголовок жирным, первой — стоимость (маржа) жирным,
+    затем «Кол-во: … USDT» для поля «Количество (USDT)» терминала. None — если блок не нужен."""
     cfg = (settings or {}).get('hash_hedge') or {}
     if not cfg.get('enabled', False):
         return None
@@ -590,38 +591,77 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False):
     label = f"${acc / 1000:g}k" if acc >= 1000 else f"${acc:g}"
     risk = z['actual_risk_usd']
     risk_s = f"${risk:.0f}" if abs(risk - round(risk)) < 0.05 else f"${risk:.2f}"
-    return (f"<b>Hash Hedge {label}:</b> Кол-во {_hh_amt(z['notional'])} USDT · Стоимость ({z['leverage']:g}x) "
-            f"{_hh_amt(z['margin'])} USDT (риск {risk_s})")
+    return (f"<b>Hash Hedge {label}</b>\n"
+            f"<b>Стоимость: ${_hh_amt(z['margin'])}</b> ({z['leverage']:g}x, изолированная)\n"
+            f"Кол-во: {_hh_amt(z['notional'])} USDT · риск {risk_s}")
+
+
+SIDE_RU = {'LONG': 'ЛОНГ', 'SHORT': 'ШОРТ'}
+
+
+def _bars_word(n):
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        return 'свеча'
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return 'свечи'
+    return 'свечей'
+
+
+def time_exit_line(time_exit, frame):
+    """«Выход по времени: через ~24ч (24 свечи 1h)»; None, если срока нет или он некорректный."""
+    try:
+        bars = int(time_exit)
+    except (TypeError, ValueError):
+        return None
+    if bars <= 0:
+        return None
+    hours = bars * FRAME_MS.get(frame, 3_600_000) / 3_600_000
+    return f"Выход по времени: через ~{hours:g}ч ({bars} {_bars_word(bars)} {frame})"
 
 
 def format_message(row, sizing, regime, settings, priority=False, grade=None, time_exit=None, stage=None, equity=None,
                    protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False):
-    """Короткий алерт (6–8 строк): только поля, которые вбиваются в BingX. Логика/расчёты не меняются."""
+    """Алерт для Telegram (HTML <b>): направление — инструмент, плечо, вход (рынок/лимит), своя маржа жирным,
+    тейк жирным, стоп жирным, затем остальное (модель, ТФ, риск, предупреждения, блок Hash Hedge) и выход по времени.
+    Логика/расчёты не меняются."""
     side = row['side'].upper()
     base = row['symbol']
     mark = f" [{grade['grade']}]" if grade else ''
     if b_tag:
         mark = f" [{grade['grade'] if grade else 'B'} · {b_tag['regime']}]"
-    head = f"{'🟢' if side == 'LONG' else '🔴'} {side} {base}-USDT · {row['frame']}{mark}" + (' ⭐' if priority else '')
+    head = (f"{'🟢' if side == 'LONG' else '🔴'} <b>{SIDE_RU.get(side, side)} — {base}USDT</b>"
+            + (' ⭐' if priority else ''))
     stop, take, ref = row['stop'], row.get('take'), row['reference_close']
     sgn = '−' if side == 'LONG' else '+'
     rr = f" ({abs(take - ref) / abs(ref - stop):.1f}R)" if take and abs(ref - stop) > 0 else ''
-    entry = (f"Лимит: {fmt(limit['price'])} ({_cancel_note(limit['valid_bars'], row['frame'])})" if limit
-             else f"Вход: по рынку ≈ {fmt(ref)}")
     lev = sizing['leverage']
-    lines = [head, entry,
-             f"Стоп: {fmt(stop)} ({sgn}{sizing['stop_pct']:.2f}%) · " + (f"Тейк: {fmt(take)}{rr}" if take else 'Тейк: нет'),
-             f"Сумма (USDT): ${sizing['notional']:.2f} ({sizing['qty']:g} {base})",
-             f"Маржа ({lev:g}x изол.): ${sizing['margin']:.2f} · Риск: ${sizing['real_risk_usd']:.2f} ({sizing['real_risk_pct']:.2f}%)"]
+    if limit:
+        entry = f"Вход (лимит): {fmt(limit['price'])} ({_cancel_note(limit['valid_bars'], row['frame'])})"
+    else:
+        entry = f"Вход (рынок): ≈ {fmt(ref)}"
+
+    blocks = [
+        [head],
+        [f"Плечо: {lev:g}x (изолированная)"],
+        [entry],
+        [f"<b>Ставить: ${sizing['margin']:.2f}</b> (позиция с {lev:g}x: ${sizing['notional']:.2f})"],
+        [f"<b>Тейк: {fmt(take)}{rr}</b>" if take else "<b>Тейк: нет</b>"],
+        [f"<b>Стоп: {fmt(stop)}</b> ({sgn}{sizing['stop_pct']:.2f}%)"],
+    ]
+
+    rest = []
     if exit_lines:
-        lines.extend(exit_lines)
-    tail = f"Модель: {row['strategy']}"
+        rest.extend(exit_lines)
+    rest.append(f"Модель: {row['strategy']} · {row['frame']}{mark}")
+    rest.append(f"Кол-во: {sizing['qty']:g} {base} · Риск: ${sizing['real_risk_usd']:.2f} ({sizing['real_risk_pct']:.2f}%)")
     if limit and limit.get('market'):
-        tail = f"По рынку: сумма ${limit['market']['notional']:.2f} · " + tail
-    lines.append(tail)
+        rest.append(f"По рынку: сумма ${limit['market']['notional']:.2f}")
     warn = []
     if sizing.get('capped'):
         warn.append(f"позиция урезана плечом {lev:g}× (риск ${sizing['real_risk_usd']:.2f} вместо ${sizing['risk_usd']:.2f})")
+    if sizing.get('lev_stepped') and lev < sizing.get('lev_max', lev):
+        warn.append(f"плечо снижено с {sizing['lev_max']:g}× ради запаса до ликвидации")
     if b_tag:
         warn.append(f"исключение грейд B, риск ≤{b_tag['risk']:g}%")
     if any('не проверен' in n for n in sizing['notes']):
@@ -630,15 +670,17 @@ def format_message(row, sizing, regime, settings, priority=False, grade=None, ti
         warn.append(f"защита: риск ×{protect:g}")
     if majors:
         warn.append('только мажоры')
-    if time_exit:
-        hours = time_exit * FRAME_MS.get(row['frame'], 3_600_000) / 3_600_000
-        warn.append(f"выход по времени ~{hours:g}ч")
     if warn:
-        lines.append('⚠️ ' + ' · '.join(warn))
+        rest.append('⚠️ ' + ' · '.join(warn))
+    blocks.append(rest)
+
     hh = hash_hedge_line(row, settings, limit=limit, top_tier=top_tier)
     if hh:
-        lines.append(hh)
-    return '\n'.join(lines)
+        blocks.append(hh.split('\n'))
+    te = time_exit_line(time_exit, row['frame'])
+    if te:
+        blocks.append([te])
+    return '\n\n'.join('\n'.join(b) for b in blocks)
 
 
 def _trade_index(paper, lab):

@@ -145,11 +145,11 @@ class LimitEntryTests(unittest.TestCase):
     def test_signal_shows_limit_and_market_fallback(self):
         (notes, rep), st, root = prep([row()], acct(equity=200.0, closed_trades=12, peak_equity=None), settings=SA)
         text = notes[0][1]
-        self.assertIn('Лимит: 100.05 (отмена через 2ч)', text)
+        self.assertIn('Вход (лимит): 100.05 (отмена через 2ч)', text)
         self.assertIn('Риск: $', text)
         self.assertIn('отмена через 2ч', text)
         self.assertIn('По рынку: сумма $', text)
-        self.assertLessEqual(len(text.splitlines()), 18)
+        self.assertLessEqual(len(text.splitlines()), 22)
 
 
 H1 = 3_600_000

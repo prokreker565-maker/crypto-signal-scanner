@@ -305,8 +305,8 @@ class MajorsTests(Base):
         s = dict(S, majors_only=dict(S['majors_only'], manual=True))
         (notes, rep), st = self.run_prepare(self.rows(), settings=s)
         txt = ' '.join(n[1] for n in self.sig(notes))
-        self.assertIn('BTC-USDT', txt)
-        self.assertNotIn('DOGE-USDT', txt)
+        self.assertIn('BTCUSDT', txt)
+        self.assertNotIn('DOGEUSDT', txt)
         self.assertIn('MAJORS_ONLY', self.reasons(rep))
         self.assertIn('только мажоры', txt)
 
@@ -317,7 +317,7 @@ class MajorsTests(Base):
                                              row(symbol='DOGE', rid='d2', side='LONG', strategy=LONG, stop=97.0, take=106.0)],
                                             market=mk, settings=s, regime='UPTREND')
         txt = ' '.join(n[1] for n in self.sig(notes))
-        self.assertNotIn('DOGE-USDT', txt)
+        self.assertNotIn('DOGEUSDT', txt)
         self.assertIn('MAJORS_ONLY', self.reasons(rep))
         self.assertTrue(st['public_signals']['majors_flags']['shock'])
 

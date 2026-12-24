@@ -37,7 +37,7 @@ class BShortTransitionTests(unittest.TestCase):
         sent = st['public_signals']['sent']['b1'] if 'public_signals' in st else None
         # с 18.12.2026 риск 2% (потолок исключения B-TRANSITION тоже 10%)
         self.assertIn('Риск: $0.30 (1.50%)', text)
-        self.assertIn('Маржа (10x изол.)', text)
+        self.assertIn('Плечо: 10x', text)
 
     def test_counts_toward_daily_cap_and_book(self):
         s2 = dict(SA, max_signals_per_day=1)
@@ -79,7 +79,7 @@ class BShortTransitionTests(unittest.TestCase):
         text = notes[0][1]
         self.assertIn('[B · TRANSITION]', text)
         self.assertIn('Риск: $0.10 (0.50%)', text)
-        self.assertNotIn('5×', text.split('Маржа (')[1].split('\n')[0])
+        self.assertNotIn('5×', text.split('Плечо:')[1].split('\n')[0])
 
     def test_regimes_configurable(self):
         s2 = dict(SA, b_short_transition=dict(ps.DEFAULTS['b_short_transition'], regimes=['TRANSITION', 'RANGE']))

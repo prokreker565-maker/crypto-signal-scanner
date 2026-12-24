@@ -89,7 +89,7 @@ class CvdAndVpLiveTests(unittest.TestCase):
             self.assertEqual(len(sg), 1, (m, side))
             txt = sg[0][1]
             self.assertIn('Риск: $', txt)
-            self.assertLessEqual(float(re.search(r'Маржа \((\d+(?:\.\d+)?)x', txt).group(1)), 10.0)
+            self.assertLessEqual(float(re.search(r'Плечо: (\d+(?:\.\d+)?)x', txt).group(1)), 10.0)
             sent = list(st['public_signals']['sent'].values())
             self.assertEqual(len(sent), 1)
             self.assertAlmostEqual(sent[0]['risk_pct'], 1.5, places=2)

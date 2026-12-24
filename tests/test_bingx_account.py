@@ -233,7 +233,7 @@ class IntegrationTests(unittest.TestCase):
     def test_open_position_symbol_skipped_silently(self):
         (notes, rep), st, root, log = self.prep([row(symbol='DOGE'), row(symbol='SOL')], acct(open_symbols={'DOGE'}))
         self.assertEqual(len(notes), 1)
-        self.assertIn('SOL-USDT', notes[0][1])
+        self.assertIn('SOLUSDT', notes[0][1])
         self.assertNotIn('DOGE', log)
         self.assertEqual(rep['skips_this_run'], [])
         self.assertNotIn('DOGE', json.dumps(st['public_signals']['seen_skips']))
