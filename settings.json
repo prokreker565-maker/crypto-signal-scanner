@@ -467,6 +467,16 @@
       "metrics_max_req_per_run": 180,
       "metrics_budget_s": 30,
       "metrics_workers": 6
+    },
+    "c18s1_weekend_move_rev": {
+      "enabled": true,
+      "k": 2.0,
+      "xh": 12,
+      "tpf": 0.7,
+      "sl_move": 0.6,
+      "sl_sigma": 0.5,
+      "ref_ffill_bars": 60,
+      "max_hold_bars": 24
     }
   },
   "equity_tiers": {

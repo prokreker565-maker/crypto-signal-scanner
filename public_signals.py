@@ -169,7 +169,9 @@ DEFAULTS = {
                                                   'ffill_limit_h': 48, 'max_hold_bars': 48,
                                                   'vision_base': 'https://data.binance.vision/data/futures/um/daily/metrics',
                                                   'metrics_keep_days': 45, 'metrics_max_req_per_run': 180,
-                                                  'metrics_budget_s': 30, 'metrics_workers': 6}},
+                                                  'metrics_budget_s': 30, 'metrics_workers': 6},
+                        'c18s1_weekend_move_rev': {'enabled': True, 'k': 2.0, 'xh': 12, 'tpf': 0.7, 'sl_move': 0.6,
+                                                   'sl_sigma': 0.5, 'ref_ffill_bars': 60, 'max_hold_bars': 24}},
     # ступени риска от эквити BingX (после разгона): <100$ → 2%, 100–150$ → 2.5%, >150$ → 3%; просадка ≥15% от пика → на ступень ниже.
     # Пик восстанавливается в памяти из истории дохода BingX (GET) и никуда не сохраняется; нет истории → нижняя ступень.
     'equity_tiers': {'enabled': False, 'bounds_usd': [100.0, 150.0], 'risk_pct': [2.0, 2.5, 3.0], 'drawdown_step_down_pct': 15.0,

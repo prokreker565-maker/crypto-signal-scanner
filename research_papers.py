@@ -32,8 +32,9 @@ LSR_PATH = '/futures/data/globalLongShortAccountRatio'
 N_VWAP, N_DIP, N_C9 = 'VWAP_RANGE_MR_SENS_1H_PAPER', 'MT_M1TREND_D1DIP_1D_PAPER', 'C9S2_RETAIL_VS_TREND_1H_PAPER'
 N_ASIA, N_OIF = 'C11S1_ASIA_VWAP_1H_PAPER', 'C12S2_MKT_OI_FLUSH_1H_PAPER'
 N_WK, N_WHALE = 'C14S1_WK_OPEN_MAGNET_1H_PAPER', 'C14S2_TOP_ACCT_VS_POS_1H_PAPER'
+N_WKREV = 'C18S1_WEEKEND_MOVE_REV_1H_PAPER'
 N_VWAP_LIVE_LONG = 'VWAP_RANGE_MR_SENS_LONG_1H'
-MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF, N_WK, N_WHALE)
+MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF, N_WK, N_WHALE, N_WKREV)
 OI_PATH = '/futures/data/openInterestHist'
 OI_FILE = 'research_oi_cache.json'
 VISION_BASE = 'https://data.binance.vision/data/futures/um/daily/metrics'
@@ -66,6 +67,9 @@ DEFAULT = {
                               'ret_hours': 24, 'z_window': 30, 'z_minp': 15, 'pub_hour_utc': 8, 'ffill_limit_h': 48,
                               'max_hold_bars': 48, 'vision_base': VISION_BASE, 'metrics_keep_days': 45,
                               'metrics_max_req_per_run': 180, 'metrics_budget_s': 30, 'metrics_workers': 6},
+    # cycle18_s1.t4(k=2.0, xh=12, tpf=0.7): Пн 00–11 UTC, движение от закрытия бара Пт 20:00 UTC > 2·sigd → против движения
+    'c18s1_weekend_move_rev': {'enabled': True, 'k': 2.0, 'xh': 12, 'tpf': 0.7, 'sl_move': 0.6, 'sl_sigma': 0.5,
+                               'ref_ffill_bars': 60, 'max_hold_bars': 24},
 }
 
 
@@ -486,6 +490,56 @@ def signal_wk_open(g, i, cfg):
     return {'side': side, 'tp_frac': float(c['tp_mult']) * dist, 'sl_frac': float(c['sl_mult']) * dist, 'tp_px': wo,
             'sigma_d': s, 'max_bars': int(c['max_hold_bars']),
             'ind': {'wk_open': wo, 'dev_sigma': round(dev, 4), 'er72': round(er, 4), 'dow': dow, 'hour': hr}}, 'SIGNAL'
+
+
+def fri20_ref(g, i, limit=60):
+    """Закрытие бара Пт 20:00 UTC (индекс = время открытия, как в исследовании), протянутое вперёд ffill(limit=60):
+    доступно на барах со смещением 0..limit от этого бара; None, если такого бара нет или он дальше limit."""
+    for back in range(0, int(limit) + 1):
+        j = i - back
+        if j < 0:
+            return None, None
+        t = g.t(j)
+        if ((t // D1) + 3) % 7 == 4 and (t // H1) % 24 == 20:
+            if g.c[j] is None or g.c[j] <= 0:
+                return None, None
+            return g.c[j], t
+    return None, None
+
+
+def signal_weekend_move_rev(g, i, cfg):
+    """-> (dict | None, reason). cycle18_s1.t4(k=2.0, xh=12, tpf=0.7): разворот движения выходных в понедельник.
+    Пн, час открытия бара < xh: mv = C / C(Пт 20:00) − 1; mv < −k·sigd → LONG, mv > k·sigd → SHORT.
+    TP = tpf·|mv|, SL = 0.6·|mv| + 0.5·sigd, удержание ≤ 24 баров. Вход по закрытию сигнального бара."""
+    c = cfg
+    t = g.t(i)
+    dow = ((t // D1) + 3) % 7
+    hr = (t // H1) % 24
+    if dow != 0 or hr >= int(c['xh']):
+        return None, 'NOT_MONDAY_SESSION'
+    if g.c[i] is None or g.c[i] <= 0:
+        return None, 'NO_BAR'
+    ref, ref_t = fri20_ref(g, i, int(c.get('ref_ffill_bars', 60)))
+    if ref is None:
+        return None, 'NO_FRI_REF'
+    s_ = sigma_d(g, i)
+    if s_ is None or s_ <= 0:
+        return None, 'NO_SIGMA'
+    px = g.c[i]
+    mv = px / ref - 1
+    thr = float(c['k']) * s_
+    if mv < -thr:
+        side = 'LONG'
+    elif mv > thr:
+        side = 'SHORT'
+    else:
+        return None, 'MOVE_TOO_SMALL'
+    dist = abs(mv)
+    return {'side': side, 'tp_frac': float(c['tpf']) * dist,
+            'sl_frac': float(c['sl_move']) * dist + float(c['sl_sigma']) * s_,
+            'sigma_d': s_, 'max_bars': int(c['max_hold_bars']),
+            'ind': {'fri20_close': ref, 'fri20_open_ms': ref_t, 'weekend_move': round(mv, 6), 'thr': round(thr, 6),
+                    'dow': dow, 'hour': hr}}, 'SIGNAL'
 
 
 def _day_str(day_ms):
@@ -1087,7 +1141,8 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                            lsr_cache=lsr_cache, oi_cache=oi_cache, vision_mem=vision_mem)
     for model, key in ((N_VWAP, 'vwap_range_mr_sens'), (N_DIP, 'mt_m1trend_d1dip'), (N_C9, 'c9s2_retail_vs_trend'),
                        (N_ASIA, 'c11s1_asia_vwap'), (N_OIF, 'c12s2_mkt_oi_flush'),
-                       (N_WK, 'c14s1_wk_open_magnet'), (N_WHALE, 'c14s2_top_acct_vs_pos')):
+                       (N_WK, 'c14s1_wk_open_magnet'), (N_WHALE, 'c14s2_top_acct_vs_pos'),
+                       (N_WKREV, 'c18s1_weekend_move_rev')):
         mc = dict(c.get(key) or DEFAULT[key])
         if not mc.get('enabled', True):
             continue
@@ -1110,7 +1165,7 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                 prog[model] = t
             info['entries'][model] = n_entries
             continue
-        model_syms = coins if model in (N_ASIA, N_WK, N_WHALE) else syms  # только 11 монет, как в исследовании
+        model_syms = coins if model in (N_ASIA, N_WK, N_WHALE, N_WKREV) else syms  # только 11 монет, как в исследовании
         for t in bars_todo:
             for s in model_syms:
                 g = grids.get(s)
@@ -1133,6 +1188,8 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
                     sig, why = signal_wk_open(g, i, mc)
                 elif model == N_WHALE:
                     sig, why = signal_whale(g, i, mc, whale_cache.get('v', {}).get(s, {}))
+                elif model == N_WKREV:
+                    sig, why = signal_weekend_move_rev(g, i, mc)
                 else:
                     sig, why = None, None
                     # дешёвый префильтр без сети: тренд + откат по 24ч-доходности
