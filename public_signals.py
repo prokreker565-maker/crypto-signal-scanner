@@ -590,7 +590,7 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False):
     label = f"${acc / 1000:g}k" if acc >= 1000 else f"${acc:g}"
     risk = z['actual_risk_usd']
     risk_s = f"${risk:.0f}" if abs(risk - round(risk)) < 0.05 else f"${risk:.2f}"
-    return (f"HH {label}: Кол-во {_hh_amt(z['notional'])} USDT · Стоимость ({z['leverage']:g}x) "
+    return (f"<b>Hash Hedge {label}:</b> Кол-во {_hh_amt(z['notional'])} USDT · Стоимость ({z['leverage']:g}x) "
             f"{_hh_amt(z['margin'])} USDT (риск {risk_s})")
 
 
@@ -2000,6 +2000,22 @@ def pause_reply_markup(day_key):
             [{'text': '▶️ Снять паузу (не заходил)', 'callback_data': f'pause_resume:{day_key}'}],
         ]
     }
+
+
+TG_BOLD_OPEN, TG_BOLD_CLOSE = '<b>', '</b>'
+
+
+def telegram_text_payload(text):
+    """Поля text/parse_mode для sendMessage.
+    Сообщение без наших маркеров <b>…</b> уходит как раньше — обычным текстом, без parse_mode.
+    Если маркеры есть: весь текст экранируется (& < >), маркеры возвращаются как теги, parse_mode=HTML —
+    поэтому «WR < 45%», «PF > 1.3» и «&» в других строках не ломают отправку."""
+    text = '' if text is None else str(text)
+    if TG_BOLD_OPEN not in text:
+        return {'text': text}
+    esc = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    esc = esc.replace('&lt;b&gt;', TG_BOLD_OPEN).replace('&lt;/b&gt;', TG_BOLD_CLOSE)
+    return {'text': esc, 'parse_mode': 'HTML'}
 
 
 def notification_reply_markup(key):

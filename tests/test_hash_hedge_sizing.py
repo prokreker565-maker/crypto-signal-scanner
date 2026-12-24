@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 import public_signals as ps
 
@@ -33,7 +34,7 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertFalse(z['capped'])
         txt = self.render()
         last = txt.split('\n')[-1]
-        self.assertEqual(last, f"HH $10k: Кол-во {z['notional']:.0f} USDT · Стоимость (5x) {z['margin']:.0f} USDT (риск $75)")
+        self.assertEqual(last, f"<b>Hash Hedge $10k:</b> Кол-во {z['notional']:.0f} USDT · Стоимость (5x) {z['margin']:.0f} USDT (риск $75)")
         self.assertIn('Сумма (USDT)', txt)                 # строки BingX на месте
 
     def test_long_side_same_math(self):
@@ -43,11 +44,11 @@ class HashHedgeSizingTests(unittest.TestCase):
 
     def test_non_top_model_has_no_line(self):
         txt = self.render(top_tier=False)
-        self.assertNotIn('HH $10k', txt)
+        self.assertNotIn('Hash Hedge $10k', txt)
 
     def test_top_models_only_false_shows_for_all(self):
         s = dict(ps.load_settings(), hash_hedge=dict(HH, top_models_only=False))
-        self.assertIn('HH $10k', self.render(s=s, top_tier=False))
+        self.assertIn('<b>Hash Hedge $10k:</b>', self.render(s=s, top_tier=False))
 
     def test_tight_stop_hits_9900_cap(self):
         # стоп ~2% (минимум сканера min_stop_pct=2): 75 / 0.0206 ≈ 3641 — не упирается;
@@ -60,7 +61,7 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertLess(z['actual_risk_usd'], 75.0)
         txt = self.render(row=_row(ref=100.0, stop=100.5, take=99.0))
         self.assertEqual(txt.split('\n')[-1],
-                         f"HH $10k: Кол-во 9900 USDT · Стоимость (5x) 1980 USDT (риск ${z['actual_risk_usd']:.2f})")
+                         f"<b>Hash Hedge $10k:</b> Кол-во 9900 USDT · Стоимость (5x) 1980 USDT (риск ${z['actual_risk_usd']:.2f})")
         self.assertLessEqual(z['notional'], 9985.02)
 
     def test_cap_via_max_margin_pct_fallback(self):
@@ -71,7 +72,7 @@ class HashHedgeSizingTests(unittest.TestCase):
 
     def test_disabled_or_invalid_omits_line(self):
         s = dict(ps.load_settings(), hash_hedge=dict(HH, enabled=False))
-        self.assertNotIn('HH $10k', self.render(s=s))
+        self.assertNotIn('Hash Hedge $10k', self.render(s=s))
         for entry, sl in ((0, 103.0), (100.0, 0), (-1, 103.0), (100.0, 100.0), (None, 103.0), ('x', 103.0),
                           (float('nan'), 103.0)):
             self.assertIsNone(ps.hash_hedge_sizing(entry, sl, HH))
@@ -101,6 +102,30 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertFalse(ps.is_top_tier_model({'n': 9, 'pf': 3.0, 'avg_r': 0.5}, s))
         self.assertFalse(ps.is_top_tier_model({'basis': 'top_pf', 'paused': True}, s))
         self.assertFalse(ps.is_top_tier_model(None, s))
+
+
+class TelegramBoldPayloadTests(unittest.TestCase):
+    def test_plain_messages_unchanged(self):
+        for txt in ('🔴 SHORT SOL-USDT · 1h [A]', '⚠️ WR < 45% · PF > 1.3 & ещё', ''):
+            self.assertEqual(ps.telegram_text_payload(txt), {'text': txt})
+
+    def test_bold_message_html_and_escaped(self):
+        msg = 'Стоп: 1 < 2 & PF > 1\n<b>Hash Hedge $10k:</b> Кол-во 2930 USDT'
+        p = ps.telegram_text_payload(msg)
+        self.assertEqual(p['parse_mode'], 'HTML')
+        self.assertEqual(p['text'], 'Стоп: 1 &lt; 2 &amp; PF &gt; 1\n<b>Hash Hedge $10k:</b> Кол-во 2930 USDT')
+
+    def test_scanner_uses_payload_helper(self):
+        src = (Path(__file__).resolve().parent.parent / 'scanner.py').read_text(encoding='utf-8')
+        self.assertIn('public_signals.telegram_text_payload(text)', src)
+
+    def test_rendered_line_bold(self):
+        s = ps.load_settings()
+        row = _row()
+        sz = ps.size_position(row['reference_close'], row['stop'], row['side'], s)
+        txt = ps.format_message(row, sz, 'DOWNTREND', s, top_tier=True)
+        self.assertTrue(txt.split('\n')[-1].startswith('<b>Hash Hedge $10k:</b> Кол-во '))
+        self.assertEqual(ps.telegram_text_payload(txt)['parse_mode'], 'HTML')
 
 
 if __name__ == '__main__':

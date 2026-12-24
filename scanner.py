@@ -302,7 +302,8 @@ def signal(symbol, frame, candles):
 def telegram(text, reply_markup=None):
     token=os.getenv('TELEGRAM_BOT_TOKEN','').strip(); chat=os.getenv('TELEGRAM_CHAT_ID','').strip()
     if not token or not chat:return False
-    payload={'chat_id':chat,'text':text,'disable_web_page_preview':'true'}
+    payload={'chat_id':chat,'disable_web_page_preview':'true'}
+    payload.update(public_signals.telegram_text_payload(text))  # parse_mode=HTML только для сообщений с <b>…</b>
     if reply_markup is not None:
         payload['reply_markup']=json.dumps(reply_markup,ensure_ascii=False)
     p=urllib.parse.urlencode(payload).encode()
