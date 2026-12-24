@@ -674,6 +674,15 @@
   },
   "daily_loss_limit_pct": 6.7,
   "max_signals_per_day": 0,
+  "hash_hedge": {
+    "enabled": true,
+    "account_usd": 10000.0,
+    "risk_pct": 0.75,
+    "max_leverage": 5.0,
+    "max_notional_usd": 9900.0,
+    "fee_roundtrip_pct": 0.06,
+    "top_models_only": true
+  },
   "weighting": {
     "enabled": true,
     "window_trades": 20,

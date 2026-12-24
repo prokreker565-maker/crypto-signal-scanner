@@ -1,0 +1,107 @@
+import unittest
+
+import public_signals as ps
+
+HH = dict(ps.DEFAULTS['hash_hedge'])
+
+
+def _row(strategy='MTF_LAB_WEEKLY_FLIP_SHORT_1H', side='SHORT', ref=100.0, stop=103.0, take=95.5):
+    return {'side': side, 'symbol': 'SOL', 'frame': '1h', 'strategy': strategy,
+            'reference_close': ref, 'stop': stop, 'take': take}
+
+
+class HashHedgeSizingTests(unittest.TestCase):
+    def render(self, row=None, s=None, top_tier=True, limit=None):
+        s = s or ps.load_settings()
+        row = row or _row()
+        sz = ps.size_position(row['reference_close'], row['stop'], row['side'], s)
+        return ps.format_message(row, sz, 'DOWNTREND', s, grade={'grade': 'A', 'score': 7}, limit=limit,
+                                 top_tier=top_tier)
+
+    def test_defaults_match_settings_json(self):
+        self.assertEqual(ps.load_settings()['hash_hedge'], ps.DEFAULTS['hash_hedge'])
+        self.assertEqual(HH['max_notional_usd'], 9900.0)
+        self.assertEqual(HH['risk_pct'], 0.75)
+        self.assertEqual(HH['max_leverage'], 5.0)
+
+    def test_top_model_gets_line_with_fee_adjusted_risk(self):
+        z = ps.hash_hedge_sizing(100.0, 103.0, HH)          # стоп 3%
+        eff = 0.03 + 0.0006
+        self.assertAlmostEqual(z['notional'], 75.0 / eff, places=6)
+        self.assertAlmostEqual(z['margin'], z['notional'] / 5.0, places=9)
+        self.assertLessEqual(z['actual_risk_usd'], 75.0 + 1e-9)
+        self.assertFalse(z['capped'])
+        txt = self.render()
+        last = txt.split('\n')[-1]
+        self.assertEqual(last, f"HH $10k: Кол-во {z['notional']:.0f} USDT · Стоимость (5x) {z['margin']:.0f} USDT (риск $75)")
+        self.assertIn('Сумма (USDT)', txt)                 # строки BingX на месте
+
+    def test_long_side_same_math(self):
+        a = ps.hash_hedge_sizing(100.0, 97.0, HH)
+        b = ps.hash_hedge_sizing(100.0, 103.0, HH)
+        self.assertAlmostEqual(a['notional'], b['notional'], places=9)
+
+    def test_non_top_model_has_no_line(self):
+        txt = self.render(top_tier=False)
+        self.assertNotIn('HH $10k', txt)
+
+    def test_top_models_only_false_shows_for_all(self):
+        s = dict(ps.load_settings(), hash_hedge=dict(HH, top_models_only=False))
+        self.assertIn('HH $10k', self.render(s=s, top_tier=False))
+
+    def test_tight_stop_hits_9900_cap(self):
+        # стоп ~2% (минимум сканера min_stop_pct=2): 75 / 0.0206 ≈ 3641 — не упирается;
+        # проверяем потолок на гипотетически узком стопе 0.5%
+        z = ps.hash_hedge_sizing(100.0, 100.5, HH)
+        self.assertTrue(z['capped'])
+        self.assertEqual(z['notional'], 9900.0)
+        self.assertAlmostEqual(z['margin'], 1980.0, places=9)
+        self.assertAlmostEqual(z['actual_risk_usd'], 9900.0 * (0.005 + 0.0006), places=6)
+        self.assertLess(z['actual_risk_usd'], 75.0)
+        txt = self.render(row=_row(ref=100.0, stop=100.5, take=99.0))
+        self.assertEqual(txt.split('\n')[-1],
+                         f"HH $10k: Кол-во 9900 USDT · Стоимость (5x) 1980 USDT (риск ${z['actual_risk_usd']:.2f})")
+        self.assertLessEqual(z['notional'], 9985.02)
+
+    def test_cap_via_max_margin_pct_fallback(self):
+        cfg = {k: v for k, v in HH.items() if k != 'max_notional_usd'}
+        cfg['max_margin_pct'] = 19.8
+        z = ps.hash_hedge_sizing(100.0, 100.5, cfg)
+        self.assertAlmostEqual(z['notional'], 9900.0, places=6)
+
+    def test_disabled_or_invalid_omits_line(self):
+        s = dict(ps.load_settings(), hash_hedge=dict(HH, enabled=False))
+        self.assertNotIn('HH $10k', self.render(s=s))
+        for entry, sl in ((0, 103.0), (100.0, 0), (-1, 103.0), (100.0, 100.0), (None, 103.0), ('x', 103.0),
+                          (float('nan'), 103.0)):
+            self.assertIsNone(ps.hash_hedge_sizing(entry, sl, HH))
+        self.assertIsNone(ps.hash_hedge_line({'reference_close': 100.0, 'stop': 0}, ps.load_settings(), top_tier=True))
+        self.assertIsNone(ps.hash_hedge_line({'reference_close': 100.0}, ps.load_settings(), top_tier=True))
+
+    def test_limit_price_not_used_market_entry(self):
+        lim = {'price': 99.5, 'valid_bars': 2}
+        self.assertEqual(self.render(limit=lim).split('\n')[-1], self.render().split('\n')[-1])
+
+    def test_top_tier_matches_weighting_basis(self):
+        s = ps.load_settings()
+        now = 1_800_000_000_000
+        def res(rs):
+            return [{'r': r, 'closed_ms': now - i * 3_600_000} for i, r in enumerate(rs)]
+        top = [1.5] * 13 + [-1.0] * 7          # PF = 19.5/7 ≈ 2.79, avg > 0, n = 20
+        mid = [1.0] * 11 + [-1.0] * 9          # PF ≈ 1.22
+        few = [1.5] * 5 + [-1.0] * 2           # n = 7 < 10
+        neg = [-1.0] * 20
+        models = ['TOP', 'MID', 'FEW', 'NEG']
+        w = ps.compute_weights(models, {'TOP': res(top), 'MID': res(mid), 'FEW': res(few), 'NEG': res(neg)},
+                               None, now, s)
+        self.assertEqual(w['TOP']['basis'], 'top_pf')
+        for m in models:
+            self.assertEqual(ps.is_top_tier_model(w[m], s), w[m]['basis'] == 'top_pf', m)
+        self.assertTrue(ps.is_top_tier_model({'n': 12, 'pf': 1.8, 'avg_r': 0.2}, s))   # без basis — по статистике
+        self.assertFalse(ps.is_top_tier_model({'n': 9, 'pf': 3.0, 'avg_r': 0.5}, s))
+        self.assertFalse(ps.is_top_tier_model({'basis': 'top_pf', 'paused': True}, s))
+        self.assertFalse(ps.is_top_tier_model(None, s))
+
+
+if __name__ == '__main__':
+    unittest.main()

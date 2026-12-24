@@ -217,6 +217,10 @@ DEFAULTS = {
     'report_every_days': 1,              # 1 = каждые сутки, 2 = раз в двое суток
     'stats_keep_days': 90,
     'deposit_usd': 20.0,
+    # Hash Hedge ($10 000, изолированная маржа 5×): отдельная строка расчёта в алерте, только для топ-моделей (basis top_pf).
+    # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
+    'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 0.75, 'max_leverage': 5.0,
+                   'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True},
     'risk_pct': 2.5,                 # максимум риска на сделку, % депозита (2.5% для топ-моделей PF >= 1.8, 1.5% базовый)
     'cost_pct': 0.2,                     # запасной вариант, если fees.enabled=false: суммарные издержки (круг) в % от позиции
     # комиссии в размере позиции: убыток по стопу ВКЛЮЧАЯ комиссии (вход+выход по тейкерской ставке) и проскальзывание = целевой риск
@@ -253,7 +257,7 @@ DEFAULTS = {
         'weekly_summary': True,
     },
 }
-NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers')
+NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers', 'hash_hedge')
 
 
 def _deep(base, over):
@@ -510,8 +514,88 @@ def _cancel_note(bars, frame):
     return f"отмена через {mins / 60:g}ч" if mins >= 60 and mins % 60 == 0 else f"отмена через {mins:g} мин"
 
 
+def _hh_num(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def is_top_tier_model(o, s):
+    """Топ-модель = тот же критерий, что даёт basis 'top_pf' в compute_weights:
+    не на паузе, n >= weighting.min_trades, PF >= weighting.top_pf_threshold, avg R > 0."""
+    if not isinstance(o, dict) or o.get('paused') or o.get('paper'):
+        return False
+    if o.get('basis') == 'top_pf':
+        return True
+    w = s.get('weighting') or {}
+    thr = _hh_num(w.get('top_pf_threshold'))
+    if thr is None:
+        return False
+    n, pf, avg = _hh_num(o.get('n')), _hh_num(o.get('pf')), _hh_num(o.get('avg_r'))
+    return (n is not None and n >= int(w.get('min_trades', 10)) and pf is not None and pf >= thr
+            and avg is not None and avg > 0)
+
+
+def hash_hedge_sizing(entry, sl, cfg):
+    """Расчёт под Hash Hedge: риск = account×risk_pct, стоп с учётом комиссии туда-обратно,
+    потолок ноционала max_notional_usd. None — если вход/стоп некорректны."""
+    entry, sl = _hh_num(entry), _hh_num(sl)
+    if entry is None or sl is None or entry <= 0 or sl <= 0:
+        return None
+    stop_pct = abs(entry - sl) / entry
+    if stop_pct <= 0:
+        return None
+    account = _hh_num(cfg.get('account_usd', 10000.0)) or 0.0
+    risk_pct = _hh_num(cfg.get('risk_pct', 0.75)) or 0.0
+    lev = _hh_num(cfg.get('max_leverage', 5.0)) or 0.0
+    if account <= 0 or risk_pct <= 0 or lev <= 0:
+        return None
+    fee = (_hh_num(cfg.get('fee_roundtrip_pct', 0.06)) or 0.0) / 100.0
+    risk_usd = account * risk_pct / 100.0
+    eff = stop_pct + max(fee, 0.0)
+    notional = risk_usd / eff
+    cap = _hh_num(cfg.get('max_notional_usd'))
+    if cap is None and cfg.get('max_margin_pct') is not None:
+        cap = account * float(cfg['max_margin_pct']) / 100.0 * lev
+    capped = bool(cap is not None and cap > 0 and notional > cap)
+    if capped:
+        notional = cap
+    actual_risk = notional * eff
+    return {'notional': notional, 'margin': notional / lev, 'leverage': lev, 'risk_usd': risk_usd,
+            'actual_risk_usd': actual_risk, 'capped': capped, 'account_usd': account}
+
+
+def _hh_amt(x):
+    return f"{x:.0f}" if abs(x) >= 100 else f"{x:.2f}"
+
+
+def hash_hedge_line(row, settings, limit=None, top_tier=False):
+    """Одна строка для алерта: «HH $10k: Кол-во … USDT · Стоимость (5x) … USDT (риск $…)» или None."""
+    cfg = (settings or {}).get('hash_hedge') or {}
+    if not cfg.get('enabled', False):
+        return None
+    if cfg.get('top_models_only', True) and not top_tier:
+        return None
+    # Hash Hedge — вход «Рынок», поэтому всегда от reference_close (лимитная цена BingX не используется).
+    entry = row.get('reference_close')
+    try:
+        z = hash_hedge_sizing(entry, row.get('stop'), cfg)
+    except Exception:
+        return None
+    if not z:
+        return None
+    acc = z['account_usd']
+    label = f"${acc / 1000:g}k" if acc >= 1000 else f"${acc:g}"
+    risk = z['actual_risk_usd']
+    risk_s = f"${risk:.0f}" if abs(risk - round(risk)) < 0.05 else f"${risk:.2f}"
+    return (f"HH {label}: Кол-во {_hh_amt(z['notional'])} USDT · Стоимость ({z['leverage']:g}x) "
+            f"{_hh_amt(z['margin'])} USDT (риск {risk_s})")
+
+
 def format_message(row, sizing, regime, settings, priority=False, grade=None, time_exit=None, stage=None, equity=None,
-                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None):
+                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False):
     """Короткий алерт (6–8 строк): только поля, которые вбиваются в BingX. Логика/расчёты не меняются."""
     side = row['side'].upper()
     base = row['symbol']
@@ -551,6 +635,9 @@ def format_message(row, sizing, regime, settings, priority=False, grade=None, ti
         warn.append(f"выход по времени ~{hours:g}ч")
     if warn:
         lines.append('⚠️ ' + ' · '.join(warn))
+    hh = hash_hedge_line(row, settings, limit=limit, top_tier=top_tier)
+    if hh:
+        lines.append(hh)
     return '\n'.join(lines)
 
 
@@ -2370,7 +2457,8 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                              majors=majors_label, exit_lines=exit_lines,
                                              streak=(streak['n'], risk) if boosted else None,
                                              b_tag=({'regime': regime, 'risk': risk, 'lev': lev_max, 'side': row['side'].upper()} if (b_exc or b_long_exc) else None),
-                                             limit=lim, early=efr)))
+                                             limit=lim, early=efr,
+                                             top_tier=is_top_tier_model(o, s))))
         ps['sent'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                  'risk_pct': round(sizing['real_risk_pct'], 4),
                                  **({} if equity else {'notional': round(sizing['notional'], 2)}),
