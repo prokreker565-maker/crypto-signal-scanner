@@ -219,7 +219,7 @@ DEFAULTS = {
     'deposit_usd': 20.0,
     # Hash Hedge ($10 000, изолированная маржа 5×): отдельная строка расчёта в алерте, только для топ-моделей (basis top_pf).
     # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
-    'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 0.75, 'max_leverage': 5.0,
+    'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 1.0, 'max_leverage': 5.0,
                    'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True},
     'risk_pct': 2.5,                 # максимум риска на сделку, % депозита (2.5% для топ-моделей PF >= 1.8, 1.5% базовый)
     'cost_pct': 0.2,                     # запасной вариант, если fees.enabled=false: суммарные издержки (круг) в % от позиции
@@ -548,7 +548,7 @@ def hash_hedge_sizing(entry, sl, cfg):
     if stop_pct <= 0:
         return None
     account = _hh_num(cfg.get('account_usd', 10000.0)) or 0.0
-    risk_pct = _hh_num(cfg.get('risk_pct', 0.75)) or 0.0
+    risk_pct = _hh_num(cfg.get('risk_pct', 1.0)) or 0.0
     lev = _hh_num(cfg.get('max_leverage', 5.0)) or 0.0
     if account <= 0 or risk_pct <= 0 or lev <= 0:
         return None

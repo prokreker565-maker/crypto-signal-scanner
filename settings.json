@@ -677,7 +677,7 @@
   "hash_hedge": {
     "enabled": true,
     "account_usd": 10000.0,
-    "risk_pct": 0.75,
+    "risk_pct": 1.0,
     "max_leverage": 5.0,
     "max_notional_usd": 9900.0,
     "fee_roundtrip_pct": 0.06,

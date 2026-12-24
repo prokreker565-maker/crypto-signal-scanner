@@ -22,19 +22,19 @@ class HashHedgeSizingTests(unittest.TestCase):
     def test_defaults_match_settings_json(self):
         self.assertEqual(ps.load_settings()['hash_hedge'], ps.DEFAULTS['hash_hedge'])
         self.assertEqual(HH['max_notional_usd'], 9900.0)
-        self.assertEqual(HH['risk_pct'], 0.75)
+        self.assertEqual(HH['risk_pct'], 1.0)
         self.assertEqual(HH['max_leverage'], 5.0)
 
     def test_top_model_gets_line_with_fee_adjusted_risk(self):
         z = ps.hash_hedge_sizing(100.0, 103.0, HH)          # стоп 3%
         eff = 0.03 + 0.0006
-        self.assertAlmostEqual(z['notional'], 75.0 / eff, places=6)
+        self.assertAlmostEqual(z['notional'], 100.0 / eff, places=6)
         self.assertAlmostEqual(z['margin'], z['notional'] / 5.0, places=9)
-        self.assertLessEqual(z['actual_risk_usd'], 75.0 + 1e-9)
+        self.assertLessEqual(z['actual_risk_usd'], 100.0 + 1e-9)
         self.assertFalse(z['capped'])
         txt = self.render()
         self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Стоимость: ${z['margin']:.0f}</b> (5x, изолированная)\n"
-                      f"Кол-во: {z['notional']:.0f} USDT · риск $75", txt)
+                      f"Кол-во: {z['notional']:.0f} USDT · риск $100", txt)
         self.assertIn('<b>Ставить: $', txt)                # строки BingX на месте
 
     def test_long_side_same_math(self):
@@ -51,14 +51,14 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertIn('<b>Hash Hedge $10k</b>', self.render(s=s, top_tier=False))
 
     def test_tight_stop_hits_9900_cap(self):
-        # стоп ~2% (минимум сканера min_stop_pct=2): 75 / 0.0206 ≈ 3641 — не упирается;
+        # стоп ~2% (минимум сканера min_stop_pct=2): 100 / 0.0206 ≈ 4854 — не упирается;
         # проверяем потолок на гипотетически узком стопе 0.5%
         z = ps.hash_hedge_sizing(100.0, 100.5, HH)
         self.assertTrue(z['capped'])
         self.assertEqual(z['notional'], 9900.0)
         self.assertAlmostEqual(z['margin'], 1980.0, places=9)
         self.assertAlmostEqual(z['actual_risk_usd'], 9900.0 * (0.005 + 0.0006), places=6)
-        self.assertLess(z['actual_risk_usd'], 75.0)
+        self.assertLess(z['actual_risk_usd'], 100.0)
         txt = self.render(row=_row(ref=100.0, stop=100.5, take=99.0))
         self.assertIn(f"<b>Hash Hedge $10k</b>\n<b>Стоимость: $1980</b> (5x, изолированная)\n"
                       f"Кол-во: 9900 USDT · риск ${z['actual_risk_usd']:.2f}", txt)
