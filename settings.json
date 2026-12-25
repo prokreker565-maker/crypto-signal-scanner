@@ -681,7 +681,21 @@
     "max_leverage": 5.0,
     "max_notional_usd": 9900.0,
     "fee_roundtrip_pct": 0.06,
-    "top_models_only": true
+    "top_models_only": true,
+    "allowed_symbols": [
+      "1INCH", "AAVE", "ACE", "ACH", "ADA", "AEVO", "ALT", "ANKR", "APE", "API3", "APT", "AR",
+      "ARB", "ARKM", "ASTER", "ATOM", "AUCTION", "AVAX", "BCH", "BEAMX", "BEL", "BICO", "BIGTIME", "BLUR",
+      "BNB", "BOME", "BONK", "BSV", "BTC", "CAKE", "CATI", "CFX", "CHZ", "CKB", "COMP", "CYBER",
+      "DASH", "DODOX", "DOGE", "DOT", "DUSK", "DYM", "EDU", "EGLD", "ENA", "ENJ", "ENS", "ETH",
+      "ETHFI", "FET", "FIL", "FLOKI", "GAS", "GMT", "GMX", "GRT", "HBAR", "HMSTR", "HYPE", "ICP",
+      "ID", "ILV", "IMX", "INJ", "IOST", "JASMY", "JOE", "JTO", "JUP", "LAB", "LDO", "LINEA",
+      "LINK", "LIT", "LPT", "LQTY", "LSK", "LTC", "MANA", "MANTA", "MASK", "MAV", "METIS", "MON",
+      "NEO", "ONDO", "ONG", "OP", "ORDI", "PENDLE", "PEOPLE", "PEPE", "POLYX", "PUMP", "PYTH", "RATS",
+      "RIVER", "ROSE", "RSR", "RUNE", "SAGA", "SAND", "SEI", "SHIB", "SOL", "SPELL", "SSV", "STRK",
+      "STX", "SUI", "TAO", "TIA", "TNSR", "TRB", "TRUMP", "TRX", "UB", "UMA", "UNI", "USTC",
+      "VET", "VIRTUAL", "W", "WIF", "WLD", "WLFI", "WOO", "XAI", "XLM", "XMR", "XRP", "YGG",
+      "ZEC", "ZETA", "ZRX"
+    ]
   },
   "weighting": {
     "enabled": true,

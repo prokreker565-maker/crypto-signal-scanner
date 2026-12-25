@@ -220,7 +220,22 @@ DEFAULTS = {
     # Hash Hedge ($10 000, изолированная маржа 5×): отдельная строка расчёта в алерте, только для топ-моделей (basis top_pf).
     # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
     'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 1.0, 'max_leverage': 5.0,
-                   'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True},
+                   'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True,
+                   # официальный список крипто-инструментов Hash Hedge (gitbook rules/coins-limit, 135 шт.):
+                   # ограничивает ТОЛЬКО блок «Hash Hedge $10k» в алерте, список пар сканера не сужает.
+                   'allowed_symbols': [
+                       '1INCH', 'AAVE', 'ACE', 'ACH', 'ADA', 'AEVO', 'ALT', 'ANKR', 'APE', 'API3', 'APT', 'AR',
+                       'ARB', 'ARKM', 'ASTER', 'ATOM', 'AUCTION', 'AVAX', 'BCH', 'BEAMX', 'BEL', 'BICO', 'BIGTIME', 'BLUR',
+                       'BNB', 'BOME', 'BONK', 'BSV', 'BTC', 'CAKE', 'CATI', 'CFX', 'CHZ', 'CKB', 'COMP', 'CYBER',
+                       'DASH', 'DODOX', 'DOGE', 'DOT', 'DUSK', 'DYM', 'EDU', 'EGLD', 'ENA', 'ENJ', 'ENS', 'ETH',
+                       'ETHFI', 'FET', 'FIL', 'FLOKI', 'GAS', 'GMT', 'GMX', 'GRT', 'HBAR', 'HMSTR', 'HYPE', 'ICP',
+                       'ID', 'ILV', 'IMX', 'INJ', 'IOST', 'JASMY', 'JOE', 'JTO', 'JUP', 'LAB', 'LDO', 'LINEA',
+                       'LINK', 'LIT', 'LPT', 'LQTY', 'LSK', 'LTC', 'MANA', 'MANTA', 'MASK', 'MAV', 'METIS', 'MON',
+                       'NEO', 'ONDO', 'ONG', 'OP', 'ORDI', 'PENDLE', 'PEOPLE', 'PEPE', 'POLYX', 'PUMP', 'PYTH', 'RATS',
+                       'RIVER', 'ROSE', 'RSR', 'RUNE', 'SAGA', 'SAND', 'SEI', 'SHIB', 'SOL', 'SPELL', 'SSV', 'STRK',
+                       'STX', 'SUI', 'TAO', 'TIA', 'TNSR', 'TRB', 'TRUMP', 'TRX', 'UB', 'UMA', 'UNI', 'USTC',
+                       'VET', 'VIRTUAL', 'W', 'WIF', 'WLD', 'WLFI', 'WOO', 'XAI', 'XLM', 'XMR', 'XRP', 'YGG',
+                       'ZEC', 'ZETA', 'ZRX']},
     'risk_pct': 2.5,                 # максимум риска на сделку, % депозита (2.5% для топ-моделей PF >= 1.8, 1.5% базовый)
     'cost_pct': 0.2,                     # запасной вариант, если fees.enabled=false: суммарные издержки (круг) в % от позиции
     # комиссии в размере позиции: убыток по стопу ВКЛЮЧАЯ комиссии (вход+выход по тейкерской ставке) и проскальзывание = целевой риск
@@ -567,6 +582,48 @@ def hash_hedge_sizing(entry, sl, cfg):
             'actual_risk_usd': actual_risk, 'capped': capped, 'account_usd': account}
 
 
+_HH_MULTIPLIER_PREFIXES = ('1000000', '10000', '1000', '1M')
+
+
+def normalize_hash_hedge_symbol(symbol):
+    """Базовый тикер в верхнем регистре: 'BTC-USDT', 'BTC/USDT', 'BTCUSDT', 'btc' -> 'BTC'."""
+    s = str(symbol or '').strip().upper()
+    if not s:
+        return ''
+    s = s.split(':')[0]                      # 'BTC/USDT:USDT' -> 'BTC/USDT'
+    for sep in ('/', '-', '_'):
+        if sep in s:
+            parts = [x for x in s.split(sep) if x]
+            if len(parts) >= 2 and parts[-1] in ('USDT', 'USDC', 'USD', 'PERP'):
+                parts = parts[:-1]
+            s = ''.join(parts)
+            break
+    if s.endswith('USDT') and len(s) > 4:
+        s = s[:-4]
+    return s
+
+
+def is_hash_hedge_symbol(symbol, hh_cfg):
+    """True, если монета есть в официальном списке Hash Hedge (hh_cfg['allowed_symbols']).
+    Пустой или отсутствующий список — проверка выключена (True). Контракты BingX с множителем
+    (1000PEPE, 1000SHIB, 1000BONK, 1000FLOKI…) сопоставляются с тикером без множителя (PEPE, SHIB…)."""
+    allowed = (hh_cfg or {}).get('allowed_symbols')
+    if not allowed or not isinstance(allowed, (list, tuple, set)):
+        return True
+    allowed_set = {normalize_hash_hedge_symbol(x) for x in allowed} - {''}
+    if not allowed_set:
+        return True
+    base = normalize_hash_hedge_symbol(symbol)
+    if not base:
+        return False
+    if base in allowed_set:
+        return True
+    for pref in _HH_MULTIPLIER_PREFIXES:
+        if base.startswith(pref) and len(base) > len(pref) and base[len(pref):] in allowed_set:
+            return True
+    return False
+
+
 def _hh_amt(x):
     return f"{x:.0f}" if abs(x) >= 100 else f"{x:.2f}"
 
@@ -578,6 +635,9 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False):
     if not cfg.get('enabled', False):
         return None
     if cfg.get('top_models_only', True) and not top_tier:
+        return None
+    # Монеты вне официального списка Hash Hedge: обычный алерт BingX остаётся, блок Hash Hedge не добавляется.
+    if not is_hash_hedge_symbol(row.get('symbol'), cfg):
         return None
     # Hash Hedge — вход «Рынок», поэтому всегда от reference_close (лимитная цена BingX не используется).
     entry = row.get('reference_close')

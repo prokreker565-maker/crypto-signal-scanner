@@ -104,7 +104,10 @@ class SignalOrderTests(unittest.TestCase):
 class SignalHtmlSafetyTests(unittest.TestCase):
     def test_payload_escapes_and_keeps_bold_tags(self):
         row = _row(symbol='A<B&C', strategy='MODEL <x> & y')
-        txt, _ = _render(row=row, top_tier=True)
+        # список монет Hash Hedge здесь не проверяется: разрешаем тестовый символ, чтобы блок HH был в сообщении
+        s0 = ps.load_settings()
+        s = dict(s0, hash_hedge=dict(s0['hash_hedge'], allowed_symbols=list(s0['hash_hedge']['allowed_symbols']) + ['A<B&C']))
+        txt, _ = _render(row=row, top_tier=True, s=s)
         p = ps.telegram_text_payload(txt)
         self.assertEqual(p['parse_mode'], 'HTML')
         self.assertIn('A&lt;B&amp;CUSDT', p['text'])

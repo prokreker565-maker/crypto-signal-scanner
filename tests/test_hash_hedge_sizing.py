@@ -129,5 +129,59 @@ class TelegramBoldPayloadTests(unittest.TestCase):
         self.assertEqual(ps.telegram_text_payload(txt)['parse_mode'], 'HTML')
 
 
+
+class HashHedgeAllowedSymbolsTests(unittest.TestCase):
+    def render(self, symbol, s=None, top_tier=True):
+        s = s or ps.load_settings()
+        row = dict(_row(), symbol=symbol)
+        sz = ps.size_position(row['reference_close'], row['stop'], row['side'], s)
+        return ps.format_message(row, sz, 'DOWNTREND', s, grade={'grade': 'A', 'score': 7}, top_tier=top_tier)
+
+    def test_settings_allowed_symbols_official_list(self):
+        import json
+        raw = json.loads((Path(__file__).resolve().parent.parent / 'settings.json').read_text(encoding='utf-8'))
+        lst = raw['hash_hedge']['allowed_symbols']
+        self.assertTrue(lst)
+        self.assertEqual(len(lst), 135)
+        self.assertEqual(lst, sorted(set(lst)))
+        self.assertTrue(all(x == x.upper() and 'USDT' not in x for x in lst))
+        for c in ('BTC', 'ETH', 'SOL', 'PEPE', 'SHIB', 'BONK', 'FLOKI'):
+            self.assertIn(c, lst)
+        for c in ('ALLO', 'BLESS'):
+            self.assertNotIn(c, lst)
+        self.assertEqual(ps.load_settings()['hash_hedge']['allowed_symbols'], lst)
+
+    def test_listed_coins_get_block(self):
+        for sym in ('SOL', 'SOLUSDT', 'SOL-USDT', 'BTC-USDT', 'btc/usdt', 'ETHUSDT', '1000PEPE', '1000PEPE-USDT',
+                    '1000SHIB-USDT', '1000BONK', 'FLOKI-USDT'):
+            self.assertIn('<b>Hash Hedge $10k</b>', self.render(sym), sym)
+
+    def test_unlisted_coins_omit_block_but_keep_bingx_alert(self):
+        for sym in ('ALLO', 'ALLOUSDT', 'ALLO-USDT', 'BLESS', 'BLESSUSDT', 'BLESS-USDT'):
+            txt = self.render(sym)
+            self.assertNotIn('Hash Hedge $10k', txt, sym)
+            self.assertIn(f"\u2014 {sym}USDT</b>", txt)      # обычный алерт BingX на месте
+            self.assertIn('<b>Ставить: $', txt)
+            self.assertIn('<b>Стоп: ', txt)
+
+    def test_backward_compatible_without_allowed_symbols(self):
+        base = {k: v for k, v in HH.items() if k != 'allowed_symbols'}
+        for hh in (base, dict(base, allowed_symbols=[]), dict(base, allowed_symbols=None)):
+            s = dict(ps.load_settings(), hash_hedge=hh)
+            for sym in ('ALLO', 'BLESSUSDT', 'SOL'):
+                self.assertIn('<b>Hash Hedge $10k</b>', self.render(sym, s=s), (hh, sym))
+        self.assertTrue(ps.is_hash_hedge_symbol('ALLO', {}))
+        self.assertTrue(ps.is_hash_hedge_symbol('ALLO', None))
+
+    def test_normalize_and_helper(self):
+        for sym in ('BTC', 'btc', 'BTCUSDT', 'BTC-USDT', 'BTC/USDT', 'BTC_USDT', 'BTC/USDT:USDT'):
+            self.assertEqual(ps.normalize_hash_hedge_symbol(sym), 'BTC', sym)
+        self.assertEqual(ps.normalize_hash_hedge_symbol('1000PEPE-USDT'), '1000PEPE')
+        cfg = ps.load_settings()['hash_hedge']
+        self.assertTrue(ps.is_hash_hedge_symbol('1000BONK-USDT', cfg))
+        self.assertFalse(ps.is_hash_hedge_symbol('ALLOUSDT', cfg))
+        self.assertFalse(ps.is_hash_hedge_symbol('', cfg))
+
+
 if __name__ == '__main__':
     unittest.main()

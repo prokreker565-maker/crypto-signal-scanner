@@ -266,13 +266,13 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual([n for n in notes if n[0].startswith('PUBLIC_ACCOUNT')], [])
 
     def test_no_account_values_in_public_files(self):
-        a = acct(equity=234.57, pnl_today=-3.21, closed_trades=7, open_symbols={'WIF'})
+        a = acct(equity=234.57, pnl_today=-3.21, closed_trades=7, open_symbols={'ZZPRIV'})                       # WIF теперь есть в публичном списке монет Hash Hedge
         (notes, rep), st, root, log = self.prep([row(symbol='DOGE')], a)
         blobs = [log, json.dumps(st, default=list), json.dumps(rep, default=list)]
         for f in Path(root).rglob('*.json'):
             blobs.append(f.read_text(encoding='utf-8'))
         joined = '\n'.join(blobs)
-        for secret in ('234.57', '234.6', '3.21', 'WIF', 'KEY_', 'SECRET_'):
+        for secret in ('234.57', '234.6', '3.21', 'ZZPRIV', 'KEY_', 'SECRET_'):
             self.assertNotIn(secret, joined, secret)
         self.assertEqual(rep['settings']['deposit_usd'], 20.0)
         self.assertIsNone(rep['day_result_pct_of_deposit'])
