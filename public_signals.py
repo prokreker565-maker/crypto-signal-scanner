@@ -629,8 +629,9 @@ def _hh_amt(x):
 
 
 def hash_hedge_line(row, settings, limit=None, top_tier=False):
-    """Блок Hash Hedge для алерта (только топ-модели): заголовок жирным, первой — стоимость (маржа) жирным,
-    затем «Кол-во: … USDT» для поля «Количество (USDT)» терминала. None — если блок не нужен."""
+    """Блок Hash Hedge для алерта (только топ-модели): заголовок жирным, затем жирным маржа — число
+    для поля «Сумма» терминала Hash Hedge (туда вводится маржа в USDT, не номинал с 5x),
+    затем позиция с плечом и риск. None — если блок не нужен."""
     cfg = (settings or {}).get('hash_hedge') or {}
     if not cfg.get('enabled', False):
         return None
@@ -651,9 +652,10 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False):
     label = f"${acc / 1000:g}k" if acc >= 1000 else f"${acc:g}"
     risk = z['actual_risk_usd']
     risk_s = f"${risk:.0f}" if abs(risk - round(risk)) < 0.05 else f"${risk:.2f}"
+    lev = f"{z['leverage']:g}"
     return (f"<b>Hash Hedge {label}</b>\n"
-            f"<b>Стоимость: ${_hh_amt(z['margin'])}</b> ({z['leverage']:g}x, изолированная)\n"
-            f"Кол-во: {_hh_amt(z['notional'])} USDT · риск {risk_s}")
+            f"<b>Сумма (USDT): ${_hh_amt(z['margin'])}</b> (в поле «Сумма» · {lev}x, изолированная)\n"
+            f"Позиция с {lev}x: {_hh_amt(z['notional'])} USDT · риск {risk_s}")
 
 
 SIDE_RU = {'LONG': 'ЛОНГ', 'SHORT': 'ШОРТ'}

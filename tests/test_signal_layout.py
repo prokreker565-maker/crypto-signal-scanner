@@ -63,14 +63,14 @@ class SignalOrderTests(unittest.TestCase):
             '<b>Стоп: ',
             'Модель: ',
             '<b>Hash Hedge $10k</b>',
-            '<b>Стоимость: $',
-            'Кол-во: 3',   # строка Hash Hedge (BingX-количество в монетах стоит выше, в блоке «остальное»)
+            '<b>Сумма (USDT): $',
+            'Позиция с 5x: 3',   # строка Hash Hedge (BingX-количество в монетах стоит выше, в блоке «остальное»)
             'USDT · риск',
             'Выход по времени: ',
         ])
         z = ps.hash_hedge_sizing(100.0, 103.0, s['hash_hedge'])
-        self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Стоимость: ${z['margin']:.0f}</b> (5x, изолированная)\n"
-                      f"Кол-во: {z['notional']:.0f} USDT · риск $100\n\nВыход по времени:", txt)
+        self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): ${z['margin']:.0f}</b> (в поле «Сумма» · 5x, изолированная)\n"
+                      f"Позиция с 5x: {z['notional']:.0f} USDT · риск $100\n\nВыход по времени:", txt)
 
     def test_long_header_and_blocks_separated_by_blank_lines(self):
         txt, _ = _render(row=_row(side='LONG', symbol='BTC', stop=97.0, take=104.5))

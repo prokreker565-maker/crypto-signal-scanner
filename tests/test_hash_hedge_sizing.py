@@ -33,8 +33,8 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertLessEqual(z['actual_risk_usd'], 100.0 + 1e-9)
         self.assertFalse(z['capped'])
         txt = self.render()
-        self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Стоимость: ${z['margin']:.0f}</b> (5x, изолированная)\n"
-                      f"Кол-во: {z['notional']:.0f} USDT · риск $100", txt)
+        self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): ${z['margin']:.0f}</b> (в поле «Сумма» · 5x, изолированная)\n"
+                      f"Позиция с 5x: {z['notional']:.0f} USDT · риск $100", txt)
         self.assertIn('<b>Ставить: $', txt)                # строки BingX на месте
 
     def test_long_side_same_math(self):
@@ -60,8 +60,8 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertAlmostEqual(z['actual_risk_usd'], 9900.0 * (0.005 + 0.0006), places=6)
         self.assertLess(z['actual_risk_usd'], 100.0)
         txt = self.render(row=_row(ref=100.0, stop=100.5, take=99.0))
-        self.assertIn(f"<b>Hash Hedge $10k</b>\n<b>Стоимость: $1980</b> (5x, изолированная)\n"
-                      f"Кол-во: 9900 USDT · риск ${z['actual_risk_usd']:.2f}", txt)
+        self.assertIn(f"<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): $1980</b> (в поле «Сумма» · 5x, изолированная)\n"
+                      f"Позиция с 5x: 9900 USDT · риск ${z['actual_risk_usd']:.2f}", txt)
         self.assertLessEqual(z['notional'], 9985.02)
 
     def test_cap_via_max_margin_pct_fallback(self):
@@ -125,7 +125,7 @@ class TelegramBoldPayloadTests(unittest.TestCase):
         row = _row()
         sz = ps.size_position(row['reference_close'], row['stop'], row['side'], s)
         txt = ps.format_message(row, sz, 'DOWNTREND', s, top_tier=True)
-        self.assertIn('\n<b>Hash Hedge $10k</b>\n<b>Стоимость: $', txt)
+        self.assertIn('\n<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): $', txt)
         self.assertEqual(ps.telegram_text_payload(txt)['parse_mode'], 'HTML')
 
 
