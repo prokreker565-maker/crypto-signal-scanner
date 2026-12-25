@@ -49,7 +49,7 @@ def _closed_book(model, rs, prefix='c'):
 class Upgrade1PromotionsTests(unittest.TestCase):
     def test_two_short_models_promoted_and_regime_filters_intact(self):
         for cfg in (ps.DEFAULTS, ps.load_settings(str(ROOT))):
-            self.assertEqual(len(cfg['active_models']), 12)
+            self.assertEqual(len(cfg['active_models']), 14)
             self.assertEqual(len(cfg['paper_only_models']), 6)
             for m in (REAL_OI, MTF_LAB):
                 self.assertIn(m, cfg['active_models'])

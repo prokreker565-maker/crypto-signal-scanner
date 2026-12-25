@@ -66,7 +66,7 @@ class PromotionSettingsTests(unittest.TestCase):
             self.assertEqual(cfg['low_priority_max_leverage'], 10)
             self.assertEqual(cfg['time_exit']['bars_by_model'][VWAP_L], 48)
             self.assertEqual(cfg['block_btc_4h_regimes_long'], ['TRANSITION', 'UNKNOWN', 'DOWNTREND'])
-            self.assertEqual(cfg['allow_btc_4h_regimes_long_by_model'], {OS: ['DOWNTREND', 'TRANSITION']})
+            self.assertEqual(cfg['allow_btc_4h_regimes_long_by_model'], {OS: ['DOWNTREND', 'TRANSITION'], 'C9S1_HOURNORM_CLIMAX_LONG_1H': ['DOWNTREND', 'TRANSITION'], 'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION']})
             self.assertNotIn(CVD, cfg['weighting']['adaptive_pause_exempt_models'])
             self.assertNotIn(VP, cfg['weighting']['adaptive_pause_exempt_models'])
             self.assertNotIn(VWAP_L, cfg['weighting']['adaptive_pause_exempt_models'])
@@ -182,7 +182,7 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
 class DemoteAndLiveTakeRrTests(unittest.TestCase):
     def test_mtf_lab_paper_only_rolling_vwap_back_live_and_10_live_models(self):
         for cfg in (S, ps.DEFAULTS):
-            self.assertEqual(len(cfg['active_models']), 12)
+            self.assertEqual(len(cfg['active_models']), 14)
             self.assertEqual(len(cfg['paper_only_models']), 6)
             for m in ('MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H'):
                 self.assertIn(m, cfg['active_models'])

@@ -22,7 +22,7 @@ class BLongByModelTests(unittest.TestCase):
     def test_defaults_and_settings(self):
         for c in (ps.DEFAULTS['b_long_by_model'], ps.load_settings()['b_long_by_model']):
             self.assertTrue(c['enabled'])
-            self.assertEqual(c['models'], {OS: ['DOWNTREND', 'TRANSITION']})
+            self.assertEqual(c['models'], {OS: ['DOWNTREND', 'TRANSITION'], 'C9S1_HOURNORM_CLIMAX_LONG_1H': ['DOWNTREND', 'TRANSITION'], 'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION']})
             self.assertEqual((c['risk_cap_pct'], c['max_leverage']), (2.0, 10))
         s = ps.load_settings()
         self.assertTrue(s['only_a_signals'])

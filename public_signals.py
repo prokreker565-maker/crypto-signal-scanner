@@ -41,7 +41,8 @@ DEFAULTS = {
                       'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                       'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H',
-                      'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H'],
+                      'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H',
+                      'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
@@ -66,7 +67,8 @@ DEFAULTS = {
     # выход по времени: через N свечей ТФ модели позиция закрывается по close (reason 'time_exit')
     'time_exit': {'enabled': True, 'bars': {'15m': 48, '1h': 24, '4h': 12},
                   'bars_by_model': {'NEWS_IMPULSE_15M': 8, 'LIQ_CONTINUATION_15M': 8, 'LIQ_REVERSAL_15M': 8,
-                                'VWAP_RANGE_REV_1H': 48, 'VWAP_RANGE_MR_SENS_LONG_1H': 48}},
+                                'VWAP_RANGE_REV_1H': 48, 'VWAP_RANGE_MR_SENS_LONG_1H': 48,
+                                'C9S1_HOURNORM_CLIMAX_LONG_1H': 24, 'C8S1_WEEKEND_VWAP_LONG_1H': 48}},
     # CVD-прокси (только paper/аннотации): taker-buy klines Binance; сигналы НЕ блокирует
     'cvd': {'enabled': True, 'window_hours': 12, 'min_price_move_pct': 0.3, 'min_slope': 0.03,
             'max_fetches_per_run': 40, 'time_budget_s': 60, 'timeout_s': 8, 'bars': 200, 'scan_symbols_max': 12,
@@ -171,7 +173,12 @@ DEFAULTS = {
                                                   'metrics_keep_days': 45, 'metrics_max_req_per_run': 180,
                                                   'metrics_budget_s': 30, 'metrics_workers': 6},
                         'c18s1_weekend_move_rev': {'enabled': True, 'k': 2.0, 'xh': 12, 'tpf': 0.7, 'sl_move': 0.6,
-                                                   'sl_sigma': 0.5, 'ref_ffill_bars': 60, 'max_hold_bars': 24}},
+                                                   'sl_sigma': 0.5, 'ref_ffill_bars': 60, 'max_hold_bars': 24},
+                        'c9s1_hournorm_climax': {'enabled': True, 'k': 2.5, 'm': 2.5, 'loc': 0.6, 'tpf': 1.0,
+                                                 'sl_sigma': 0.1, 'atr_bars': 24, 'vol_days': 30, 'vol_min_days': 15,
+                                                 'max_hold_bars': 24, 'max_stop_pct': 25.0},
+                        'c8s1_weekend_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 1.01,
+                                              'tp_mult': 1.0, 'sl_mult': 1.5, 'max_hold_bars': 48, 'max_stop_pct': 25.0}},
     # ступени риска от эквити BingX (после разгона): <100$ → 2%, 100–150$ → 2.5%, >150$ → 3%; просадка ≥15% от пика → на ступень ниже.
     # Пик восстанавливается в памяти из истории дохода BingX (GET) и никуда не сохраняется; нет истории → нижняя ступень.
     'equity_tiers': {'enabled': False, 'bounds_usd': [100.0, 150.0], 'risk_pct': [2.0, 2.5, 3.0], 'drawdown_step_down_pct': 15.0,
@@ -201,7 +208,9 @@ DEFAULTS = {
     'b_short_transition': {'enabled': True, 'regimes': ['TRANSITION'], 'risk_cap_pct': 2.0, 'max_leverage': 10},
     # точечное исключение из only_a_signals для LONG-моделей: грейд B модели из models при режиме BTC 4H из её списка
     # отправляется live с риском ≤ risk_cap_pct и плечом ≤ max_leverage (в UPTREND модель получает баллы режима и идёт как A)
-    'b_long_by_model': {'enabled': True, 'models': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION']},
+    'b_long_by_model': {'enabled': True, 'models': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION'],
+                                                    'C9S1_HOURNORM_CLIMAX_LONG_1H': ['DOWNTREND', 'TRANSITION'],
+                                                    'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION']},
                         'risk_cap_pct': 2.0, 'max_leverage': 10},
     'pump_fade': {'enabled': True, 'pump_min_pct': 15.0, 'pump_min_hours': 2, 'pump_max_hours': 8, 'min_quote_volume_usd': 300000,
                   'max_deep_checks': 70, 'workers': 4, 'pace_s': 0.05, 'time_budget_s': 45,
@@ -249,7 +258,9 @@ DEFAULTS = {
     'live_take_rr': 1.5,
     'block_btc_4h_regimes_short': ['UNKNOWN'],
     'block_btc_4h_regimes_long': ['TRANSITION', 'UNKNOWN', 'DOWNTREND'],
-    'allow_btc_4h_regimes_long_by_model': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION']},
+    'allow_btc_4h_regimes_long_by_model': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION'],
+                                           'C9S1_HOURNORM_CLIMAX_LONG_1H': ['DOWNTREND', 'TRANSITION'],
+                                           'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION']},
     'daily_loss_limit_pct': 6.7,
     'max_signals_per_day': 0,            # 0 / <=0 / None = дневной лимит сигналов отключён (решение 22.12.2026)
     # Адаптивные веса моделей (риск на сделку зависит от скользящих бумажных результатов).
@@ -1615,7 +1626,7 @@ def time_exit_alerts(ps, market, now, s, open_syms):
         bars = market.get((sym, frame)) or []
         px = bars[-1]['c'] if bars else None
         risk = abs(float(v['entry']) - float(v['stop']))
-        n = time_exit_bars(v['strategy'], s)
+        n = v.get('max_hold_bars') or time_exit_bars(v['strategy'], s)
         hours = (n or 0) * FRAME_MS.get(frame, 3_600_000) / 3_600_000
         sent_at = datetime.fromtimestamp(v['ts'] / 1000, timezone.utc).strftime('%H:%M')
         line = f"⏱ Выход по времени: {sym} {side} ({v['strategy']}) — сигнал в {sent_at} UTC, за ~{hours:g}ч нет ни тейка, ни стопа."
@@ -2572,7 +2583,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         notifications.append(('PUBLIC_SIGNAL:' + row['id'],
                               format_message(send_row, sizing, regime, rs, priority=bool(o.get('priority')),
                                              grade=g if s['grading'].get('enabled', True) else None,
-                                             time_exit=time_exit_bars(row['strategy'], s), stage=stage,
+                                             time_exit=(row.get('max_hold_bars') if s['time_exit'].get('enabled', True) and row.get('max_hold_bars') else time_exit_bars(row['strategy'], s)), stage=stage,
                                              equity=equity, protect=protect_factor, flags=fl,
                                              majors=majors_label, exit_lines=exit_lines,
                                              streak=(streak['n'], risk) if boosted else None,
@@ -2585,6 +2596,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                  'grade': g['grade'], 'score': g['score'], 'side': side, 'entry': row['reference_close'],
                                  'stop': row['stop'], 'regime': regime, 'sig_ms': row['signal_open_ms'],
                                  'stage': stage['name'], 'take': send_row.get('take'),
+                                 **({'max_hold_bars': row['max_hold_bars']} if row.get('max_hold_bars') else {}),
                                  **({'pyr_plan': pyr_plan} if pyr_plan else {}),
                                  **({'streak': streak['n']} if boosted else {}),
                                  **({'b_transition': True} if b_exc else {}),

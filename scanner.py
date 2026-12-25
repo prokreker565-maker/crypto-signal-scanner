@@ -593,6 +593,12 @@ def main():
         print(f"vwap_mr_sens_long: status={_vwl_info.get('status')} symbols={_vwl_info.get('symbols')} checked={_vwl_info.get('checked')} candidates={_vwl_info.get('candidates')} skipped_short={_vwl_info.get('skipped_short')} errors={_vwl_info.get('errors')}")
     except Exception as e:
         print('vwap_mr_sens_long: error ('+type(e).__name__+')')
+    try:
+        _kl_cands,_kl_info=research_papers.live_kline_long_candidates(ROOT,marketdata,scan_symbols,int(time.time()*1000),_pub_settings['research_papers'])
+        probe_candidates.extend(_kl_cands)
+        print(f"kline_live_long: status={_kl_info.get('status')} symbols={_kl_info.get('symbols')} checked={_kl_info.get('checked')} c9={_kl_info.get('c9_candidates')} c8={_kl_info.get('c8_candidates')} errors={_kl_info.get('errors')}")
+    except Exception as e:
+        print('kline_live_long: error ('+type(e).__name__+')')
     # Evaluate previously sampled OI at the last completed hourly close.
     # Today's API response must NEVER be retroactively applied to older bars.
     oi_info={'status':'POINT_IN_TIME_PAPER_RESEARCH','sampled':0,'errors':[],

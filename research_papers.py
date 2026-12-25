@@ -34,6 +34,8 @@ N_ASIA, N_OIF = 'C11S1_ASIA_VWAP_1H_PAPER', 'C12S2_MKT_OI_FLUSH_1H_PAPER'
 N_WK, N_WHALE = 'C14S1_WK_OPEN_MAGNET_1H_PAPER', 'C14S2_TOP_ACCT_VS_POS_1H_PAPER'
 N_WKREV = 'C18S1_WEEKEND_MOVE_REV_1H_PAPER'
 N_VWAP_LIVE_LONG = 'VWAP_RANGE_MR_SENS_LONG_1H'
+N_C9_CLIMAX_LIVE_LONG = 'C9S1_HOURNORM_CLIMAX_LONG_1H'
+N_C8_WKND_LIVE_LONG = 'C8S1_WEEKEND_VWAP_LONG_1H'
 MODELS = (N_VWAP, N_DIP, N_C9, N_ASIA, N_OIF, N_WK, N_WHALE, N_WKREV)
 OI_PATH = '/futures/data/openInterestHist'
 OI_FILE = 'research_oi_cache.json'
@@ -70,6 +72,11 @@ DEFAULT = {
     # cycle18_s1.t4(k=2.0, xh=12, tpf=0.7): Пн 00–11 UTC, движение от закрытия бара Пт 20:00 UTC > 2·sigd → против движения
     'c18s1_weekend_move_rev': {'enabled': True, 'k': 2.0, 'xh': 12, 'tpf': 0.7, 'sl_move': 0.6, 'sl_sigma': 0.5,
                                'ref_ffill_bars': 60, 'max_hold_bars': 24},
+    'c9s1_hournorm_climax': {'enabled': True, 'k': 2.5, 'm': 2.5, 'loc': 0.6, 'tpf': 1.0, 'sl_sigma': 0.1,
+                             'atr_bars': 24, 'vol_days': 30, 'vol_min_days': 15, 'max_hold_bars': 24,
+                             'max_stop_pct': 25.0},
+    'c8s1_weekend_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 1.01,
+                          'tp_mult': 1.0, 'sl_mult': 1.5, 'max_hold_bars': 48, 'max_stop_pct': 25.0},
 }
 
 
@@ -1455,4 +1462,228 @@ def live_vwap_long_candidates(root, marketdata, scan_symbols, now_ms, cfg):
         elif cand:
             out.append(cand)
     info['candidates'] = len(out)
+    return out, info
+
+
+def atr_n(g, i, n=24):
+    """Простое скользящее среднее TR за n баров (включая i); None, если данных недостаточно."""
+    if i - n + 1 < 1:
+        return None
+    acc = 0.0
+    for k in range(i - n + 1, i + 1):
+        if g.c[k] is None or g.c[k - 1] is None:
+            return None
+        pc = g.c[k - 1]
+        tr = max(g.h[k] - g.l[k], abs(g.h[k] - pc), abs(g.l[k] - pc))
+        acc += tr
+    return acc / n
+
+
+def hour_vol_z(g, i, days=30, min_days=15):
+    """log(v_i) против медианы и std (ddof=1) того же часа UTC за предыдущие days дней (строго каузально, shift 1)."""
+    if g.c[i] is None or g.v[i] is None or g.v[i] <= 0:
+        return None
+    vals = []
+    for d in range(1, int(days) + 1):
+        k = i - 24 * d
+        if k < 0:
+            break
+        if g.c[k] is not None and g.v[k] is not None and g.v[k] > 0:
+            vals.append(math.log(g.v[k]))
+    if len(vals) < int(min_days) or len(vals) < 2:
+        return None
+    svals = sorted(vals)
+    mid = len(svals) // 2
+    med = svals[mid] if len(svals) % 2 == 1 else 0.5 * (svals[mid - 1] + svals[mid])
+    mean = sum(vals) / len(vals)
+    sd = math.sqrt(sum((x - mean) ** 2 for x in vals) / (len(vals) - 1))
+    if sd <= 0:
+        return None
+    return (math.log(g.v[i]) - med) / sd
+
+
+def signal_c9_climax(g, i, cfg):
+    """-> (dict | None, reason). cycle9_s1.t6(k=2.5, m=2.5, loc=0.6, tpf=1.0), LONG-only."""
+    c = cfg
+    if i < 1 or g.c[i] is None or g.c[i - 1] is None:
+        return None, 'NO_BAR'
+    s = sigma_d(g, i)
+    if s is None or s <= 0:
+        return None, 'NO_SIGMA'
+    prev_atr = atr_n(g, i - 1, int(c['atr_bars']))
+    if prev_atr is None or prev_atr <= 0:
+        return None, 'NO_ATR'
+    vz = hour_vol_z(g, i, int(c['vol_days']), int(c['vol_min_days']))
+    if vz is None:
+        return None, 'NO_VOLZ'
+    rng = g.h[i] - g.l[i]
+    if rng <= 0:
+        return None, 'ZERO_RANGE'
+    if not rng > float(c['m']) * prev_atr:
+        return None, 'LOW_RANGE'
+    if not vz > float(c['k']):
+        return None, 'LOW_VOLZ'
+    px = g.c[i]
+    cl = (px - g.l[i]) / rng
+    if px < g.c[i - 1] and cl > float(c['loc']):
+        side = 'LONG'
+    elif px > g.c[i - 1] and cl < 1.0 - float(c['loc']):
+        return None, 'SHORT_EXCLUDED'
+    else:
+        return None, 'NO_WICK_REVERSAL'
+    tp_frac = float(c['tpf']) * rng / px
+    sl_frac = (1.0 - g.l[i] / px) + float(c['sl_sigma']) * s
+    if not (tp_frac > 0 and sl_frac > 0):
+        return None, 'INVALID_DIST'
+    return {
+        'side': side, 'tp_frac': tp_frac, 'sl_frac': sl_frac, 'sigma_d': s,
+        'max_bars': int(c['max_hold_bars']),
+        'ind': {'hour_vol_z': round(vz, 4), 'range_atr_ratio': round(rng / prev_atr, 4), 'close_loc': round(cl, 4)},
+    }, 'SIGNAL'
+
+
+def c9_climax_long_candidate(sym, g, i, cfg):
+    """LONG-only live-кандидат C9S1_HOURNORM_CLIMAX_LONG_1H."""
+    mc = dict(DEFAULT['c9s1_hournorm_climax'], **(cfg or {}))
+    sig, why = signal_c9_climax(g, i, mc)
+    if not sig:
+        return None, why
+    px = g.c[i]
+    tp = px * (1.0 + sig['tp_frac'])
+    stop = px * (1.0 - sig['sl_frac'])
+    if not (stop > 0 and stop < px < tp):
+        return None, 'INVALID_PRICES'
+    sp = abs(px - stop) / px * 100.0
+    if sp > float(mc.get('max_stop_pct', 25.0)):
+        return None, 'STOP_TOO_WIDE'
+    return dict(
+        strategy=N_C9_CLIMAX_LIVE_LONG, symbol=sym, source='BingX', frame='1h', side='LONG',
+        signal_open_ms=g.t(i), reference_close=px, stop=stop, take=tp, fixed_take=True,
+        sigma=sig['sigma_d'], hour_vol_z=sig['ind']['hour_vol_z'],
+        range_atr_ratio=sig['ind']['range_atr_ratio'], close_loc=sig['ind']['close_loc'],
+        stop_pct_actual=round(sp, 3), reward_r=round(sig['tp_frac'] / sig['sl_frac'], 4),
+    ), 'CANDIDATE'
+
+
+def signal_c8_weekend_vwap(g, i, cfg):
+    """-> (dict | None, reason). cycle8_s1.t2(vw=24, z=1.5, er=1.01, tpf=1.0), LONG-only, flat Sun 23 UTC."""
+    c = cfg
+    if g.c[i] is None:
+        return None, 'NO_BAR'
+    dt = datetime.datetime.fromtimestamp(g.t(i) / 1000, datetime.timezone.utc)
+    dow, hr = dt.weekday(), dt.hour
+    if not (dow == 5 or (dow == 6 and hr <= 20)):
+        return None, 'NOT_WEEKEND'
+    s = sigma_d(g, i)
+    if s is None or s <= 0:
+        return None, 'NO_SIGMA'
+    vw = vwap_n(g, i, int(c['vwap_bars']))
+    if vw is None:
+        return None, 'NO_VWAP'
+    er = er_n(g, i, int(c['er_bars']))
+    if er is None:
+        return None, 'NO_ER'
+    if not er < float(c['er_max']):
+        return None, 'NOT_RANGE'
+    px = g.c[i]
+    dev = (px / vw - 1.0) / s
+    if dev < -float(c['z']):
+        side = 'LONG'
+    elif dev > float(c['z']):
+        return None, 'SHORT_EXCLUDED'
+    else:
+        return None, 'INSIDE_BAND'
+    dist = abs(vw / px - 1.0)
+    if not dist > 0:
+        return None, 'NO_DISTANCE'
+    bars_to_sun23 = (47 - hr) if dow == 5 else (23 - hr)
+    max_bars = min(int(c['max_hold_bars']), max(1, bars_to_sun23))
+    return {
+        'side': side, 'tp_frac': float(c['tp_mult']) * dist, 'sl_frac': float(c['sl_mult']) * dist,
+        'tp_px': px * (1.0 + float(c['tp_mult']) * dist), 'vwap24': vw, 'sigma_d': s,
+        'max_bars': max_bars, 'force_exit_utc': 'SUN_23_UTC',
+        'ind': {'vwap24': vw, 'dev_sigma': round(dev, 4), 'er72': round(er, 4)},
+    }, 'SIGNAL'
+
+
+def c8_weekend_vwap_long_candidate(sym, g, i, cfg):
+    """LONG-only live-кандидат C8S1_WEEKEND_VWAP_LONG_1H (входы сб 00 – вс 20 UTC, выход не позже вс 23:00 UTC)."""
+    mc = dict(DEFAULT['c8s1_weekend_vwap'], **(cfg or {}))
+    sig, why = signal_c8_weekend_vwap(g, i, mc)
+    if not sig:
+        return None, why
+    px = g.c[i]
+    tp = sig['tp_px']
+    stop = px * (1.0 - sig['sl_frac'])
+    if not (stop > 0 and stop < px < tp):
+        return None, 'INVALID_PRICES'
+    sp = abs(px - stop) / px * 100.0
+    if sp > float(mc.get('max_stop_pct', 25.0)):
+        return None, 'STOP_TOO_WIDE'
+    return dict(
+        strategy=N_C8_WKND_LIVE_LONG, symbol=sym, source='BingX', frame='1h', side='LONG',
+        signal_open_ms=g.t(i), reference_close=px, stop=stop, take=tp, fixed_take=True,
+        vwap_entry=sig['vwap24'], sigma=sig['sigma_d'], deviation_sigma=sig['ind']['dev_sigma'],
+        er72=sig['ind']['er72'], stop_pct_actual=round(sp, 3),
+        reward_r=round(sig['tp_frac'] / sig['sl_frac'], 4),
+        max_hold_bars=sig['max_bars'], force_exit_utc=sig['force_exit_utc'],
+    ), 'CANDIDATE'
+
+
+def live_kline_long_candidates(root, marketdata, scan_symbols, now_ms, cfg):
+    """Возвращает live LONG-кандидатов для C9S1_HOURNORM_CLIMAX_LONG_1H и C8S1_WEEKEND_VWAP_LONG_1H из кэша 1h-баров."""
+    c = dict(DEFAULT, **(cfg or {}))
+    info = {'status': 'OK', 'symbols': 0, 'checked': 0, 'c9_candidates': 0, 'c8_candidates': 0, 'errors': []}
+    mc9 = dict(DEFAULT['c9s1_hournorm_climax'], **(c.get('c9s1_hournorm_climax') or {}))
+    mc8 = dict(DEFAULT['c8s1_weekend_vwap'], **(c.get('c8s1_weekend_vwap') or {}))
+    if not c.get('enabled', True) or (not mc9.get('enabled', True) and not mc8.get('enabled', True)):
+        info['status'] = 'DISABLED'
+        return [], info
+    cache = load_json(os.path.join(str(root), BARS_FILE), {})
+    store = cache.get('bars') or {}
+    syms = list(dict.fromkeys([s for s in scan_symbols] + [s for s in c['core11']]))
+    info['symbols'] = len(syms)
+    keep = int(c['cache_bars'])
+    grids = {}
+    for s in syms:
+        merged = {int(b[0]): b for b in store.get(s, [])}
+        bars = (marketdata or {}).get((s, '1h'))
+        if bars:
+            for b in bars:
+                if b['t'] + H1 <= now_ms:
+                    merged[b['t']] = [b['t'], b['o'], b['h'], b['l'], b['c'], b['v']]
+        rows = [merged[t] for t in sorted(merged)][-keep:]
+        if len(rows) >= 30:
+            try:
+                grids[s] = Grid([{'t': r[0], 'o': r[1], 'h': r[2], 'l': r[3], 'c': r[4], 'v': r[5]} for r in rows])
+            except Exception as e:
+                info['errors'].append('grid_' + type(e).__name__)
+    if not grids:
+        return [], info
+    last_closed = min((now_ms // H1) * H1 - H1, max(g.t(g.n - 1) for g in grids.values()))
+    out = []
+    for s in syms:
+        g = grids.get(s)
+        if g is None:
+            continue
+        i = g.idx(last_closed)
+        if i is None or g.c[i] is None:
+            continue
+        info['checked'] += 1
+        if mc9.get('enabled', True):
+            try:
+                cand, _ = c9_climax_long_candidate(s, g, i, mc9)
+                if cand:
+                    out.append(cand)
+                    info['c9_candidates'] += 1
+            except Exception as e:
+                info['errors'].append('c9_' + type(e).__name__)
+        if mc8.get('enabled', True):
+            try:
+                cand, _ = c8_weekend_vwap_long_candidate(s, g, i, mc8)
+                if cand:
+                    out.append(cand)
+                    info['c8_candidates'] += 1
+            except Exception as e:
+                info['errors'].append('c8_' + type(e).__name__)
     return out, info
