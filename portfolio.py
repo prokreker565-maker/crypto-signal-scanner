@@ -86,6 +86,7 @@ def build_trades(fills):
                 side = 'LONG' if remaining > 0 else 'SHORT'
                 tr = b['tr'] = {'sym': f['sym'], 'side': side, 'entry_t': f['t'], 'open_qty': 0.0, 'open_cost': 0.0,
                                 'max_qty': 0.0, 'close_qty': 0.0, 'close_cost': 0.0, 'exit_t': None, 'pnl': 0.0,
+                                'api_pnl': 0.0, 'fee_sum': 0.0, 'has_api_pnl': False,
                                 'closed': False, 'fills': 0}
                 b['pos'] = 0.0
             if touched is None:
@@ -108,6 +109,10 @@ def build_trades(fills):
             tr['fills'] += 1
         if touched is not None:                  # PnL и комиссия исполнения относятся к сделке, которую оно затронуло первой
             touched['pnl'] += f['pnl'] + f['fee']
+            touched['api_pnl'] += f['pnl']
+            touched['fee_sum'] += f['fee']
+            if f['pnl'] != 0:
+                touched['has_api_pnl'] = True
             touched['last_oid'] = f['oid'] or f['tid']
     for b in books.values():
         if b['tr'] is not None:
@@ -117,10 +122,16 @@ def build_trades(fills):
         entry = tr['open_cost'] / tr['open_qty'] if tr['open_qty'] else None
         if not entry:
             continue
+        pnl = tr['api_pnl'] + tr['fee_sum']
+        # fillHistory (резерв) не отдаёт realizedPnl: для закрытой сделки считаем PnL по ценам входа/выхода + комиссии.
+        # Если realizedPnl был хотя бы у одного исполнения — оставляем точное значение API.
+        if not tr['has_api_pnl'] and tr['closed'] and tr['open_qty'] > 0 and tr['close_qty'] > 0:
+            gross = (tr['close_cost'] - tr['open_cost']) if tr['side'] == 'LONG' else (tr['open_cost'] - tr['close_cost'])
+            pnl = gross + tr['fee_sum']
         res.append({'sym': tr['sym'], 'side': tr['side'], 'entry_t': tr['entry_t'], 'entry': entry, 'qty': tr['max_qty'],
                     'notional': entry * tr['max_qty'], 'exit_t': tr['exit_t'] if tr['closed'] else None,
                     'exit': (tr['close_cost'] / tr['close_qty']) if tr['closed'] and tr['close_qty'] else None,
-                    'pnl': tr['pnl'], 'closed': tr['closed'], 'oid': tr.get('last_oid', '')})
+                    'pnl': pnl, 'closed': tr['closed'], 'oid': tr.get('last_oid', '')})
     return sorted(res, key=lambda r: r['entry_t'])
 
 
@@ -203,7 +214,8 @@ def _px(x):
 def close_text(tr):
     src = f"по сигналу {tr['model']}" if tr.get('model') else 'ручная'
     r = f" ({tr['r']:+.2f}R)" if tr.get('r') is not None else ''
-    return (f"📕 Позиция закрыта: {tr['sym']} {tr['side']} · {src} · {_usd(tr['pnl'])}{r} · "
+    icon = '📗' if tr['pnl'] > 0 else '📕'
+    return (f"{icon} Позиция закрыта: {tr['sym']} {tr['side']} · {src} · {_usd(tr['pnl'])}{r} · "
             f"вход {_px(tr['entry'])} → выход {_px(tr['exit'])}")
 
 

@@ -56,6 +56,87 @@ class BuildTradesTests(unittest.TestCase):
         self.assertEqual(trs, [])
 
 
+def fh(sym, side, price, qty, t, commission=-0.01, pos_side=None, realized=None, oid=None):
+    """Строка fillHistory: есть commission, realizedPnl отсутствует (или задан явно)."""
+    d = {'symbol': sym + '-USDT', 'side': side, 'price': str(price), 'volume': str(qty), 'filledTime': t,
+         'commission': str(commission), 'orderId': oid or str(t), 'tradeId': 'f' + str(t)}
+    if pos_side:
+        d['positionSide'] = pos_side
+    if realized is not None:
+        d['realizedPnl'] = realized
+    return d
+
+
+class FillHistoryPnlTests(unittest.TestCase):
+    def test_winning_long_without_realized_pnl(self):
+        trs = pf.build_trades([fh('ALLO', 'BUY', 0.16816, 200, 1000, commission=-0.015, pos_side='LONG'),
+                               fh('ALLO', 'SELL', 0.17329, 200, 5000, commission=-0.015, pos_side='LONG')])
+        self.assertEqual(len(trs), 1)
+        t = trs[0]
+        self.assertTrue(t['closed'])
+        self.assertEqual((t['sym'], t['side']), ('ALLO', 'LONG'))
+        self.assertAlmostEqual(t['pnl'], (0.17329 - 0.16816) * 200 - 0.03, places=6)
+        self.assertAlmostEqual(t['pnl'], 0.996, places=3)
+        self.assertGreater(t['pnl'], 0)
+        self.assertTrue(pf.close_text(t).startswith('📗'))
+
+    def test_winning_short_without_realized_pnl(self):
+        trs = pf.build_trades([fh('ETH', 'SELL', 1474.12, 0.11, 1000, commission=-0.08, pos_side='SHORT'),
+                               fh('ETH', 'BUY', 1466.1, 0.11, 5000, commission=-0.08, pos_side='SHORT')])
+        self.assertEqual(len(trs), 1)
+        t = trs[0]
+        self.assertTrue(t['closed'])
+        self.assertEqual(t['side'], 'SHORT')
+        self.assertAlmostEqual(t['pnl'], (1474.12 - 1466.1) * 0.11 - 0.16, places=6)
+        self.assertAlmostEqual(t['pnl'], 0.722, places=3)
+        self.assertGreater(t['pnl'], 0)
+
+    def test_losing_long_and_short_without_realized_pnl(self):
+        t = pf.build_trades([fh('SOL', 'BUY', 100, 2, 1000, commission=-0.1),
+                             fh('SOL', 'SELL', 98, 2, 5000, commission=-0.1)])[0]
+        self.assertTrue(t['closed'])
+        self.assertAlmostEqual(t['pnl'], -4.0 - 0.2, places=6)
+        self.assertTrue(pf.close_text(t).startswith('📕'))
+        t = pf.build_trades([fh('SOL', 'SELL', 100, 2, 1000, commission=-0.1, pos_side='SHORT'),
+                             fh('SOL', 'BUY', 103, 2, 5000, commission=-0.1, pos_side='SHORT')])[0]
+        self.assertEqual((t['side'], t['closed']), ('SHORT', True))
+        self.assertAlmostEqual(t['pnl'], -6.0 - 0.2, places=6)
+
+    def test_null_realized_pnl_treated_as_missing(self):
+        t = pf.build_trades([fh('ALLO', 'BUY', 0.16816, 200, 1000, commission=-0.015, realized=None),
+                             dict(fh('ALLO', 'SELL', 0.17329, 200, 5000, commission=-0.015), realizedPnl=None)])[0]
+        self.assertAlmostEqual(t['pnl'], 0.996, places=3)
+
+    def test_breakeven_close_without_realized_pnl_is_just_fees(self):
+        t = pf.build_trades([fh('SOL', 'BUY', 100, 2, 1000, commission=-0.1),
+                             fh('SOL', 'SELL', 100, 2, 5000, commission=-0.1)])[0]
+        self.assertAlmostEqual(t['pnl'], -0.2, places=6)
+
+    def test_scale_in_partial_closes_without_realized_pnl(self):
+        t = pf.build_trades([fh('ETH', 'BUY', 100, 1, 1000, commission=-0.05),
+                             fh('ETH', 'BUY', 110, 1, 2000, commission=-0.05),
+                             fh('ETH', 'SELL', 120, 1, 3000, commission=-0.05),
+                             fh('ETH', 'SELL', 130, 1, 4000, commission=-0.05)])[0]
+        self.assertTrue(t['closed'])
+        self.assertAlmostEqual(t['entry'], 105.0)
+        self.assertAlmostEqual(t['exit'], 125.0)
+        self.assertAlmostEqual(t['pnl'], (120 + 130) - (100 + 110) - 0.2, places=6)
+
+    def test_open_trade_without_realized_pnl_keeps_fees_only(self):
+        t = pf.build_trades([fh('ETH', 'BUY', 100, 2, 1000, commission=-0.05),
+                             fh('ETH', 'SELL', 120, 1, 3000, commission=-0.05)])[0]
+        self.assertFalse(t['closed'])
+        self.assertAlmostEqual(t['pnl'], -0.1, places=6)
+
+    def test_api_realized_pnl_still_used_unchanged(self):
+        # realizedPnl от API имеет приоритет, даже если цены дают другое значение
+        t = pf.build_trades([fill('DOGE', 'BUY', 100, 10, 1000), fill('DOGE', 'SELL', 110, 10, 5000, pnl=90.0)])[0]
+        self.assertAlmostEqual(t['pnl'], 90.0 - 0.02, places=6)
+        t = pf.build_trades([fh('XMR', 'BUY', 370, 0.1, 1000, commission=-0.02, pos_side='LONG', realized='0'),
+                             fh('XMR', 'SELL', 375, 0.1, 5000, commission=-0.02, pos_side='LONG', realized='0.5')])[0]
+        self.assertAlmostEqual(t['pnl'], 0.46, places=6)
+
+
 def sig(model='M1', sym='DOGE', side='LONG', entry=100.0, stop=98.0, t=1000):
     return {'id': 's', 'sym': sym, 'side': side, 'entry': entry, 'stop': stop, 't': t, 'model': model}
 

@@ -270,6 +270,30 @@ class BingXHistoryFallbackTests(unittest.TestCase):
         self.assertAlmostEqual(snap['trades'][0]['pnl'], 0.46, places=4)
         self.assertIn('/openApi/swap/v2/trade/fillHistory', [p for p, _ in fc.calls])
 
+
+    def test_fill_history_without_realized_pnl_counts_closed_trades_and_pnl(self):
+        rows = [
+            {'symbol': 'ALLO-USDT', 'side': 'BUY', 'positionSide': 'LONG', 'price': '0.16816', 'volume': '200',
+             'filledTime': NOW - 3 * H, 'commission': '-0.015', 'orderId': '20', 'tradeId': 'a1'},
+            {'symbol': 'ALLO-USDT', 'side': 'SELL', 'positionSide': 'LONG', 'price': '0.17329', 'volume': '200',
+             'filledTime': NOW - 2 * H, 'commission': '-0.015', 'orderId': '21', 'tradeId': 'a2'},
+            {'symbol': 'ETH-USDT', 'side': 'SELL', 'positionSide': 'SHORT', 'price': '1474.12', 'volume': '0.11',
+             'filledTm': '2026-12-24T05:00:00+00:00', 'commission': '-0.08', 'orderId': '22', 'tradeId': 'e1'},
+            {'symbol': 'ETH-USDT', 'side': 'BUY', 'positionSide': 'SHORT', 'price': '1466.1', 'volume': '0.11',
+             'filledTime': NOW - H, 'commission': '-0.08', 'orderId': '23', 'tradeId': 'e2'},
+        ]
+        fc = _FallbackClient(fail_code='bad_json', fill_history_rows=rows)
+        cfg = dict(ps.DEFAULTS['account'], count_trades_since='2026-12-10')
+        snap = ba.snapshot(cfg, {'BINGX_SECRET_KEY': 'sec'}, NOW, client=fc, sleep=lambda _: None)
+        self.assertEqual(snap['parts']['history'], 'ok')
+        self.assertIn('/openApi/swap/v2/trade/fillHistory', [p for p, _ in fc.calls])
+        self.assertEqual(snap['closed_trades'], 2)
+        by_sym = {t['sym']: t for t in snap['trades']}
+        self.assertTrue(by_sym['ALLO']['closed'] and by_sym['ETH']['closed'])
+        self.assertAlmostEqual(by_sym['ALLO']['pnl'], 0.996, places=3)
+        self.assertAlmostEqual(by_sym['ETH']['pnl'], 0.722, places=3)
+        self.assertEqual(sum(1 for t in snap['trades'] if t['closed'] and t['pnl'] > 0), 2)
+
     def test_norm_fill_parses_filled_time_and_iso_filled_tm(self):
         f1 = portfolio.norm_fill({
             'symbol': 'BTC-USDT', 'side': 'BUY', 'positionSide': 'LONG',
