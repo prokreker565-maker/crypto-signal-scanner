@@ -34,7 +34,8 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertFalse(z['capped'])
         txt = self.render()
         self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): ${z['margin']:.0f}</b> (в поле «Сумма» · 5x, изолированная)\n"
-                      f"Позиция с 5x: {z['notional']:.0f} USDT · риск $100", txt)
+                      f"Позиция с 5x: {z['notional']:.0f} USDT · риск $100\n"
+                      f"Тейк — Лимит, стоп — Рынок", txt)
         self.assertIn('<b>Ставить: $', txt)                # строки BingX на месте
 
     def test_long_side_same_math(self):
@@ -43,11 +44,18 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertAlmostEqual(a['notional'], b['notional'], places=9)
 
     def test_non_top_model_has_no_line(self):
-        txt = self.render(top_tier=False)
+        # С allowed_models блок зависит от модели, а не от top_tier: модель вне списка — без блока даже при top_tier=True.
+        txt = self.render(row=_row(strategy='VWAP_RANGE_REV_1H'), top_tier=False)
         self.assertNotIn('Hash Hedge $10k', txt)
+        self.assertNotIn('Hash Hedge $10k', self.render(row=_row(strategy='VWAP_RANGE_REV_1H'), top_tier=True))
+        # Без списка — прежнее правило: не топ-модель без блока.
+        s = dict(ps.load_settings(), hash_hedge={k: v for k, v in HH.items() if k != 'allowed_models'})
+        self.assertNotIn('Hash Hedge $10k', self.render(s=s, top_tier=False))
 
     def test_top_models_only_false_shows_for_all(self):
-        s = dict(ps.load_settings(), hash_hedge=dict(HH, top_models_only=False))
+        # top_models_only действует только без allowed_models (fallback).
+        base = {k: v for k, v in HH.items() if k != 'allowed_models'}
+        s = dict(ps.load_settings(), hash_hedge=dict(base, top_models_only=False))
         self.assertIn('<b>Hash Hedge $10k</b>', self.render(s=s, top_tier=False))
 
     def test_tight_stop_hits_9900_cap(self):
@@ -61,7 +69,8 @@ class HashHedgeSizingTests(unittest.TestCase):
         self.assertLess(z['actual_risk_usd'], 100.0)
         txt = self.render(row=_row(ref=100.0, stop=100.5, take=99.0))
         self.assertIn(f"<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): $1980</b> (в поле «Сумма» · 5x, изолированная)\n"
-                      f"Позиция с 5x: 9900 USDT · риск ${z['actual_risk_usd']:.2f}", txt)
+                      f"Позиция с 5x: 9900 USDT · риск ${z['actual_risk_usd']:.2f}\n"
+                      f"Тейк — Лимит, стоп — Рынок", txt)
         self.assertLessEqual(z['notional'], 9985.02)
 
     def test_cap_via_max_margin_pct_fallback(self):
@@ -181,6 +190,81 @@ class HashHedgeAllowedSymbolsTests(unittest.TestCase):
         self.assertTrue(ps.is_hash_hedge_symbol('1000BONK-USDT', cfg))
         self.assertFalse(ps.is_hash_hedge_symbol('ALLOUSDT', cfg))
         self.assertFalse(ps.is_hash_hedge_symbol('', cfg))
+
+
+ALLOWED_6 = ["OI_PRICE_EXPANSION_REAL_OI_SHORT_1H", "MTF_LAB_WEEKLY_FLIP_SHORT_1H", "VWAP_RANGE_MR_SENS_LONG_1H",
+             "PUMP_FADE_SHORT_15M_1H", "C9S1_HOURNORM_CLIMAX_LONG_1H", "C8S1_WEEKEND_VWAP_LONG_1H"]
+EXCLUDED = ("VWAP_RANGE_REV_1H", "CVD_DIVERGENCE_REV_1H")
+
+
+class HashHedgeAllowedModelsTests(unittest.TestCase):
+    def render(self, strategy, symbol='SOL', s=None, top_tier=False, model_state=None):
+        s = s or ps.load_settings()
+        row = dict(_row(strategy=strategy), symbol=symbol)
+        sz = ps.size_position(row['reference_close'], row['stop'], row['side'], s)
+        return ps.format_message(row, sz, 'DOWNTREND', s, grade={'grade': 'A', 'score': 7}, top_tier=top_tier,
+                                 model_state=model_state)
+
+    def assert_bingx_alert(self, txt, symbol='SOL'):
+        self.assertIn(f"\u2014 {symbol}USDT</b>", txt)
+        self.assertIn('<b>Ставить: $', txt)
+        self.assertIn('<b>Тейк: ', txt)
+        self.assertIn('<b>Стоп: ', txt)
+
+    def test_settings_allowed_models_six(self):
+        import json
+        raw = json.loads((Path(__file__).resolve().parent.parent / 'settings.json').read_text(encoding='utf-8'))
+        self.assertEqual(raw['hash_hedge']['allowed_models'], ALLOWED_6)
+        self.assertEqual(ps.DEFAULTS['hash_hedge']['allowed_models'], ALLOWED_6)
+        self.assertEqual(ps.load_settings()['hash_hedge']['allowed_models'], ALLOWED_6)
+        for m in EXCLUDED:
+            self.assertNotIn(m, ALLOWED_6)
+            self.assertIn(m, ps.load_settings()['active_models'])   # обычные алерты BingX этих моделей остаются
+
+    def test_excluded_models_get_bingx_alert_without_hash_hedge(self):
+        for m in EXCLUDED:
+            for top in (True, False):          # даже если rolling basis = top_pf
+                txt = self.render(m, top_tier=top)
+                self.assertNotIn('Hash Hedge', txt, (m, top))
+                self.assert_bingx_alert(txt)
+                self.assertIn(f"Модель: {m}", txt)
+
+    def test_allowed_models_get_block_regardless_of_basis(self):
+        for m in ALLOWED_6:
+            for top in (True, False):          # basis default / avg_r_positive тоже получают блок
+                txt = self.render(m, top_tier=top)
+                self.assertIn('<b>Hash Hedge $10k</b>', txt, (m, top))
+                self.assertIn('\nТейк — Лимит, стоп — Рынок', txt, m)
+                self.assert_bingx_alert(txt)
+
+    def test_allowed_models_not_on_disallowed_symbols(self):
+        for m in ALLOWED_6:
+            for sym in ('ALLO', 'ALLO-USDT', 'BLESS'):
+                txt = self.render(m, symbol=sym, top_tier=True)
+                self.assertNotIn('Hash Hedge', txt, (m, sym))
+                self.assertIn('<b>Ставить: $', txt)
+
+    def test_paused_or_paper_allowed_model_has_no_block(self):
+        m = ALLOWED_6[0]
+        for st in ({'paused': True}, {'paper': True}):
+            self.assertNotIn('Hash Hedge', self.render(m, top_tier=True, model_state=st), st)
+        self.assertIn('<b>Hash Hedge $10k</b>', self.render(m, model_state={'paused': False, 'basis': 'default'}))
+
+    def test_fallback_to_top_pf_without_allowed_models(self):
+        base = {k: v for k, v in HH.items() if k != 'allowed_models'}
+        for hh in (base, dict(base, allowed_models=[]), dict(base, allowed_models=None)):
+            s = dict(ps.load_settings(), hash_hedge=hh)
+            self.assertIsNone(ps.hash_hedge_allowed_models(hh))
+            for m in ALLOWED_6 + list(EXCLUDED):
+                self.assertIn('<b>Hash Hedge $10k</b>', self.render(m, s=s, top_tier=True), (hh, m))
+                self.assertNotIn('Hash Hedge', self.render(m, s=s, top_tier=False), (hh, m))
+            self.assertNotIn('Hash Hedge', self.render(ALLOWED_6[0], symbol='ALLO', s=s, top_tier=True))
+
+    def test_bingx_part_unchanged_for_excluded_model(self):
+        # Часть алерта BingX у исключённой модели совпадает с алертом без блока Hash Hedge вообще.
+        s_off = dict(ps.load_settings(), hash_hedge=dict(HH, enabled=False))
+        for m in EXCLUDED:
+            self.assertEqual(self.render(m, top_tier=True), self.render(m, s=s_off, top_tier=True))
 
 
 if __name__ == '__main__':

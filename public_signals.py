@@ -230,6 +230,9 @@ DEFAULTS = {
     # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
     'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 1.0, 'max_leverage': 5.0,
                    'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True,
+                   # белый список моделей для блока «Hash Hedge $10k» (те же 6 проверенных моделей, что в чат-проверке).
+                   # Непустой список: блок только для этих моделей (независимо от basis top_pf); пустой/нет — старое правило top_pf.
+                   'allowed_models': ['OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'VWAP_RANGE_MR_SENS_LONG_1H', 'PUMP_FADE_SHORT_15M_1H', 'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H'],
                    # официальный список крипто-инструментов Hash Hedge (gitbook rules/coins-limit, 135 шт.):
                    # ограничивает ТОЛЬКО блок «Hash Hedge $10k» в алерте, список пар сканера не сужает.
                    'allowed_symbols': [
@@ -639,14 +642,39 @@ def _hh_amt(x):
     return f"{x:.0f}" if abs(x) >= 100 else f"{x:.2f}"
 
 
-def hash_hedge_line(row, settings, limit=None, top_tier=False):
-    """Блок Hash Hedge для алерта (только топ-модели): заголовок жирным, затем жирным маржа — число
-    для поля «Сумма» терминала Hash Hedge (туда вводится маржа в USDT, не номинал с 5x),
-    затем позиция с плечом и риск. None — если блок не нужен."""
+def hash_hedge_allowed_models(cfg):
+    """Белый список моделей Hash Hedge (hh_cfg['allowed_models']) как множество имён.
+    None — список отсутствует/пуст: действует старое правило «только топ-модели» (basis top_pf)."""
+    am = (cfg or {}).get('allowed_models')
+    if not isinstance(am, (list, tuple, set)):
+        return None
+    names = {str(x).strip() for x in am if isinstance(x, str) and x.strip()}
+    return names or None
+
+
+def hash_hedge_model_ok(row, settings, top_tier=False, model_state=None):
+    """Нужен ли сигналу блок Hash Hedge по модели.
+    Если задан непустой allowed_models — только модели из списка, и только если модель не на паузе и не paper
+    (независимо от basis top_pf). Иначе — прежнее правило top_models_only / top_tier."""
+    cfg = (settings or {}).get('hash_hedge') or {}
+    allowed = hash_hedge_allowed_models(cfg)
+    if allowed is not None:
+        st = model_state if isinstance(model_state, dict) else {}
+        if st.get('paused') or st.get('paper') or row.get('paused') or row.get('paper') or row.get('paper_only'):
+            return False
+        model = row.get('strategy') or row.get('model')
+        return isinstance(model, str) and model.strip() in allowed
+    return not (cfg.get('top_models_only', True) and not top_tier)
+
+
+def hash_hedge_line(row, settings, limit=None, top_tier=False, model_state=None):
+    """Блок Hash Hedge для алерта (модели из allowed_models, а без списка — только топ-модели): заголовок жирным,
+    затем жирным маржа — число для поля «Сумма» терминала Hash Hedge (туда вводится маржа в USDT, не номинал с 5x),
+    затем позиция с плечом и риск, последней строкой — подсказка по исполнению. None — если блок не нужен."""
     cfg = (settings or {}).get('hash_hedge') or {}
     if not cfg.get('enabled', False):
         return None
-    if cfg.get('top_models_only', True) and not top_tier:
+    if not hash_hedge_model_ok(row, settings, top_tier=top_tier, model_state=model_state):
         return None
     # Монеты вне официального списка Hash Hedge: обычный алерт BingX остаётся, блок Hash Hedge не добавляется.
     if not is_hash_hedge_symbol(row.get('symbol'), cfg):
@@ -666,7 +694,8 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False):
     lev = f"{z['leverage']:g}"
     return (f"<b>Hash Hedge {label}</b>\n"
             f"<b>Сумма (USDT): ${_hh_amt(z['margin'])}</b> (в поле «Сумма» · {lev}x, изолированная)\n"
-            f"Позиция с {lev}x: {_hh_amt(z['notional'])} USDT · риск {risk_s}")
+            f"Позиция с {lev}x: {_hh_amt(z['notional'])} USDT · риск {risk_s}\n"
+            f"Тейк — Лимит, стоп — Рынок")
 
 
 SIDE_RU = {'LONG': 'ЛОНГ', 'SHORT': 'ШОРТ'}
@@ -694,7 +723,7 @@ def time_exit_line(time_exit, frame):
 
 
 def format_message(row, sizing, regime, settings, priority=False, grade=None, time_exit=None, stage=None, equity=None,
-                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False):
+                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False, model_state=None):
     """Алерт для Telegram (HTML <b>): направление — инструмент, плечо, вход (рынок/лимит), своя маржа жирным,
     тейк жирным, стоп жирным, затем остальное (модель, ТФ, риск, предупреждения, блок Hash Hedge) и выход по времени.
     Логика/расчёты не меняются."""
@@ -747,7 +776,7 @@ def format_message(row, sizing, regime, settings, priority=False, grade=None, ti
         rest.append('⚠️ ' + ' · '.join(warn))
     blocks.append(rest)
 
-    hh = hash_hedge_line(row, settings, limit=limit, top_tier=top_tier)
+    hh = hash_hedge_line(row, settings, limit=limit, top_tier=top_tier, model_state=model_state)
     if hh:
         blocks.append(hh.split('\n'))
     te = time_exit_line(time_exit, row['frame'])
@@ -2589,7 +2618,8 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                              streak=(streak['n'], risk) if boosted else None,
                                              b_tag=({'regime': regime, 'risk': risk, 'lev': lev_max, 'side': row['side'].upper()} if (b_exc or b_long_exc) else None),
                                              limit=lim, early=efr,
-                                             top_tier=is_top_tier_model(o, s))))
+                                             top_tier=is_top_tier_model(o, s),
+                                             model_state=o)))
         ps['sent'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                  'risk_pct': round(sizing['real_risk_pct'], 4),
                                  **({} if equity else {'notional': round(sizing['notional'], 2)}),

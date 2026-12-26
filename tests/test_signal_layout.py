@@ -32,7 +32,8 @@ class SignalOrderTests(unittest.TestCase):
         self.assertEqual(pos, sorted(pos), f'wrong order {list(zip(needles, pos))}\n{txt}')
 
     def test_non_top_tier_limit_entry_order(self):
-        txt, sz = _render(limit={'price': 100.05, 'valid_bars': 2})
+        # модель вне allowed_models Hash Hedge — обычный алерт BingX без блока HH
+        txt, sz = _render(row=_row(strategy='VWAP_RANGE_REV_1H'), limit={'price': 100.05, 'valid_bars': 2})
         self.assert_order(txt, [
             '🔴 <b>ШОРТ — SOLUSDT</b>',
             'Плечо: ',
@@ -70,7 +71,8 @@ class SignalOrderTests(unittest.TestCase):
         ])
         z = ps.hash_hedge_sizing(100.0, 103.0, s['hash_hedge'])
         self.assertIn(f"\n\n<b>Hash Hedge $10k</b>\n<b>Сумма (USDT): ${z['margin']:.0f}</b> (в поле «Сумма» · 5x, изолированная)\n"
-                      f"Позиция с 5x: {z['notional']:.0f} USDT · риск $100\n\nВыход по времени:", txt)
+                      f"Позиция с 5x: {z['notional']:.0f} USDT · риск $100\n"
+                      f"Тейк — Лимит, стоп — Рынок\n\nВыход по времени:", txt)
 
     def test_long_header_and_blocks_separated_by_blank_lines(self):
         txt, _ = _render(row=_row(side='LONG', symbol='BTC', stop=97.0, take=104.5))
@@ -106,7 +108,8 @@ class SignalHtmlSafetyTests(unittest.TestCase):
         row = _row(symbol='A<B&C', strategy='MODEL <x> & y')
         # список монет Hash Hedge здесь не проверяется: разрешаем тестовый символ, чтобы блок HH был в сообщении
         s0 = ps.load_settings()
-        s = dict(s0, hash_hedge=dict(s0['hash_hedge'], allowed_symbols=list(s0['hash_hedge']['allowed_symbols']) + ['A<B&C']))
+        s = dict(s0, hash_hedge=dict(s0['hash_hedge'], allowed_symbols=list(s0['hash_hedge']['allowed_symbols']) + ['A<B&C'],
+                                            allowed_models=list(s0['hash_hedge']['allowed_models']) + ['MODEL <x> & y']))
         txt, _ = _render(row=row, top_tier=True, s=s)
         p = ps.telegram_text_payload(txt)
         self.assertEqual(p['parse_mode'], 'HTML')
@@ -120,7 +123,7 @@ class SignalHtmlSafetyTests(unittest.TestCase):
         self.assertGreaterEqual(p['text'].count('<b>'), 5)   # заголовок, ставить, тейк, стоп, HH x2
 
     def test_bold_tags_balanced_in_plain_signal(self):
-        txt, _ = _render()
+        txt, _ = _render(row=_row(strategy='VWAP_RANGE_REV_1H'))   # без блока Hash Hedge
         p = ps.telegram_text_payload(txt)
         self.assertEqual(p['parse_mode'], 'HTML')
         self.assertEqual(p['text'].count('<b>'), 4)

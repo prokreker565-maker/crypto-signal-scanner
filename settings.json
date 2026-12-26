@@ -726,6 +726,14 @@
     "max_notional_usd": 9900.0,
     "fee_roundtrip_pct": 0.06,
     "top_models_only": true,
+    "allowed_models": [
+      "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
+      "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
+      "VWAP_RANGE_MR_SENS_LONG_1H",
+      "PUMP_FADE_SHORT_15M_1H",
+      "C9S1_HOURNORM_CLIMAX_LONG_1H",
+      "C8S1_WEEKEND_VWAP_LONG_1H"
+    ],
     "allowed_symbols": [
       "1INCH",
       "AAVE",
