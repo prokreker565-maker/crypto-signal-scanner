@@ -1,0 +1,45 @@
+ПРОВЕРКА ПОЛОЖИТЕЛЬНЫХ PAPER-ВАРИАНТОВ ДО 15 ЗАКРЫТИЙ
+Отчёт сканера: 2026-12-26T15:42:04.406623+00:00
+Положительный результат при включении в список. Убыточные варианты остаются в отчёте.
+15 закрытий — предварительный разбор. У вариантов бывают общие сделки.
+
+active / BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H | 67/15 | R -22.62544 | осталось 0 | REVIEW_READY
+selection / COUNCIL_V3_NO_PRIMARY | 82/15 | R -7.68931 | осталось 0 | REVIEW_READY
+active / CVD_DIVERGENCE_REV_1H | 32/15 | R 5.57531 | осталось 0 | REVIEW_READY
+active / LIQ_CONTINUATION_15M | 31/15 | R 2.57291 | осталось 0 | REVIEW_READY
+active / LIQ_REVERSAL_15M | 19/15 | R -9.51015 | осталось 0 | REVIEW_READY
+experiments / MTF_LAB_WEEKLY_FLIP_SHORT_1H | 165/15 | R -36.709 | осталось 0 | REVIEW_READY
+active / OI_PRICE_EXPANSION_PROXY_SHORT_1H | 88/15 | R 7.74508 | осталось 0 | REVIEW_READY
+active / OI_PRICE_EXPANSION_REAL_OI_LONG_1H | 31/15 | R -17.64093 | осталось 0 | REVIEW_READY
+active / OI_PRICE_EXPANSION_REAL_OI_SHORT_1H | 111/15 | R 1.18118 | осталось 0 | REVIEW_READY
+active / OVERSOLD_HL_BREAK_LONG_1H | 413/15 | R 5.56623 | осталось 0 | REVIEW_READY
+active / PUMP_FADE_SHORT_15M_1H | 1138/15 | R 145.35635 | осталось 0 | REVIEW_READY
+active / ROLLING_VWAP_REV_SHORT_15M | 633/15 | R -136.09223 | осталось 0 | REVIEW_READY
+active / RS_LONG_VS_BTC_DOWN_1H | 60/15 | R -8.42624 | осталось 0 | REVIEW_READY
+active / VP_SUPPORT_LONG_1H | 197/15 | R -15.37463 | осталось 0 | REVIEW_READY
+active / VWAP_RANGE_MR_SENS_LONG_1H | 16/15 | R 1.52205 | осталось 0 | REVIEW_READY
+active / VWAP_RANGE_REV_1H | 3417/15 | R -621.09568 | осталось 0 | REVIEW_READY
+selection / FIRST_SEEN | 8/15 | R -3.62042 | осталось 7 | COLLECTING
+selection / COUNCIL_V3 | 6/15 | R 0.25843 | осталось 9 | COLLECTING
+selection / V2_BOOK_SCREEN | 5/15 | R 0.28362 | осталось 10 | COLLECTING
+selection / V2_BOOK_STRICT | 5/15 | R 0.28362 | осталось 10 | COLLECTING
+selection / V2_ONLY | 5/15 | R 0.28362 | осталось 10 | COLLECTING
+all_main / BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H | 67/15 | R -22.6254 | осталось 0 | HISTORICAL_REFERENCE
+all_main / CVD_DIVERGENCE_REV_1H | 32/15 | R 5.5753 | осталось 0 | HISTORICAL_REFERENCE
+all_main / LIQ_CONTINUATION_15M | 31/15 | R 2.5729 | осталось 0 | HISTORICAL_REFERENCE
+all_main / LIQ_REVERSAL_15M | 19/15 | R -9.5102 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_PROXY_SHORT_1H | 88/15 | R 7.7451 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_REAL_OI_LONG_1H | 31/15 | R -17.6409 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_REAL_OI_SHORT_1H | 111/15 | R 1.1812 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OVERSOLD_HL_BREAK_LONG_1H | 413/15 | R 5.5662 | осталось 0 | HISTORICAL_REFERENCE
+all_main / PUMP_FADE_SHORT_15M_1H | 1138/15 | R 145.3563 | осталось 0 | HISTORICAL_REFERENCE
+all_main / ROLLING_VWAP_REV_SHORT_15M | 633/15 | R -136.0922 | осталось 0 | HISTORICAL_REFERENCE
+all_main / RS_LONG_VS_BTC_DOWN_1H | 60/15 | R -8.4262 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VP_SUPPORT_LONG_1H | 197/15 | R -15.3746 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VWAP_RANGE_MR_SENS_LONG_1H | 16/15 | R 1.522 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VWAP_RANGE_REV_1H | 3417/15 | R -621.0957 | осталось 0 | HISTORICAL_REFERENCE
+
+active — действующая исследовательская выборка; selection — варианты отбора портфеля;
+experiments — новые эксперименты; top_trader — отдельный журнал стратегий;
+all_main — историческая справка, исключена из подсчёта прогресса.
+Периоды, цели и моделирование издержек различаются между источниками.

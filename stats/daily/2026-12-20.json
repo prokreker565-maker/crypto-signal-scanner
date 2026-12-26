@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-20",
+  "sent": {
+    "total": 2,
+    "by_model": {
+      "PUMP_FADE_SHORT_15M_1H": 2
+    },
+    "by_grade": {
+      "B": 2
+    }
+  },
+  "blocked_by_reason": {
+    "ATR_ABOVE_MAX": 32,
+    "BTC_4H_TRANSITION_LONG": 348,
+    "MODEL_PAUSED_PAPER_TRACKED_ONLY": 14,
+    "STOP_BELOW_MIN": 40,
+    "LOW_PRIORITY_SLOTS_RESERVED": 15,
+    "GRADE_C_NOT_SENT_PAPER_TRACKED": 5,
+    "MAJORS_ONLY": 91,
+    "ACCOUNT_POSITION_OPEN": 8
+  },
+  "not_sent_by_grade": {
+    "C": 5
+  },
+  "closed_today": {
+    "live_sent": {
+      "total": {
+        "n": 3,
+        "total_r": 1.272,
+        "avg_r": 0.4241,
+        "pf": 2.21,
+        "wr_pct": 66.7
+      },
+      "by_model": {
+        "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+          "n": 1,
+          "total_r": 1.092,
+          "avg_r": 1.0923,
+          "pf": 99.0,
+          "wr_pct": 100.0
+        },
+        "PUMP_FADE_SHORT_15M_1H": {
+          "n": 2,
+          "total_r": 0.18,
+          "avg_r": 0.09,
+          "pf": 1.171,
+          "wr_pct": 50.0
+        }
+      },
+      "by_grade": {
+        "B": {
+          "n": 3,
+          "total_r": 1.272,
+          "avg_r": 0.4241,
+          "pf": 2.21,
+          "wr_pct": 66.7
+        }
+      },
+      "by_exit_reason": {
+        "stop": {
+          "n": 1,
+          "total_r": -1.051,
+          "avg_r": -1.0513,
+          "pf": 0.0,
+          "wr_pct": 0.0
+        },
+        "trail": {
+          "n": 2,
+          "total_r": 2.324,
+          "avg_r": 1.1618,
+          "pf": 99.0,
+          "wr_pct": 100.0
+        }
+      },
+      "by_funding_pass": {
+        "FAIL": {
+          "n": 2,
+          "total_r": 0.18,
+          "avg_r": 0.09,
+          "pf": 1.171,
+          "wr_pct": 50.0
+        },
+        "PASS": {
+          "n": 1,
+          "total_r": 1.092,
+          "avg_r": 1.0923,
+          "pf": 99.0,
+          "wr_pct": 100.0
+        }
+      }
+    },
+    "tracked_not_sent": {
+      "total": {
+        "n": 13,
+        "total_r": -0.302,
+        "avg_r": -0.0232,
+        "pf": 0.927,
+        "wr_pct": 69.2
+      },
+      "by_model": {
+        "PUMP_FADE_SHORT_15M_1H": {
+          "n": 4,
+          "total_r": 1.458,
+          "avg_r": 0.3645,
+          "pf": 99.0,
+          "wr_pct": 100.0
+        },
+        "VWAP_RANGE_REV_1H": {
+          "n": 9,
+          "total_r": -1.76,
+          "avg_r": -0.1955,
+          "pf": 0.576,
+          "wr_pct": 55.6
+        }
+      },
+      "by_grade": {
+        "C": {
+          "n": 13,
+          "total_r": -0.302,
+          "avg_r": -0.0232,
+          "pf": 0.927,
+          "wr_pct": 69.2
+        }
+      }
+    },
+    "paper_only": {
+      "total": {
+        "n": 51,
+        "total_r": -16.438,
+        "avg_r": -0.3223,
+        "pf": 0.454,
+        "wr_pct": 39.2
+      },
+      "by_model": {
+        "CVD_DIVERGENCE_REV_1H": {
+          "n": 2,
+          "total_r": -1.334,
+          "avg_r": -0.6672,
+          "pf": 0.0,
+          "wr_pct": 0.0
+        },
+        "LIQ_CONTINUATION_15M": {
+          "n": 3,
+          "total_r": -1.896,
+          "avg_r": -0.6321,
+          "pf": 0.176,
+          "wr_pct": 33.3
+        },
+        "LIQ_REVERSAL_15M": {
+          "n": 1,
+          "total_r": -1.208,
+          "avg_r": -1.2077,
+          "pf": 0.0,
+          "wr_pct": 0.0
+        },
+        "NEWS_IMPULSE_15M": {
+          "n": 10,
+          "total_r": -2.05,
+          "avg_r": -0.205,
+          "pf": 0.541,
+          "wr_pct": 50.0
+        },
+        "OI_PRICE_EXPANSION_REAL_OI_LONG_1H": {
+          "n": 2,
+          "total_r": -1.47,
+          "avg_r": -0.735,
+          "pf": 0.0,
+          "wr_pct": 0.0
+        },
+        "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H": {
+          "n": 7,
+          "total_r": -2.976,
+          "avg_r": -0.4252,
+          "pf": 0.348,
+          "wr_pct": 42.9
+        },
+        "OVERSOLD_HL_BREAK_LONG_1H": {
+          "n": 1,
+          "total_r": 1.252,
+          "avg_r": 1.2518,
+          "pf": 99.0,
+          "wr_pct": 100.0
+        },
+        "RS_LONG_VS_BTC_DOWN_1H": {
+          "n": 8,
+          "total_r": 1.568,
+          "avg_r": 0.196,
+          "pf": 1.511,
+          "wr_pct": 62.5
+        },
+        "VP_SUPPORT_LONG_1H": {
+          "n": 17,
+          "total_r": -8.322,
+          "avg_r": -0.4895,
+          "pf": 0.29,
+          "wr_pct": 29.4
+        }
+      },
+      "by_exit_reason": {
+        "stop": {
+          "n": 24,
+          "total_r": -26.173,
+          "avg_r": -1.0905,
+          "pf": 0.0,
+          "wr_pct": 0.0
+        },
+        "time_exit": {
+          "n": 9,
+          "total_r": -3.531,
+          "avg_r": -0.3924,
+          "pf": 0.108,
+          "wr_pct": 22.2
+        },
+        "trail": {
+          "n": 18,
+          "total_r": 13.266,
+          "avg_r": 0.737,
+          "pf": 99.0,
+          "wr_pct": 100.0
+        }
+      },
+      "by_funding_pass": {
+        "FAIL": {
+          "n": 8,
+          "total_r": 1.501,
+          "avg_r": 0.1876,
+          "pf": 1.488,
+          "wr_pct": 62.5
+        },
+        "PASS": {
+          "n": 43,
+          "total_r": -17.939,
+          "avg_r": -0.4172,
+          "pf": 0.337,
+          "wr_pct": 34.9
+        }
+      }
+    },
+    "funding_all": {
+      "FAIL": {
+        "n": 12,
+        "total_r": 1.999,
+        "avg_r": 0.1666,
+        "pf": 1.484,
+        "wr_pct": 66.7
+      },
+      "PASS": {
+        "n": 55,
+        "total_r": -17.466,
+        "avg_r": -0.3176,
+        "pf": 0.44,
+        "wr_pct": 41.8
+      }
+    }
+  }
+}
