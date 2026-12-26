@@ -1630,6 +1630,253 @@ def c8_weekend_vwap_long_candidate(sym, g, i, cfg):
     ), 'CANDIDATE'
 
 
+
+# ---------------------------------------------------------------- BTC+ETH+SOL verified kline models (both sides)
+N_MR_VWAP_ADX = 'MR_VWAP_ADX_MEAN_1H'
+N_C7_NAKED_POC = 'C7S1_NAKED_POC_V2_1H'
+
+DEFAULT['mr_vwap_adx_mean'] = {'enabled': True, 'vwap_bars': 12, 'z': 1.0, 'adx_bars': 14, 'adx_max': 25.0,
+                               'sl_mult': 1.5, 'max_hold_bars': 48, 'max_stop_pct': 25.0}
+DEFAULT['c7s1_naked_poc_v2'] = {'enabled': True, 'z': 2.0, 'er_bars': 72, 'er_max': 0.15, 'sl_mult': 1.5,
+                                'h0': 0, 'h_last': 20, 'poc_bins': 40, 'poc_min_bars': 18,
+                                'max_hold_bars': 24, 'exit_hour': 23, 'max_stop_pct': 25.0}
+
+
+def _qv(g, k):
+    """Прокси котируемого объёма Binance (исследование взвешивает по qv): base volume BingX × tp, tp=(H+L+C)/3."""
+    tp = (g.h[k] + g.l[k] + g.c[k]) / 3.0
+    return max(g.v[k] or 0.0, 0.0) * tp, tp
+
+
+def adx_n(g, i, n=14):
+    """ADX(n) как в batch100/features.py F.adx: Уайлдер через ewm(alpha=1/n, adjust=False); ATR с min_periods=n.
+    -> None, пока ATR не прогрет или знаменатели нулевые."""
+    if i < 1:
+        return None
+    a = 1.0 / n
+    atr = None
+    tr_seen = 0
+    pdm_s = mdm_s = None
+    dx_s = None
+    for k in range(1, i + 1):
+        if any(x is None for x in (g.h[k], g.l[k], g.c[k], g.h[k - 1], g.l[k - 1], g.c[k - 1])):
+            return None
+        pc = g.c[k - 1]
+        tr = max(g.h[k] - g.l[k], abs(g.h[k] - pc), abs(g.l[k] - pc))
+        tr_seen += 1
+        atr = tr if atr is None else (1 - a) * atr + a * tr
+        up = g.h[k] - g.h[k - 1]
+        dn = g.l[k - 1] - g.l[k]
+        pdm = up if (up > dn and up > 0) else 0.0
+        mdm = dn if (dn > up and dn > 0) else 0.0
+        pdm_s = pdm if pdm_s is None else (1 - a) * pdm_s + a * pdm
+        mdm_s = mdm if mdm_s is None else (1 - a) * mdm_s + a * mdm
+        if tr_seen < n or atr is None or atr <= 0:
+            continue
+        pdi = 100.0 * pdm_s / atr
+        mdi = 100.0 * mdm_s / atr
+        if pdi + mdi == 0:
+            continue
+        dx = 100.0 * abs(pdi - mdi) / (pdi + mdi)
+        dx_s = dx if dx_s is None else (1 - a) * dx_s + a * dx
+    return dx_s
+
+
+def _utc(g, i):
+    return datetime.datetime.fromtimestamp(g.t(i) / 1000, datetime.timezone.utc)
+
+
+def prev_day_poc(g, i, nb=40, min_bars=18):
+    """POC предыдущих суток UTC по 1h-барам (cycle7_s1.prevday_poc): объём бара равномерно по бинам, пересекающим [low, high],
+    nb бинов между min(low) и max(high) суток; сутки с < min_bars барами POC не дают. -> цена POC или None."""
+    day0 = (g.t(i) // 86_400_000) * 86_400_000
+    p0 = day0 - 86_400_000
+    bars = []
+    for k in range(i, -1, -1):
+        t = g.t(k)
+        if t < p0:
+            break
+        if t < day0 and g.c[k] is not None and g.h[k] is not None and g.l[k] is not None and g.v[k] is not None:
+            bars.append(k)
+    if len(bars) < int(min_bars):
+        return None
+    lo = min(g.l[k] for k in bars)
+    hi = max(g.h[k] for k in bars)
+    if hi <= lo:
+        return None
+    edges = [lo + (hi - lo) * b / nb for b in range(nb + 1)]
+    prof = [0.0] * nb
+    for k in bars:
+        w, _tp = _qv(g, k)
+        m = [b for b in range(nb) if edges[b + 1] >= g.l[k] and edges[b] <= g.h[k]]
+        if m:
+            for b in m:
+                prof[b] += w / len(m)
+    best = max(range(nb), key=lambda b: prof[b])  # numpy argmax: первый максимум
+    return (edges[best] + edges[best + 1]) / 2.0
+
+
+def signal_mr_vwap_adx(g, i, cfg):
+    """-> (dict | None, reason). batch100 f14 mr_vwap_adx_mean(z=1, vw=12, ax=25), LONG и SHORT."""
+    c = cfg
+    if g.c[i] is None:
+        return None, 'NO_BAR'
+    s = sigma_d(g, i)
+    if s is None or s <= 0:
+        return None, 'NO_SIGMA'
+    vw = vwap_n(g, i, int(c['vwap_bars']))
+    if vw is None:
+        return None, 'NO_VWAP'
+    adx = adx_n(g, i, int(c['adx_bars']))
+    if adx is None:
+        return None, 'NO_ADX'
+    if not adx < float(c['adx_max']):
+        return None, 'NOT_RANGE'
+    px = g.c[i]
+    dev = (px / vw - 1.0) / s
+    if dev < -float(c['z']):
+        side = 'LONG'
+    elif dev > float(c['z']):
+        side = 'SHORT'
+    else:
+        return None, 'INSIDE_BAND'
+    dist = abs(vw / px - 1.0)
+    if not dist > 0:
+        return None, 'NO_DISTANCE'
+    return {'side': side, 'tp_frac': dist, 'sl_frac': float(c['sl_mult']) * dist, 'tp_px': vw,
+            'target': vw, 'sigma_d': s, 'max_bars': int(c['max_hold_bars']),
+            'ind': {'vwap12': vw, 'dev_sigma': round(dev, 4), 'adx14': round(adx, 4)}}, 'SIGNAL'
+
+
+def signal_c7_naked_poc(g, i, cfg):
+    """-> (dict | None, reason). cycle7_s1.t6 c7s1_naked_poc_v2(z=2.0, er=0.15, slm=1.5, h0=0), LONG и SHORT.
+    Выход: закрытие бара 23:00 UTC тех же суток (xl/xs hr==23) и не позже H=24 баров."""
+    c = cfg
+    if g.c[i] is None:
+        return None, 'NO_BAR'
+    hr = _utc(g, i).hour
+    if not (int(c['h0']) <= hr <= int(c['h_last'])):
+        return None, 'OUT_OF_HOURS'
+    poc = prev_day_poc(g, i, int(c['poc_bins']), int(c['poc_min_bars']))
+    if poc is None or poc <= 0:
+        return None, 'NO_POC'
+    day0 = (g.t(i) // 86_400_000) * 86_400_000
+    for k in range(i, -1, -1):
+        if g.t(k) < day0:
+            break
+        if g.l[k] is not None and g.h[k] is not None and g.l[k] <= poc <= g.h[k]:
+            return None, 'POC_TOUCHED'
+    er = er_n(g, i, int(c['er_bars']))
+    if er is None:
+        return None, 'NO_ER'
+    if not er < float(c['er_max']):
+        return None, 'NOT_RANGE'
+    s = sigma_d(g, i)
+    if s is None or s <= 0:
+        return None, 'NO_SIGMA'
+    px = g.c[i]
+    dev = (px / poc - 1.0) / s
+    if dev < -float(c['z']):
+        side = 'LONG'
+    elif dev > float(c['z']):
+        side = 'SHORT'
+    else:
+        return None, 'INSIDE_BAND'
+    dist = abs(poc / px - 1.0)
+    if not dist > 0:
+        return None, 'NO_DISTANCE'
+    bars_to_exit = int(c['exit_hour']) - hr          # бары от входа (час hr+1) до бара exit_hour включительно
+    max_bars = min(int(c['max_hold_bars']), max(1, bars_to_exit))
+    return {'side': side, 'tp_frac': dist, 'sl_frac': float(c['sl_mult']) * dist, 'tp_px': poc,
+            'target': poc, 'sigma_d': s, 'max_bars': max_bars, 'force_exit_utc': 'DAY_23_UTC',
+            'ind': {'naked_poc': poc, 'dev_sigma': round(dev, 4), 'er72': round(er, 4)}}, 'SIGNAL'
+
+
+def _bes_candidate(name, sym, g, i, sig, mc):
+    px = g.c[i]
+    tp = sig['tp_px']
+    if sig['side'] == 'LONG':
+        stop = px * (1.0 - sig['sl_frac'])
+        ok = stop > 0 and stop < px < tp
+    else:
+        stop = px * (1.0 + sig['sl_frac'])
+        ok = tp < px < stop
+    if not ok:
+        return None, 'INVALID_PRICES'
+    sp = abs(px - stop) / px * 100.0
+    if sp > float(mc.get('max_stop_pct', 25.0)):
+        return None, 'STOP_TOO_WIDE'
+    row = dict(
+        strategy=name, symbol=sym, source='BingX', frame='1h', side=sig['side'],
+        signal_open_ms=g.t(i), reference_close=px, stop=stop, take=tp, fixed_take=True,
+        sigma=sig['sigma_d'], stop_pct_actual=round(sp, 3),
+        reward_r=round(sig['tp_frac'] / sig['sl_frac'], 4), stop_below_live_min=sp < 2.0,
+        max_hold_bars=sig['max_bars'],
+    )
+    if name == N_MR_VWAP_ADX:
+        row.update(vwap_entry=sig['target'], deviation_sigma=sig['ind']['dev_sigma'], adx14=sig['ind']['adx14'])
+    else:
+        row.update(naked_poc=sig['target'], deviation_sigma=sig['ind']['dev_sigma'], er72=sig['ind']['er72'],
+                   force_exit_utc=sig['force_exit_utc'])
+    return row, 'CANDIDATE'
+
+
+def live_btc_eth_sol_candidates(root, marketdata, scan_symbols, now_ms, cfg):
+    """Live-кандидаты MR_VWAP_ADX_MEAN_1H и C7S1_NAKED_POC_V2_1H (LONG и SHORT) из кэша 1h-баров, без доп. HTTP."""
+    c = dict(DEFAULT, **(cfg or {}))
+    info = {'status': 'OK', 'symbols': 0, 'checked': 0, 'mr_candidates': 0, 'c7_candidates': 0, 'errors': []}
+    mmr = dict(DEFAULT['mr_vwap_adx_mean'], **(c.get('mr_vwap_adx_mean') or {}))
+    mc7 = dict(DEFAULT['c7s1_naked_poc_v2'], **(c.get('c7s1_naked_poc_v2') or {}))
+    if not c.get('enabled', True) or (not mmr.get('enabled', True) and not mc7.get('enabled', True)):
+        info['status'] = 'DISABLED'
+        return [], info
+    cache = load_json(os.path.join(str(root), BARS_FILE), {})
+    store = cache.get('bars') or {}
+    syms = list(dict.fromkeys([s for s in scan_symbols] + [s for s in c['core11']]))
+    info['symbols'] = len(syms)
+    keep = int(c['cache_bars'])
+    grids = {}
+    for s in syms:
+        merged = {int(b[0]): b for b in store.get(s, [])}
+        bars = (marketdata or {}).get((s, '1h'))
+        if bars:
+            for b in bars:
+                if b['t'] + H1 <= now_ms:
+                    merged[b['t']] = [b['t'], b['o'], b['h'], b['l'], b['c'], b['v']]
+        rows = [merged[t] for t in sorted(merged)][-keep:]
+        if len(rows) >= 30:
+            try:
+                grids[s] = Grid([{'t': r[0], 'o': r[1], 'h': r[2], 'l': r[3], 'c': r[4], 'v': r[5]} for r in rows])
+            except Exception as e:
+                info['errors'].append('grid_' + type(e).__name__)
+    if not grids:
+        return [], info
+    last_closed = min((now_ms // H1) * H1 - H1, max(g.t(g.n - 1) for g in grids.values()))
+    out = []
+    for s in syms:
+        g = grids.get(s)
+        if g is None:
+            continue
+        i = g.idx(last_closed)
+        if i is None or g.c[i] is None:
+            continue
+        info['checked'] += 1
+        for key, mc, fn, name, cnt in (('mr', mmr, signal_mr_vwap_adx, N_MR_VWAP_ADX, 'mr_candidates'),
+                                      ('c7', mc7, signal_c7_naked_poc, N_C7_NAKED_POC, 'c7_candidates')):
+            if not mc.get('enabled', True):
+                continue
+            try:
+                sig, _why = fn(g, i, mc)
+                if sig:
+                    cand, _w = _bes_candidate(name, s, g, i, sig, mc)
+                    if cand:
+                        out.append(cand)
+                        info[cnt] += 1
+            except Exception as e:
+                info['errors'].append(key + '_' + type(e).__name__)
+    return out, info
+
+
 def live_kline_long_candidates(root, marketdata, scan_symbols, now_ms, cfg):
     """Возвращает live LONG-кандидатов для C9S1_HOURNORM_CLIMAX_LONG_1H и C8S1_WEEKEND_VWAP_LONG_1H из кэша 1h-баров."""
     c = dict(DEFAULT, **(cfg or {}))

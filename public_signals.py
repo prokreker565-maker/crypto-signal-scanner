@@ -42,7 +42,8 @@ DEFAULTS = {
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                       'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H',
                       'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H',
-                      'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H'],
+                      'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H',
+                      'MR_VWAP_ADX_MEAN_1H', 'C7S1_NAKED_POC_V2_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
@@ -68,7 +69,8 @@ DEFAULTS = {
     'time_exit': {'enabled': True, 'bars': {'15m': 48, '1h': 24, '4h': 12},
                   'bars_by_model': {'NEWS_IMPULSE_15M': 8, 'LIQ_CONTINUATION_15M': 8, 'LIQ_REVERSAL_15M': 8,
                                 'VWAP_RANGE_REV_1H': 48, 'VWAP_RANGE_MR_SENS_LONG_1H': 48,
-                                'C9S1_HOURNORM_CLIMAX_LONG_1H': 24, 'C8S1_WEEKEND_VWAP_LONG_1H': 48}},
+                                'C9S1_HOURNORM_CLIMAX_LONG_1H': 24, 'C8S1_WEEKEND_VWAP_LONG_1H': 48,
+                                'MR_VWAP_ADX_MEAN_1H': 48, 'C7S1_NAKED_POC_V2_1H': 24}},
     # CVD-прокси (только paper/аннотации): taker-buy klines Binance; сигналы НЕ блокирует
     'cvd': {'enabled': True, 'window_hours': 12, 'min_price_move_pct': 0.3, 'min_slope': 0.03,
             'max_fetches_per_run': 40, 'time_budget_s': 60, 'timeout_s': 8, 'bars': 200, 'scan_symbols_max': 12,
@@ -178,7 +180,12 @@ DEFAULTS = {
                                                  'sl_sigma': 0.1, 'atr_bars': 24, 'vol_days': 30, 'vol_min_days': 15,
                                                  'max_hold_bars': 24, 'max_stop_pct': 25.0},
                         'c8s1_weekend_vwap': {'enabled': True, 'vwap_bars': 24, 'z': 1.5, 'er_bars': 72, 'er_max': 1.01,
-                                              'tp_mult': 1.0, 'sl_mult': 1.5, 'max_hold_bars': 48, 'max_stop_pct': 25.0}},
+                                              'tp_mult': 1.0, 'sl_mult': 1.5, 'max_hold_bars': 48, 'max_stop_pct': 25.0},
+                        'mr_vwap_adx_mean': {'enabled': True, 'vwap_bars': 12, 'z': 1.0, 'adx_bars': 14, 'adx_max': 25.0,
+                                             'sl_mult': 1.5, 'max_hold_bars': 48, 'max_stop_pct': 25.0},
+                        'c7s1_naked_poc_v2': {'enabled': True, 'z': 2.0, 'er_bars': 72, 'er_max': 0.15, 'sl_mult': 1.5,
+                                              'h0': 0, 'h_last': 20, 'poc_bins': 40, 'poc_min_bars': 18,
+                                              'max_hold_bars': 24, 'exit_hour': 23, 'max_stop_pct': 25.0}},
     # ступени риска от эквити BingX (после разгона): <100$ → 2%, 100–150$ → 2.5%, >150$ → 3%; просадка ≥15% от пика → на ступень ниже.
     # Пик восстанавливается в памяти из истории дохода BingX (GET) и никуда не сохраняется; нет истории → нижняя ступень.
     'equity_tiers': {'enabled': False, 'bounds_usd': [100.0, 150.0], 'risk_pct': [2.0, 2.5, 3.0], 'drawdown_step_down_pct': 15.0,
@@ -210,7 +217,9 @@ DEFAULTS = {
     # отправляется live с риском ≤ risk_cap_pct и плечом ≤ max_leverage (в UPTREND модель получает баллы режима и идёт как A)
     'b_long_by_model': {'enabled': True, 'models': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION'],
                                                     'C9S1_HOURNORM_CLIMAX_LONG_1H': ['DOWNTREND', 'TRANSITION'],
-                                                    'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION']},
+                                                    'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION'],
+                                                    'MR_VWAP_ADX_MEAN_1H': ['DOWNTREND', 'TRANSITION'],
+                                                    'C7S1_NAKED_POC_V2_1H': ['DOWNTREND', 'TRANSITION']},
                         'risk_cap_pct': 2.0, 'max_leverage': 10},
     'pump_fade': {'enabled': True, 'pump_min_pct': 15.0, 'pump_min_hours': 2, 'pump_max_hours': 8, 'min_quote_volume_usd': 300000,
                   'max_deep_checks': 70, 'workers': 4, 'pace_s': 0.05, 'time_budget_s': 45,
@@ -230,9 +239,9 @@ DEFAULTS = {
     # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
     'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 1.0, 'max_leverage': 5.0,
                    'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True,
-                   # белый список моделей для блока «Hash Hedge $10k» (те же 6 проверенных моделей, что в чат-проверке).
+                   # белый список моделей для блока «Hash Hedge $10k» (те же 8 проверенных моделей, что в чат-проверке).
                    # Непустой список: блок только для этих моделей (независимо от basis top_pf); пустой/нет — старое правило top_pf.
-                   'allowed_models': ['OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'VWAP_RANGE_MR_SENS_LONG_1H', 'PUMP_FADE_SHORT_15M_1H', 'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H'],
+                   'allowed_models': ['OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'VWAP_RANGE_MR_SENS_LONG_1H', 'PUMP_FADE_SHORT_15M_1H', 'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H', 'MR_VWAP_ADX_MEAN_1H', 'C7S1_NAKED_POC_V2_1H'],
                    # официальный список крипто-инструментов Hash Hedge (gitbook rules/coins-limit, 135 шт.):
                    # ограничивает ТОЛЬКО блок «Hash Hedge $10k» в алерте, список пар сканера не сужает.
                    'allowed_symbols': [
@@ -263,7 +272,9 @@ DEFAULTS = {
     'block_btc_4h_regimes_long': ['TRANSITION', 'UNKNOWN', 'DOWNTREND'],
     'allow_btc_4h_regimes_long_by_model': {'OVERSOLD_HL_BREAK_LONG_1H': ['DOWNTREND', 'TRANSITION'],
                                            'C9S1_HOURNORM_CLIMAX_LONG_1H': ['DOWNTREND', 'TRANSITION'],
-                                           'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION']},
+                                           'C8S1_WEEKEND_VWAP_LONG_1H': ['DOWNTREND', 'TRANSITION'],
+                                           'MR_VWAP_ADX_MEAN_1H': ['DOWNTREND', 'TRANSITION'],
+                                           'C7S1_NAKED_POC_V2_1H': ['DOWNTREND', 'TRANSITION']},
     'daily_loss_limit_pct': 6.7,
     'max_signals_per_day': 0,            # 0 / <=0 / None = дневной лимит сигналов отключён (решение 22.12.2026)
     # Адаптивные веса моделей (риск на сделку зависит от скользящих бумажных результатов).

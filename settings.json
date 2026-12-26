@@ -14,7 +14,9 @@
     "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
     "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
     "C9S1_HOURNORM_CLIMAX_LONG_1H",
-    "C8S1_WEEKEND_VWAP_LONG_1H"
+    "C8S1_WEEKEND_VWAP_LONG_1H",
+    "MR_VWAP_ADX_MEAN_1H",
+    "C7S1_NAKED_POC_V2_1H"
   ],
   "paper_only_models": [
     "BREAKOUT_OI_VOL_4H",
@@ -80,7 +82,9 @@
       "VWAP_RANGE_REV_1H": 48,
       "VWAP_RANGE_MR_SENS_LONG_1H": 48,
       "C9S1_HOURNORM_CLIMAX_LONG_1H": 24,
-      "C8S1_WEEKEND_VWAP_LONG_1H": 48
+      "C8S1_WEEKEND_VWAP_LONG_1H": 48,
+      "MR_VWAP_ADX_MEAN_1H": 48,
+      "C7S1_NAKED_POC_V2_1H": 24
     }
   },
   "cvd": {
@@ -505,6 +509,30 @@
       "sl_mult": 1.5,
       "max_hold_bars": 48,
       "max_stop_pct": 25.0
+    },
+    "mr_vwap_adx_mean": {
+      "enabled": true,
+      "vwap_bars": 12,
+      "z": 1.0,
+      "adx_bars": 14,
+      "adx_max": 25.0,
+      "sl_mult": 1.5,
+      "max_hold_bars": 48,
+      "max_stop_pct": 25.0
+    },
+    "c7s1_naked_poc_v2": {
+      "enabled": true,
+      "z": 2.0,
+      "er_bars": 72,
+      "er_max": 0.15,
+      "sl_mult": 1.5,
+      "h0": 0,
+      "h_last": 20,
+      "poc_bins": 40,
+      "poc_min_bars": 18,
+      "max_hold_bars": 24,
+      "exit_hour": 23,
+      "max_stop_pct": 25.0
     }
   },
   "equity_tiers": {
@@ -602,6 +630,14 @@
         "TRANSITION"
       ],
       "C8S1_WEEKEND_VWAP_LONG_1H": [
+        "DOWNTREND",
+        "TRANSITION"
+      ],
+      "MR_VWAP_ADX_MEAN_1H": [
+        "DOWNTREND",
+        "TRANSITION"
+      ],
+      "C7S1_NAKED_POC_V2_1H": [
         "DOWNTREND",
         "TRANSITION"
       ]
@@ -714,6 +750,14 @@
     "C8S1_WEEKEND_VWAP_LONG_1H": [
       "DOWNTREND",
       "TRANSITION"
+    ],
+    "MR_VWAP_ADX_MEAN_1H": [
+      "DOWNTREND",
+      "TRANSITION"
+    ],
+    "C7S1_NAKED_POC_V2_1H": [
+      "DOWNTREND",
+      "TRANSITION"
     ]
   },
   "daily_loss_limit_pct": 6.7,
@@ -732,7 +776,9 @@
       "VWAP_RANGE_MR_SENS_LONG_1H",
       "PUMP_FADE_SHORT_15M_1H",
       "C9S1_HOURNORM_CLIMAX_LONG_1H",
-      "C8S1_WEEKEND_VWAP_LONG_1H"
+      "C8S1_WEEKEND_VWAP_LONG_1H",
+      "MR_VWAP_ADX_MEAN_1H",
+      "C7S1_NAKED_POC_V2_1H"
     ],
     "allowed_symbols": [
       "1INCH",

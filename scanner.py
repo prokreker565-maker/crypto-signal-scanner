@@ -599,6 +599,12 @@ def main():
         print(f"kline_live_long: status={_kl_info.get('status')} symbols={_kl_info.get('symbols')} checked={_kl_info.get('checked')} c9={_kl_info.get('c9_candidates')} c8={_kl_info.get('c8_candidates')} errors={_kl_info.get('errors')}")
     except Exception as e:
         print('kline_live_long: error ('+type(e).__name__+')')
+    try:
+        _bes_cands,_bes_info=research_papers.live_btc_eth_sol_candidates(ROOT,marketdata,scan_symbols,int(time.time()*1000),_pub_settings['research_papers'])
+        probe_candidates.extend(_bes_cands)
+        print(f"btc_eth_sol_live: status={_bes_info.get('status')} symbols={_bes_info.get('symbols')} checked={_bes_info.get('checked')} mr={_bes_info.get('mr_candidates')} c7={_bes_info.get('c7_candidates')} errors={_bes_info.get('errors')}")
+    except Exception as e:
+        print('btc_eth_sol_live: error ('+type(e).__name__+')')
     # Evaluate previously sampled OI at the last completed hourly close.
     # Today's API response must NEVER be retroactively applied to older bars.
     oi_info={'status':'POINT_IN_TIME_PAPER_RESEARCH','sampled':0,'errors':[],
