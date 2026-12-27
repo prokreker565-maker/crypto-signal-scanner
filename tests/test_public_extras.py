@@ -422,8 +422,9 @@ class RampTests(Base):
     def test_full_stage_after_ten_closed(self):
         (notes, rep), st = self.run_prepare([row()], state=self.state(10), settings=self.RAMP)
         text = notes[0][1]
-        self.assertIn('Риск: $0.50 (2.50%)', text)
-        self.assertIn('Риск: $', text)
+        # топ-модель: сумма BingX теперь по разгону 5% (веса моделей ниже не изменились)
+        self.assertIn('BingX разгон 5%', text)
+        self.assertIn('(5.00%)', text)
         w = st['public_signals']['weights']['models']
         self.assertEqual([w[m]['risk_pct'] for m in (SHORT1, SHORT2, LONG, VWAP, WEAK)], [2.5, 2.5, 1.5, 1.5, 1.5])
 

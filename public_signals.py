@@ -235,6 +235,9 @@ DEFAULTS = {
     'report_every_days': 1,              # 1 = каждые сутки, 2 = раз в двое суток
     'stats_keep_days': 90,
     'deposit_usd': 20.0,
+    # Разгон реального счёта BingX (отдельно от Hash Hedge): риск bingx_growth.risk_pct от баланса BingX,
+    # только топ-модели (критерий top_pf), не больше max_concurrent открытых позиций BingX. Блок Hash Hedge не меняется.
+    'bingx_growth': {'enabled': True, 'risk_pct': 5.0, 'max_concurrent': 2, 'top_models_only': True},
     # Hash Hedge ($10 000, изолированная маржа 5×): отдельная строка расчёта в алерте, только для топ-моделей (basis top_pf).
     # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
     'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 1.0, 'max_leverage': 5.0,
@@ -297,7 +300,7 @@ DEFAULTS = {
         'weekly_summary': True,
     },
 }
-NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers', 'hash_hedge')
+NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers', 'hash_hedge', 'bingx_growth')
 
 
 def _deep(base, over):
@@ -709,6 +712,92 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False, model_state=None)
             f"Тейк — Лимит, стоп — Рынок")
 
 
+def bingx_open_count(acct):
+    """Число открытых позиций на реальном счёте BingX (только в памяти). None — если данных о позициях нет."""
+    if not acct:
+        return None
+    pos = acct.get('positions')
+    if isinstance(pos, list):
+        return len(pos)
+    syms = acct.get('open_symbols')
+    if isinstance(syms, (set, frozenset, list, tuple)):
+        return len(syms)
+    return None
+
+
+def bingx_growth_plan(row, o, s, rs, acct, reserved=0, limit=None, contract=None, protect_factor=None):
+    """План разгона BingX для одного сигнала. Возвращает dict:
+    {'status': 'ok'|'not_top'|'limit'|'skip', 'sizing': расчёт 5% | None, 'open': открыто позиций | None,
+     'reserved': рекомендовано ранее в этом запуске, 'max': лимит, 'risk_pct': риск}.
+    None — если разгон выключен. Размер считается от того же баланса, что и обычный расчёт BingX
+    (реальное эквити BingX, если прочитано, иначе deposit_usd). Hash Hedge не затрагивается."""
+    cfg = (s or {}).get('bingx_growth') or {}
+    if not cfg.get('enabled', False):
+        return None
+    try:
+        risk = float(cfg.get('risk_pct', 5.0))
+        mx = int(cfg.get('max_concurrent', 2))
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(risk) and risk > 0) or mx <= 0:
+        return None
+    if protect_factor:
+        risk = risk * float(protect_factor)          # дневная защита по сигналам уменьшает и риск разгона
+    opened = bingx_open_count(acct)
+    out = {'status': 'ok', 'sizing': None, 'open': opened, 'reserved': int(reserved), 'max': mx,
+           'risk_pct': round(risk, 4), 'limit_entry': bool(limit)}
+    if cfg.get('top_models_only', True) and not is_top_tier_model(o, s):
+        out['status'] = 'not_top'
+        return out
+    gs = dict(rs, risk_pct=risk)
+    price = row['reference_close']
+    if limit:
+        price = limit['price']
+        gs['_maker_entry_pct'] = limit['maker_pct']
+    try:
+        z = size_position(price, row['stop'], row['side'].upper(), gs, contract)
+    except Exception:
+        z = {'skip': 'ERROR'}
+    if z.get('skip'):
+        out['status'] = 'skip'
+        out['why'] = z.get('skip')
+        return out
+    out['sizing'] = z
+    if opened is not None and opened + int(reserved) >= mx:
+        out['status'] = 'limit'
+    return out
+
+
+def bingx_growth_lines(plan):
+    """(строка «Ставить» или None, строки в блок деталей) для разгона BingX. None в первом элементе — оставить обычную строку."""
+    if not plan:
+        return None, []
+    st = plan['status']
+    mx = plan['max']
+    if st == 'not_top':
+        return (None, ["BingX разгон: модель не в топе (PF ≥ порога top_pf) — для разгона BingX 5% не использовать"])
+    if st == 'skip':
+        return None, [f"BingX разгон {plan['risk_pct']:g}%: расчёт недоступен ({plan.get('why')})"]
+    z = plan['sizing']
+    lev = z['leverage']
+    opened = plan['open']
+    if opened is None:
+        cnt = f"открытые позиции BingX не видны — проверь, что открыто меньше {mx}"
+    else:
+        busy = opened + plan['reserved']
+        cnt = f"открыто на BingX {opened}" + (f" + рекомендовано в этом запуске {plan['reserved']}" if plan['reserved'] else '') + f" из {mx}"
+    if st == 'limit':
+        return (f"<b>BingX: не входить</b> — уже {mx} позиции",
+                [f"BingX разгон: лимит {mx} позиции занят ({cnt}) — этот сигнал на BingX не открывать"])
+    head = (f"<b>Ставить: ${z['margin']:.2f}</b> (BingX разгон {plan['risk_pct']:g}%, "
+            f"позиция с {lev:g}x: ${z['notional']:.2f})")
+    det = [f"BingX разгон {plan['risk_pct']:g}%: риск с комиссией ${z['real_risk_usd']:.2f} ({z['real_risk_pct']:.2f}%) · "
+           f"кол-во {z['qty']:g} · {cnt}"]
+    if z.get('capped'):
+        det.append(f"⚠️ BingX: позиция урезана плечом {lev:g}x (риск ${z['real_risk_usd']:.2f} вместо ${z['risk_usd']:.2f})")
+    return head, det
+
+
 SIDE_RU = {'LONG': 'ЛОНГ', 'SHORT': 'ШОРТ'}
 
 
@@ -734,7 +823,7 @@ def time_exit_line(time_exit, frame):
 
 
 def format_message(row, sizing, regime, settings, priority=False, grade=None, time_exit=None, stage=None, equity=None,
-                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False, model_state=None):
+                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False, model_state=None, bingx=None):
     """Алерт для Telegram (HTML <b>): направление — инструмент, плечо, вход (рынок/лимит), своя маржа жирным,
     тейк жирным, стоп жирным, затем остальное (модель, ТФ, риск, предупреждения, блок Hash Hedge) и выход по времени.
     Логика/расчёты не меняются."""
@@ -749,26 +838,35 @@ def format_message(row, sizing, regime, settings, priority=False, grade=None, ti
     sgn = '−' if side == 'LONG' else '+'
     rr = f" ({abs(take - ref) / abs(ref - stop):.1f}R)" if take and abs(ref - stop) > 0 else ''
     lev = sizing['leverage']
+    if bingx and bingx.get('status') == 'ok' and bingx.get('sizing'):
+        lev = bingx['sizing']['leverage']
     if limit:
         entry = f"Вход (лимит): {fmt(limit['price'])} ({_cancel_note(limit['valid_bars'], row['frame'])})"
     else:
         entry = f"Вход (рынок): ≈ {fmt(ref)}"
+    bx_head, bx_rest = bingx_growth_lines(bingx)
 
     blocks = [
         [head],
         [f"Плечо: {lev:g}x (изолированная)"],
         [entry],
-        [f"<b>Ставить: ${sizing['margin']:.2f}</b> (позиция с {lev:g}x: ${sizing['notional']:.2f})"],
+        [bx_head or f"<b>Ставить: ${sizing['margin']:.2f}</b> (позиция с {lev:g}x: ${sizing['notional']:.2f})"],
         [f"<b>Тейк: {fmt(take)}{rr}</b>" if take else "<b>Тейк: нет</b>"],
         [f"<b>Стоп: {fmt(stop)}</b> ({sgn}{sizing['stop_pct']:.2f}%)"],
     ]
+    if bx_rest:
+        blocks.append(bx_rest)
 
     rest = []
     if exit_lines:
         rest.extend(exit_lines)
     rest.append(f"Модель: {row['strategy']} · {row['frame']}{mark}")
-    rest.append(f"Кол-во: {sizing['qty']:g} {base} · Риск: ${sizing['real_risk_usd']:.2f} ({sizing['real_risk_pct']:.2f}%)")
-    if limit and limit.get('market'):
+    bx_sz = bingx['sizing'] if (bingx and bingx.get('status') == 'ok' and bingx.get('sizing')) else None
+    if bx_sz:                                        # разгон BingX: количество и риск соответствуют сумме «Ставить» выше
+        rest.append(f"Кол-во: {bx_sz['qty']:g} {base} · Риск: ${bx_sz['real_risk_usd']:.2f} ({bx_sz['real_risk_pct']:.2f}%)")
+    else:
+        rest.append(f"Кол-во: {sizing['qty']:g} {base} · Риск: ${sizing['real_risk_usd']:.2f} ({sizing['real_risk_pct']:.2f}%)")
+    if limit and limit.get('market') and not bx_sz:
         rest.append(f"По рынку: сумма ${limit['market']['notional']:.2f}")
     warn = []
     if sizing.get('capped'):
@@ -2544,6 +2642,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
 
     n_today = len(sent_today)
     n_low_today = sum(1 for sid in sent_today if ps['sent'][sid].get('strategy') in low_priority)
+    bx_reserved = 0                              # BingX разгон: сколько топ-сигналов уже рекомендовано в этом запуске
     for row, regime, g in eligible:
         o = model_weight(weights, row['strategy'], s)
         if _has_open_duplicate((ps['sent'], ps['virtual']), index, row, now):
@@ -2619,6 +2718,10 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         fl = note(row, s, market)
         eq_usd = float(equity) if equity else float(s['deposit_usd'])
         send_row = dict(row, take=live_take(row, s))
+        bx_plan = bingx_growth_plan(row, o, s, rs, acct, reserved=bx_reserved, limit=lim,
+                                    contract=contracts.get(row['symbol']), protect_factor=protect_factor)
+        if bx_plan and bx_plan['status'] == 'ok':
+            bx_reserved += 1
         exit_lines, pyr_plan = exit_plan_lines(send_row, sizing, g['grade'], rs, stage['name'], eq_usd)
         notifications.append(('PUBLIC_SIGNAL:' + row['id'],
                               format_message(send_row, sizing, regime, rs, priority=bool(o.get('priority')),
@@ -2630,7 +2733,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                              b_tag=({'regime': regime, 'risk': risk, 'lev': lev_max, 'side': row['side'].upper()} if (b_exc or b_long_exc) else None),
                                              limit=lim, early=efr,
                                              top_tier=is_top_tier_model(o, s),
-                                             model_state=o)))
+                                             model_state=o, bingx=bx_plan)))
         ps['sent'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                  'risk_pct': round(sizing['real_risk_pct'], 4),
                                  **({} if equity else {'notional': round(sizing['notional'], 2)}),

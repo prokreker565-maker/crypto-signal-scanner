@@ -377,8 +377,9 @@ class WeightedPrepareTests(PrepareTests):
         self.assertIn('</b> ⭐', text['PUBLIC_SIGNAL:b'])
         self.assertNotIn('⭐', text['PUBLIC_SIGNAL:a'])
         self.assertIn('Риск: $', text['PUBLIC_SIGNAL:a'])
-        self.assertIn('Риск: $0.50 (2.50%)', text['PUBLIC_SIGNAL:b'])
-        self.assertIn('Риск: $0.50 (2.50%)', text['PUBLIC_SIGNAL:a'])
+        # обе модели с PF ≥ 1.8 — топ: сумма BingX по разгону 5%; приоритет ⭐ у лучшей сохраняется
+        self.assertIn('Риск: $1.00 (5.00%)', text['PUBLIC_SIGNAL:b'])
+        self.assertIn('BingX разгон 5%', text['PUBLIC_SIGNAL:a'])
 
     def test_higher_weight_sent_first_and_preferred_when_room_for_one(self):
         st = self.state_with(**{SHORT_A: [1.0, -0.5] * 6, SHORT_B: [2.0, -0.5] * 6})

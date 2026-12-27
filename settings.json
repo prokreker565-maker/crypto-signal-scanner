@@ -939,5 +939,11 @@
     "weekly_summary": true,
     "top_pf_threshold": 1.8,
     "top_pf_risk_pct": 2.5
+  },
+  "bingx_growth": {
+    "enabled": true,
+    "risk_pct": 5.0,
+    "max_concurrent": 2,
+    "top_models_only": true
   }
 }

@@ -123,8 +123,9 @@ class Upgrade2TieredRiskTests(unittest.TestCase):
         with grade('A'), mock.patch.object(ps, 'btc_regime', return_value='UPTREND'),                 mock.patch.object(ps, 'ACCOUNT', a):
             notes, _ = ps.prepare(tempfile.mkdtemp(), {'trades': [r_os, r_pf]}, {'trades': []}, st, {}, NOW, None, s)
         by_id = {k.split(':', 1)[1]: v for k, v in notes if k.startswith('PUBLIC_SIGNAL:')}
-        self.assertIn('(2.50%)', by_id['sig_os'])
-        self.assertIn('(1.50%)', by_id['sig_pf'])
+        self.assertIn('BingX разгон 5%', by_id['sig_os'])          # топ-модель (PF 2.64): разгон BingX 5%
+        self.assertIn('(5.00%)', by_id['sig_os'])
+        self.assertIn('(1.50%)', by_id['sig_pf'])                  # не топ: прежний расчёт
         for txt in by_id.values():
             lev = float(re.search(r'Плечо: (\d+(?:\.\d+)?)x', txt).group(1))
             self.assertLessEqual(lev, 10.0)
