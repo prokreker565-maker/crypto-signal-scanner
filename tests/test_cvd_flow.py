@@ -198,7 +198,7 @@ class AnnotationTests(unittest.TestCase):
         self.assertEqual((rec['cvd_agree'], rec['cvd_div']), ('AGREE', 'BEARISH'))
         self.assertLess(rec['cvd_slope'], 0)
         # лонг против CVD: помечен DISAGREE, но НЕ блокируется
-        lg = row(strategy='BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H', side='LONG', symbol='LNG', stop=97.0, take=106.0)
+        lg = row(strategy='VP_SUPPORT_LONG_1H', side='LONG', symbol='LNG', stop=97.0, take=106.0)
         (notes, rep), st = self.run_prepare([lg], FakeProvider(self.rising_sell_rows()), regime='UPTREND')
         self.assertEqual(st['public_signals']['sent'][lg['id']]['cvd_agree'], 'DISAGREE')
         self.assertEqual(len([n for n in notes if n[0].startswith('PUBLIC_SIGNAL')]), 1)

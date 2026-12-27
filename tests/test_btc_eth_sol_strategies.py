@@ -267,7 +267,7 @@ class PublicIntegrationTests(unittest.TestCase):
                 self.assertEqual(cfg['b_long_by_model']['models'].get(m), ['DOWNTREND', 'TRANSITION'])
                 self.assertIn(m, cfg['hash_hedge']['allowed_models'])
             self.assertEqual(len(cfg['hash_hedge']['allowed_models']), 8)
-            self.assertEqual(len(cfg['active_models']), 16)
+            self.assertEqual(len(cfg['active_models']), 15)
             self.assertEqual(cfg['time_exit']['bars_by_model'][MR], 48)
             self.assertEqual(cfg['time_exit']['bars_by_model'][C7], 24)
             self.assertEqual(cfg['block_btc_4h_regimes_short'], ['UNKNOWN'])

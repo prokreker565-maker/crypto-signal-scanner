@@ -111,7 +111,7 @@ class OversoldRegimeExemptionTests(unittest.TestCase):
         self.assertTrue(any('BTC_4H_UNKNOWN_LONG' in x['reason'] for x in rep.get('skips_this_run', [])))
 
     def test_other_long_models_remain_blocked_in_downtrend_transition_and_unknown(self):
-        for m in (BULL, VP, CVD, VWAP_L, 'VWAP_RANGE_REV_1H'):
+        for m in (VP, CVD, VWAP_L, 'VWAP_RANGE_REV_1H'):
             for reg in ('DOWNTREND', 'TRANSITION', 'UNKNOWN'):
                 (notes, rep), _ = prep([mk_row(m, side='LONG')], regime=reg)
                 self.assertEqual(sigs(notes), [], (m, reg))
@@ -182,8 +182,8 @@ class VwapMrSensLongLiveTests(unittest.TestCase):
 class DemoteAndLiveTakeRrTests(unittest.TestCase):
     def test_mtf_lab_paper_only_rolling_vwap_back_live_and_10_live_models(self):
         for cfg in (S, ps.DEFAULTS):
-            self.assertEqual(len(cfg['active_models']), 16)
-            self.assertEqual(len(cfg['paper_only_models']), 6)
+            self.assertEqual(len(cfg['active_models']), 15)
+            self.assertEqual(len(cfg['paper_only_models']), 7)
             for m in ('MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H'):
                 self.assertIn(m, cfg['active_models'])
                 self.assertNotIn(m, cfg['paper_only_models'])

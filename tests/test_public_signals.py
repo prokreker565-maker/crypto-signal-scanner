@@ -143,7 +143,7 @@ class PrepareTests(unittest.TestCase):
             self.assertEqual(len(notes), 1)
 
     def test_long_model_regime_rules(self):
-        lm = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'
+        lm = 'VP_SUPPORT_LONG_1H'
         for regime, ok in (('UPTREND', True), ('RANGE', True), ('DOWNTREND', False), ('TRANSITION', False), ('UNKNOWN', False)):
             r = row(strategy=lm, ref=100.0, stop=97.0, take=106.0, side='LONG', rid='L' + regime)
             (notes, rep), st = self.run_prepare([r], regime=regime)
@@ -156,7 +156,7 @@ class PrepareTests(unittest.TestCase):
                 self.assertEqual(rep['skips_this_run'][0]['reason'], f'BTC_4H_{regime}_LONG')
 
     def test_long_model_min_stop(self):
-        lm = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'
+        lm = 'VP_SUPPORT_LONG_1H'
         r = row(strategy=lm, ref=100.0, stop=99.0, take=102.0, side='LONG', rid='Lstop')
         (notes, rep), st = self.run_prepare([r], regime='UPTREND')
         self.assertEqual(notes, [])

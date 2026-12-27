@@ -2,7 +2,6 @@
   "_comment": "Настройки публичной версии (полу-live: сигналы торговые, но бот ордера не ставит). Любое значение можно переопределить переменной окружения (см. public_signals.py). Отсутствующий ключ берётся из DEFAULTS в public_signals.py. risk_ramp: пока закрыто < trades_threshold live-сигналов, все риски × factor.",
   "active_models": [
     "OI_PRICE_EXPANSION_PROXY_SHORT_1H",
-    "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H",
     "ROLLING_VWAP_REV_SHORT_15M",
     "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER",
     "PUMP_FADE_SHORT_15M_1H",
@@ -24,7 +23,8 @@
     "NEWS_IMPULSE_15M",
     "LIQ_CONTINUATION_15M",
     "LIQ_REVERSAL_15M",
-    "RS_LONG_VS_BTC_DOWN_1H"
+    "RS_LONG_VS_BTC_DOWN_1H",
+    "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H"
   ],
   "low_priority_models": {
     "ROLLING_VWAP_REV_SHORT_15M": 2.5,

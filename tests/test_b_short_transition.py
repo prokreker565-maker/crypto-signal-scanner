@@ -62,7 +62,7 @@ class BShortTransitionTests(unittest.TestCase):
         self.assertIn('[A]', notes[0][1])
 
     def test_long_in_transition_stays_blocked(self):
-        lm = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'
+        lm = 'VP_SUPPORT_LONG_1H'
         r = row(strategy=lm, ref=100.0, stop=97.0, take=106.0, side='LONG', rid='L1')
         (notes, rep), st = self.run_prepare([r])
         self.assertEqual(len(notes), 0)

@@ -36,7 +36,6 @@ DAY_MS = 86_400_000
 DEFAULTS = {
     # LIVE-модели (идут в Telegram): три основные + две с пониженным весом
     'active_models': ['OI_PRICE_EXPANSION_PROXY_SHORT_1H',
-                      'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H',
                       'ROLLING_VWAP_REV_SHORT_15M', 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER',
                       'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
@@ -47,7 +46,8 @@ DEFAULTS = {
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
-                          'RS_LONG_VS_BTC_DOWN_1H'],
+                          'RS_LONG_VS_BTC_DOWN_1H',
+                          'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
     'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 2.5, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 2.5,
                             'PUMP_FADE_SHORT_15M_1H': 2.5, 'VWAP_RANGE_REV_1H': 2.5,

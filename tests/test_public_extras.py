@@ -12,10 +12,12 @@ import public_stats as pst
 H = 3_600_000
 DAY = ps.DAY_MS
 NOW = 1_800_000_000_000 // DAY * DAY + 10 * H
-S = dict(ps.DEFAULTS, risk_ramp=dict(ps.DEFAULTS['risk_ramp'], force_stage='full'), daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))   # тесты по умолчанию — полный этап   # легаси-тесты старой схемы риска; новая схема — tests/test_risk_stages.py
+# BULL_TREND с 27.12.2026 в paper_only; здесь она используется только как образец обычного live-лонга (не low-priority), поэтому в фикстуре S возвращаем её в live
+_BULL = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'
+S = dict(ps.DEFAULTS, active_models=list(ps.DEFAULTS['active_models']) + [_BULL], paper_only_models=[m for m in ps.DEFAULTS['paper_only_models'] if m != _BULL], risk_ramp=dict(ps.DEFAULTS['risk_ramp'], force_stage='full'), daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))   # тесты по умолчанию — полный этап   # легаси-тесты старой схемы риска; новая схема — tests/test_risk_stages.py
 SHORT1 = 'OI_PRICE_EXPANSION_PROXY_SHORT_1H'
 SHORT2 = 'OI_PRICE_EXPANSION_PROXY_SHORT_1H'
-LONG = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'
+LONG = 'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'   # в этих легаси-тестах BULL_TREND остаётся образцом live-лонга (см. S ниже)
 VWAP = 'VWAP_RANGE_REV_1H'
 WEAK = 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER'
 VP = 'RS_LONG_VS_BTC_DOWN_1H'
@@ -358,7 +360,7 @@ class RiskScaleTests(Base):
 
 class RampTests(Base):
     """Разгон риска: пока закрытых live-сигналов < 10 — риск и веса ×0.5 (макс. 1%), затем 2%."""
-    RAMP = dict(ps.DEFAULTS, daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))                       # force_stage=None -> автоматический выбор
+    RAMP = dict(ps.DEFAULTS, active_models=list(ps.DEFAULTS['active_models']) + [_BULL], paper_only_models=[m for m in ps.DEFAULTS['paper_only_models'] if m != _BULL], daily_report_telegram=False, only_a_signals=False, majors_only=dict(ps.DEFAULTS['majors_only'], auto=False), streak_boost=dict(ps.DEFAULTS['streak_boost'], enabled=False), risk_stages=dict(ps.DEFAULTS['risk_stages'], enabled=False))                       # force_stage=None -> автоматический выбор
 
     def sent_closed(self, n, r=1.0, risk=1.0):
         return {f'c{i}': {'ts': NOW - 3 * DAY, 'strategy': SHORT2, 'symbol': f'C{i}', 'status': 'closed', 'r': r,
