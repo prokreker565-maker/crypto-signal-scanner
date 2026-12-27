@@ -435,7 +435,7 @@ class ScanEndToEnd(unittest.TestCase):
         self.assertEqual(info['lsr_blocked'], 'HTTP_451')
         self.assertEqual(info['skips'][rp.N_C9].get('LSR_HTTP_451'), 1)
         self.assertEqual([r for r in self.ledger()['trades'] if r['strategy'] == rp.N_C9], [])
-        self.assertEqual(len([u for u, _ in env.ext_calls if rp.OI_PATH not in u]), 1)   # после блокировки LSR больше не стучимся
+        self.assertEqual(len([u for u, _ in env.ext_calls if 'fapi.binance.com' in u and rp.OI_PATH not in u]), 1)   # после блокировки LSR больше не стучимся
         self.assertEqual(len([u for u, _ in env.ext_calls if rp.OI_PATH in u]), 1)       # OI (c12s2): одна попытка, затем блок
 
     def test_c9_enters_when_lsr_available_and_caches_public_data(self):
@@ -453,7 +453,8 @@ class ScanEndToEnd(unittest.TestCase):
         cache = json.loads(Path(self.root, rp.LSR_FILE).read_text())
         self.assertGreater(len(cache['v']['BTC']), 700)
         self.assertEqual(set(cache), {'v'})                           # только публичные ряды, ничего другого
-        self.assertTrue(all(url.startswith('https://fapi.binance.com/futures/data/') for url, _ in env.ext_calls))
+        self.assertTrue(all(url.startswith('https://fapi.binance.com/futures/data/') for url, _ in env.ext_calls
+                           if 'okx.com' not in url and 'open-api.bingx.com' not in url))  # свежий OI: OKX/BingX GET
 
     def test_unsupported_symbol_is_remembered_and_skipped(self):
         c9 = c9_series().c

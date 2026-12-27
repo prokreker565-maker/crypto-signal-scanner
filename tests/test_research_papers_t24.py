@@ -103,7 +103,7 @@ class OiFlush(unittest.TestCase):
             self.assertEqual(info['skips'][rp.N_OIF].get('OI_HTTP_451'), 1)
             led = json.loads(Path(root, rp.LEDGER_FILE).read_text())
             self.assertEqual([r for r in led['trades'] if r['strategy'] == rp.N_OIF], [])
-            self.assertTrue(all('/futures/data/' in u for u, _ in env.ext_calls))
+            self.assertTrue(all('/futures/data/' in u for u, _ in env.ext_calls if 'okx.com' not in u and 'open-api.bingx.com' not in u))
             self.assertTrue(Path(root, rp.OI_FILE).exists())
 
 

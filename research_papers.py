@@ -1168,7 +1168,7 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
             for t in bars_todo:
                 n_entries += _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar,
                                       trades, ids, now_ms, core11, sleep, fetch_bytes=fetch_bytes,
-                                      vision_mem=vision_mem, lsr_cache=lsr_cache)
+                                      vision_mem=vision_mem, lsr_cache=lsr_cache, root=root)
                 prog[model] = t
             info['entries'][model] = n_entries
             continue
@@ -1300,6 +1300,7 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
         save_json(os.path.join(root, SUMMARY_FILE), {'updated_ms': now_ms, 'summary': summ, 'skips': skips,
                                                       'lsr_blocked': info.get('lsr_blocked'), 'oi_blocked': info.get('oi_blocked'),
                                                       'oi_status': info.get('oi_status'), 'oi_flush': info.get('oi_flush'),
+                                                      'oi_sources': info.get('oi_sources'), 'oi_okx': info.get('oi_okx'),
                                                       'whale_status': info.get('whale_status'), 'whale_blocked': info.get('whale_blocked')})
     except OSError as e:
         info['errors'].append('save_' + type(e).__name__)
@@ -1308,14 +1309,211 @@ def _scan(root, marketdata, scan_symbols, now_ms, cfg, fetch, ext, sleep=time.sl
     return info
 
 
+OKX_OI_HIST = 'https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history'
+BINGX_OI_LIVE = 'https://open-api.bingx.com/openApi/swap/v2/quote/openInterest'
+
+
+def okx_inst_id(sym):
+    """BingX/Binance-имя монеты ('BTC', 'BTC-USDT', 'BTCUSDT') -> OKX instId 'BTC-USDT-SWAP'."""
+    s = str(sym).upper().strip().replace('-', '').replace('_', '').replace('/', '')
+    if s.endswith('SWAP'):
+        s = s[:-4]
+    if s.endswith('USDT'):
+        s = s[:-4]
+    return s + '-USDT-SWAP'
+
+
+def parse_okx_oi_history(doc, now_ms, keep=120):
+    """OKX rubik 1H: [ts, oi(контракты), oiCcy(монеты), oiUsd]; ts — начало часа, значение ≈ срез на ts+55 мин.
+    Ключ ряда = ts + 1ч (закрытие часа), как у Binance-кэша sumOpenInterest (в монетах). Незакрытый час отбрасывается."""
+    if not isinstance(doc, dict) or str(doc.get('code')) != '0' or not isinstance(doc.get('data'), list):
+        raise ValueError('BAD_OKX_RESPONSE')
+    out = {}
+    for row in doc['data']:
+        try:
+            ts, coin = int(row[0]), float(row[2])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not (math.isfinite(coin) and coin > 0) or ts % H1:
+            continue
+        key = ts + H1
+        if key > now_ms:
+            continue
+        out[str(key)] = coin
+    if keep and len(out) > keep:
+        for k in sorted(out, key=int)[:-keep]:
+            del out[k]
+    return out
+
+
+def okx_oi_refresh(ext, oi_cache, coins, now_ms, sleep=None, pace_s=0.2, keep=120):
+    """Свежий почасовой OI OKX (в монетах) -> oi_cache['okx'][sym]. Возвращает (число монет, ошибки)."""
+    store = oi_cache.setdefault('okx', {})
+    ok, errors = 0, []
+    for i, s in enumerate(coins):
+        if i and sleep and pace_s > 0:
+            sleep(pace_s)
+        try:
+            doc = ext(OKX_OI_HIST, {'instId': okx_inst_id(s), 'period': '1H', 'limit': 100})
+            parsed = parse_okx_oi_history(doc, now_ms, keep)
+            if not parsed:
+                raise ValueError('EMPTY')
+        except Exception as e:
+            code = getattr(e, 'code', None)
+            errors.append(s + ':' + ('HTTP_%d' % code if isinstance(code, int) else type(e).__name__))
+            continue
+        cur = store.setdefault(s, {})
+        cur.update(parsed)
+        for k in sorted(cur, key=int)[:-keep]:
+            del cur[k]
+        ok += 1
+    return ok, errors
+
+
+def bingx_live_oi_coins(ext, sym, now_ms):
+    """Текущий OI BingX (значение в USDT) -> (время закрытия часа, OI в монетах = USDT / цена) для последнего закрытого часа.
+    Записывается только в первые 20 минут часа, когда снимок близок к закрытию часа."""
+    hour_close = (now_ms // H1) * H1
+    if now_ms - hour_close > 20 * 60_000:
+        return None
+    doc = ext(BINGX_OI_LIVE, {'symbol': sym + '-USDT'})
+    if not isinstance(doc, dict) or str(doc.get('code', 0)) not in ('0', '00000') or not isinstance(doc.get('data'), dict):
+        raise ValueError('BAD_BINGX_RESPONSE')
+    usd, ts = float(doc['data']['openInterest']), int(doc['data']['time'])
+    if not (math.isfinite(usd) and usd > 0) or abs(now_ms - ts) > 10 * 60_000:
+        raise ValueError('STALE_BINGX_OI')
+    px_doc = ext('https://open-api.bingx.com/openApi/swap/v2/quote/price', {'symbol': sym + '-USDT'})
+    px = float(px_doc['data']['price'])
+    if not (math.isfinite(px) and px > 0):
+        raise ValueError('BAD_PRICE')
+    return hour_close, usd / px
+
+
+def bingx_oi_record(oi_cache, ext, coins, now_ms, sleep=None, pace_s=0.2, keep=120):
+    """Копит собственный почасовой ряд BingX (в монетах) в oi_cache['bingx'][sym]; без истории у BingX ряд набирается со временем."""
+    hour_close = (now_ms // H1) * H1
+    if now_ms - hour_close > 20 * 60_000:
+        return 0, []
+    store = oi_cache.setdefault('bingx', {})
+    ok, errors = 0, []
+    for i, s in enumerate(coins):
+        if str(hour_close) in store.get(s, {}):
+            ok += 1
+            continue
+        if i and sleep and pace_s > 0:
+            sleep(pace_s)
+        try:
+            got = bingx_live_oi_coins(ext, s, now_ms)
+        except Exception as e:
+            errors.append(s + ':' + type(e).__name__)
+            continue
+        if got is None:
+            continue
+        cur = store.setdefault(s, {})
+        cur[str(got[0])] = got[1]
+        for k in sorted(cur, key=int)[:-keep]:
+            del cur[k]
+        ok += 1
+    return ok, errors
+
+
+def bingx_series_from_state(root, grids, coins, keep=120, tol_ms=20 * 60_000):
+    """Резерв: почасовой ряд из снимков BingX state['oi_series'] (scanner, ~каждые 15 мин, OI в USDT).
+    На закрытие часа H берётся ближайший снимок (±20 мин) и делится на close бара, закрывшегося в H -> OI в монетах."""
+    st = load_json(os.path.join(str(root), 'state.json'), {})
+    src = st.get('oi_series') if isinstance(st, dict) else None
+    out = {}
+    if not isinstance(src, dict):
+        return out
+    for s in coins:
+        rows, g = src.get(s), grids.get(s)
+        if not rows or g is None:
+            continue
+        pts = []
+        for r in rows:
+            try:
+                ts, usd = int(r[0]), float(r[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if math.isfinite(usd) and usd > 0:
+                pts.append((ts, usd))
+        if not pts:
+            continue
+        pts.sort()
+        cur = {}
+        h = ((pts[0][0] + tol_ms) // H1) * H1
+        last_h = ((pts[-1][0] + tol_ms) // H1) * H1
+        while h <= last_h:
+            ts, usd = min(pts, key=lambda p: abs(p[0] - h))
+            i = g.idx(h - H1)
+            px = g.c[i] if i is not None else None
+            if abs(ts - h) <= tol_ms and px and px > 0:
+                cur[str(h)] = usd / px
+            h += H1
+        if keep and len(cur) > keep:
+            for k in sorted(cur, key=int)[:-keep]:
+                del cur[k]
+        if cur:
+            out[s] = cur
+    return out
+
+
+def select_oi_series(oi_cache, coins, t, max_lag_h=3):
+    """Для каждой монеты выбирает один источник: OKX (свежий) -> собственный ряд BingX -> Binance vision/fapi (кэш 'v').
+    Источники не смешиваются внутри монеты (разный уровень OI на биржах). -> (series_by_sym, source_by_sym)."""
+    need = t + H1
+    out, used = {}, {}
+    for s in coins:
+        for name, key in (('okx', 'okx'), ('bingx', 'bingx'), ('binance', 'v')):
+            series = (oi_cache.get(key) or {}).get(s)
+            if not series:
+                continue
+            _, ts1 = oi_at_ts(series, need, max_lag_h)
+            if ts1 is None:
+                continue
+            out[s], used[s] = series, name
+            break
+    return out, used
+
+
 def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exited_on_bar, trades, ids, now_ms, core11, sleep,
-             fetch_bytes=None, vision_mem=None, lsr_cache=None):
+             fetch_bytes=None, vision_mem=None, lsr_cache=None, root='.'):
     """c12s2_mkt_oi_flush на баре t: при появлении условия — LONG по всем 11 монетам с данными (цена и OI)."""
     model = N_OIF
-    if info.get('oi_blocked'):
+    # Свежий OI: OKX rubik 1H (в монетах) — основной; BingX live-снимки копятся как резерв; Binance vision — последний резерв.
+    if not info.get('_oi_fresh_done'):
+        info['_oi_fresh_done'] = True
+        if mc.get('oi_fresh', True):
+            try:
+                n_ok, errs = okx_oi_refresh(ext, oi_cache, coins, now_ms, sleep, float(mc.get('oi_pace_s', 0.1)),
+                                            int(mc['oi_keep']))
+                info['oi_okx'] = {'ok': n_ok, 'errors': errs[:5]}
+            except Exception as e:
+                info['oi_okx'] = {'ok': 0, 'errors': [type(e).__name__]}
+            try:
+                for s_b, ser_b in bingx_series_from_state(root, grids, coins, int(mc['oi_keep'])).items():
+                    cur_b = oi_cache.setdefault('bingx', {}).setdefault(s_b, {})
+                    for k_b, v_b in ser_b.items():
+                        cur_b.setdefault(k_b, v_b)
+                    for k_b in sorted(cur_b, key=int)[:-int(mc['oi_keep'])]:
+                        del cur_b[k_b]
+            except Exception as e:
+                info.setdefault('oi_errors', []).append('bingx_state_' + type(e).__name__)
+            try:
+                n_b, errs_b = bingx_oi_record(oi_cache, ext, coins, now_ms, sleep, float(mc.get('oi_pace_s', 0.1)),
+                                              int(mc['oi_keep']))
+                info['oi_bingx'] = {'ok': n_b, 'errors': errs_b[:5]}
+            except Exception as e:
+                info['oi_bingx'] = {'ok': 0, 'errors': [type(e).__name__]}
+    fresh_view, fresh_used = select_oi_series(oi_cache, coins, t, 3) if mc.get('oi_fresh', True) else ({}, {})
+    fresh_ok = any(v in ('okx', 'bingx') for v in fresh_used.values())
+    if info.get('oi_blocked') and not fresh_ok:
         skip(model, 'OI_' + info['oi_blocked'])
         return 0
-    if fetch_bytes is not None:
+    fresh_all = bool(coins) and all(fresh_used.get(s) in ('okx', 'bingx') for s in coins)
+    if fresh_all:
+        pass
+    elif fetch_bytes is not None:
         try:
             vision_fill_series(fetch_bytes, mc, oi_cache, coins, t, 'oi', int(mc['oi_keep']),
                                ctl, budget_s=30.0, vision_mem=vision_mem,
@@ -1324,8 +1522,9 @@ def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exit
             if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
                 info['oi_blocked'] = str(e)
                 info['oi_status'] = 'BLOCKED_' + str(e)
-                skip(model, 'OI_' + str(e))
-                return 0
+                if not fresh_ok:
+                    skip(model, 'OI_' + str(e))
+                    return 0
             info.setdefault('oi_errors', []).append(str(e))
         except Exception as e:
             info.setdefault('oi_errors', []).append(type(e).__name__)
@@ -1338,14 +1537,23 @@ def _oif_bar(t, mc, grids, oi_cache, coins, ext, ctl, info, skip, open_now, exit
                 if str(e) in ('HTTP_451', 'HTTP_403', 'HTTP_429', 'HTTP_418'):
                     info['oi_blocked'] = str(e)
                     info['oi_status'] = 'BLOCKED_' + str(e)
-                    skip(model, 'OI_' + str(e))
-                    return 0
+                    if not fresh_ok:
+                        skip(model, 'OI_' + str(e))
+                        return 0
                 info.setdefault('oi_errors', []).append(s + ':' + str(e))
             except Exception as e:
                 info.setdefault('oi_errors', []).append(s + ':' + type(e).__name__)
     info['oi_status'] = 'OK'
-    lo, st = oi_flush_state(grids, oi_cache.get('v', {}), coins, t, mc)
-    lo_prev, _ = oi_flush_state(grids, oi_cache.get('v', {}), coins, t - H1, mc)
+    if mc.get('oi_fresh', True):
+        view, used = select_oi_series(oi_cache, coins, t, int(mc.get('oi_max_lag_h', 3)))
+        info['oi_sources'] = {n: sum(1 for v in used.values() if v == n) for n in ('okx', 'bingx', 'binance')}
+        if any(v in ('okx', 'bingx') for v in used.values()):
+            info['oi_status'] = 'OK_FRESH'
+            info.pop('oi_blocked', None)
+    else:
+        view = oi_cache.get('v', {})
+    lo, st = oi_flush_state(grids, view, coins, t, mc)
+    lo_prev, _ = oi_flush_state(grids, view, coins, t - H1, mc)
     info['oi_flush'] = {'oi_med': None if st['oi_med'] is None else round(st['oi_med'], 4),
                         'ret_z_med': None if st['ret_z_med'] is None else round(st['ret_z_med'], 3), 'n_oi': st['n_oi']}
     if st['oi_med'] is None:
