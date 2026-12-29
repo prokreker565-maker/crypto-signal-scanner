@@ -108,6 +108,10 @@ DEFAULTS = {
                    # защита и понижения этапа по просадке считают ТОЛЬКО сделки по отправленным сигналам сканера;
                    # ручные сделки пользователя не учитываются (enabled=false — прежнее поведение: весь PnL счёта)
                    'signal_only': {'enabled': True, 'lead_min': 5, 'extra_bars': 1, 'min_window_min': 60, 'max_window_hours': 12}},
+    # дневная защита целиком (29.12.2026, по просьбе владельца «убери защиту полностью»): enabled=false отключает
+    # понижение риска −2%, паузу −3%, запасной дневной лимит убытка и режим «только мажоры» (в т.ч. уже взведённый
+    # за сутки флаг majors_flags). Чтобы вернуть защиту — enabled: true.
+    'daily_protection': {'enabled': True},
     'majors_only': {'manual': False, 'auto': True, 'symbols': ['BTC-USDT', 'ETH-USDT', 'SOL-USDT'],
                     'auto_on_shock': True, 'auto_on_protection': True},
     'ranking': {'enabled': True, 'min_trades': 10, 'disable_pf': 0.9, 'disable_min_trades': 15, 'boost_pf': 1.3},
@@ -300,7 +304,7 @@ DEFAULTS = {
         'weekly_summary': True,
     },
 }
-NESTED = ('account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers', 'hash_hedge', 'bingx_growth')
+NESTED = ('daily_protection', 'account', 'risk_ramp', 'cvd', 'weighting', 'grading', 'btc_shock', 'atr_filter', 'time_exit', 'funding_filter', 'deriv', 'momentum_ls', 'protection', 'filters4h', 'majors_only', 'ranking', 'liquidations', 'news_impulse', 'review', 'leverage', 'partial_be', 'pyramiding', 'streak_boost', 'promotion', 'pump_fade', 'vwap_range', 'b_short_transition', 'b_long_by_model', 'position_watch', 'promotion_alert', 'equity_tiers', 'early_full_risk', 'trailing_runner', 'limit_entry', 'rs_long', 'risk_stages', 'research_papers', 'hash_hedge', 'bingx_growth')
 
 
 def _deep(base, over):
@@ -2359,6 +2363,9 @@ def poll_telegram_callbacks(state, env=None, opener=None, timeout=5):
             day_rec = (ps.get('stats') or {}).get('days', {}).get(day_key)
             if isinstance(day_rec, dict):
                 day_rec['protect_stop'] = False
+            mf = ps.get('majors_flags')
+            if isinstance(mf, dict) and mf.get('day') == day_key:
+                mf.pop('protect', None)               # «только мажоры» из-за защиты тоже снимается кнопкой
             if cq_id:
                 _tg_call('answerCallbackQuery', {'callback_query_id': cq_id, 'text': 'Пауза снята — сигналы продолжатся'})
             if msg_id is not None:
@@ -2562,6 +2569,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
     tier = None
     protection_off = protection_disabled(prot, now)
     pause_overridden = str(ps.get('pause_override_day') or '') == day_key
+    daily_prot_off = not (s.get('daily_protection') or {}).get('enabled', True)   # settings: daily_protection.enabled=false
+    if daily_prot_off:
+        protection_off = True
     if protection_off or pause_overridden:
         halted = False                                # временный override или ручное снятие паузы кнопкой
     elif prot.get('enabled', True):
@@ -2571,8 +2581,10 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
             tier = 'REDUCE'
     protect_factor = float(prot.get('reduce_factor', 0.5)) if tier == 'REDUCE' else None
     streak = streak_info(ps, acct, dict(s, protection=prot), now, day_pct, tier, halted, _early_pf(ps, acct, s))
-    block_adds = bool(tier or halted or (not pause_overridden and day_pct <= -float(prot.get('reduce_at_pct', 2.0) if prot_over else s['pyramiding'].get('no_adds_day_pct', 2.0))))
+    block_adds = bool(tier or halted or (not pause_overridden and not daily_prot_off and day_pct <= -float(prot.get('reduce_at_pct', 2.0) if prot_over else s['pyramiding'].get('no_adds_day_pct', 2.0))))
     majors_label, majors_set = majors_state(ps, dayc_blocked(ps, day_key), s, market, now, tier, halted, day_key)
+    if daily_prot_off:
+        majors_label, majors_set = None, None         # дневная защита выключена: «только мажоры» не действует
     notifications, skips = [], []
     try:
         notifications.extend(exit_alerts(ps, market, now, s, block_adds, open_syms))
