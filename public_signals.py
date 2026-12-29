@@ -1020,7 +1020,7 @@ def signal_trades(ps, acct, s):
         frame = str(sid).split(':')[1] if str(sid).count(':') >= 2 else '1h'
         step = FRAME_MS.get(frame, 3_600_000)
         win = min(max((vb + extra) * step, lo_w), hi_w)
-        sigs.append({'id': sid, 'sym': portfolio.base_symbol(v['symbol']), 'side': str(v['side']).upper(),
+        sigs.append({'id': sid, 'sym': portfolio.base_symbol(v['symbol']), 'side': record_side(v),
                      't': int(v['ts']), 'win': win})
     pairs = []
     trades = list(acct.get('trades') or [])
@@ -1399,7 +1399,7 @@ def review_notes(ps, market, now, s, pf_trades=None):
         why = loss_reasons(v)
         reason = {'stop': 'сработал стоп', 'both_stop_first': 'сработал стоп',
                   'time_exit': 'выход по времени', 'timeout': 'выход по времени'}.get(v.get('exit_reason'), str(v.get('exit_reason')))
-        lines = [f"📝 Разбор: {v['symbol']} {v['side'].upper()} {v['r']:+.1f}R · {v['strategy']}",
+        lines = [f"📝 Разбор: {v['symbol']} {record_side(v)} {v['r']:+.1f}R · {v['strategy']}",
                  f"• {reason.capitalize()} через {bars} св. {frame} (~{bars * step / 3_600_000:g}ч) после входа",
                  '• Против сделки: ' + (', '.join(why) if why else 'ни один аннотационный фильтр не был против')]
         if v.get('btc_move_pct') is not None:
@@ -1407,7 +1407,7 @@ def review_notes(ps, market, now, s, pf_trades=None):
         lines.append(f"• Грейд {v.get('grade', '—')} · BTC 4H: {v.get('regime', '—')}")
         tr = real.get(sid)
         if tr and tr.get('entry') and v.get('entry'):
-            adverse = (tr['entry'] / v['entry'] - 1) * 100 * (1 if v['side'].upper() == 'LONG' else -1)
+            adverse = (tr['entry'] / v['entry'] - 1) * 100 * (1 if record_side(v) == 'LONG' else -1)
             lines.append(f"• Проскальзывание входа vs сигнал: {adverse:+.2f}% ({'хуже' if adverse > 0 else 'лучше или равно'})")
         out.append(('PUBLIC_REVIEW:' + sid, '\n'.join(lines)))
     return out
@@ -1578,6 +1578,24 @@ def _qty(x):
     return float(f'{x:.4g}')
 
 
+
+def side_from_levels(entry, stop, fallback=None):
+    """Направление сигнала по уровням: стоп выше входа → SHORT, стоп ниже входа → LONG.
+    Если уровни не заданы или совпадают — fallback (сохранённая/исходная сторона)."""
+    try:
+        e, st = float(entry), float(stop)
+    except (TypeError, ValueError):
+        return fallback
+    if not (math.isfinite(e) and math.isfinite(st)) or st == e:
+        return fallback
+    return 'SHORT' if st > e else 'LONG'
+
+
+def record_side(v):
+    """Сторона сохранённой записи сигнала (sent): уровни важнее поля side (старые записи могли хранить чужую сторону)."""
+    fb = str(v.get('side') or '').upper() or None
+    return side_from_levels(v.get('entry'), v.get('stop'), fb)
+
 def liq_guard_ok(parts, stop, side, lev, mmr, buf_pct):
     """Ликвидация объединённой позиции (изолированная маржа, плечо lev) должна быть дальше стопа + буфер; стоп в прибыльной зоне — всегда ОК."""
     qty = sum(q for q, _ in parts)
@@ -1690,7 +1708,8 @@ def exit_alerts(ps, market, now, s, block_adds, open_syms):
         bars = [b for b in (market.get((v['symbol'], frame)) or []) if b['t'] >= v['sig_ms'] + step]
         if not bars:
             continue
-        side = 1 if v['side'].upper() == 'LONG' else -1
+        vside = record_side(v)
+        side = 1 if vside == 'LONG' else -1
         ent, stop0 = float(v['entry']), float(v['stop'])
         on_bingx = bool(open_syms and v['symbol'].upper() in open_syms)
         tail = ' (На BingX позиция по этому символу открыта.)' if on_bingx else ''
@@ -1705,7 +1724,7 @@ def exit_alerts(ps, market, now, s, block_adds, open_syms):
             if now - (hit['t'] + step) > 3 * 3_600_000:
                 continue
             fr = float(s['partial_be'].get('fraction', 0.5))
-            out.append(('PUBLIC_PBE:' + sid, f"✂️ {v['symbol']} {v['side'].upper()}: достигнуто +1R ({fmt(trig)}). Закрой {fr * 100:g}% позиции, "
+            out.append(('PUBLIC_PBE:' + sid, f"✂️ {v['symbol']} {vside}: достигнуто +1R ({fmt(trig)}). Закрой {fr * 100:g}% позиции, "
                         f"стоп перенеси в БУ {fmt(exit_sim.be_price(ent, side))}; остаток — к исходному тейку {fmt(v.get('take')) if v.get('take') else ''} "
                         f"или выход по времени.{tail}"))
         elif mode == 'pyramiding' and v.get('grade') == 'A' and v.get('pyr_plan'):
@@ -1725,7 +1744,7 @@ def exit_alerts(ps, market, now, s, block_adds, open_syms):
                     continue
                 stop_txt = 'БУ' if it['n'] == 1 else '+1R'
                 out.append((f"PUBLIC_PYR{it['n']}:" + sid,
-                            f"➕ Можно добавить {v['symbol']} {v['side'].upper()}: достигнуто +{it['n']}R ({fmt(it['trigger'])}). "
+                            f"➕ Можно добавить {v['symbol']} {vside}: достигнуто +{it['n']}R ({fmt(it['trigger'])}). "
                             f"Добавить {it['qty']:g} монет (~${it['usd']:.2f}), новый общий стоп {stop_txt} {fmt(it['stop'])}. "
                             f"Тейк — исходный.{tail}"))
     return out
@@ -1759,7 +1778,7 @@ def time_exit_alerts(ps, market, now, s, open_syms):
         v['te_alert'] = True
         if now - v.get('closed_ms', now) > 3 * 3_600_000:
             continue
-        sym, side = v['symbol'], v['side'].upper()
+        sym, side = v['symbol'], record_side(v)
         frame = frame_of_model(v['strategy'])
         bars = market.get((sym, frame)) or []
         px = bars[-1]['c'] if bars else None
@@ -2737,7 +2756,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         ps['sent'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                  'risk_pct': round(sizing['real_risk_pct'], 4),
                                  **({} if equity else {'notional': round(sizing['notional'], 2)}),
-                                 'grade': g['grade'], 'score': g['score'], 'side': side, 'entry': row['reference_close'],
+                                 'grade': g['grade'], 'score': g['score'],
+                                 'side': side_from_levels(row['reference_close'], row['stop'], str(row['side']).upper()),
+                                 'entry': row['reference_close'],
                                  'stop': row['stop'], 'regime': regime, 'sig_ms': row['signal_open_ms'],
                                  'stage': stage['name'], 'take': send_row.get('take'),
                                  **({'max_hold_bars': row['max_hold_bars']} if row.get('max_hold_bars') else {}),

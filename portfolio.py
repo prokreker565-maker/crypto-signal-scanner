@@ -135,12 +135,25 @@ def build_trades(fills):
     return sorted(res, key=lambda r: r['entry_t'])
 
 
+
+def _side_from_levels(v):
+    """Сторона сигнала по уровням (стоп выше входа → SHORT, ниже → LONG); иначе сохранённое поле side."""
+    fb = str(v['side']).upper()
+    try:
+        e, st = float(v['entry']), float(v['stop'])
+    except (TypeError, ValueError, KeyError):
+        return fb
+    if not (isfinite(e) and isfinite(st)) or st == e:
+        return fb
+    return 'SHORT' if st > e else 'LONG'
+
+
 def signal_view(sent):
     """Из ps['sent'] — только те отправленные сигналы, у которых сохранены сторона/вход/стоп."""
     out = []
     for sid, v in (sent or {}).items():
         if v.get('side') and v.get('entry') and v.get('stop') and v.get('ts'):
-            out.append({'id': sid, 'sym': base_symbol(v.get('symbol')), 'side': str(v['side']).upper(),
+            out.append({'id': sid, 'sym': base_symbol(v.get('symbol')), 'side': _side_from_levels(v),
                         'entry': float(v['entry']), 'stop': float(v['stop']), 't': int(v['ts']),
                         'model': v.get('strategy')})
     return out

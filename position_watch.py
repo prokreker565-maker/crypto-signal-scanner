@@ -62,13 +62,25 @@ def stop_for(pos, orders):
     return None, True                                # стоп есть, но в безубытке/в прибыли или трейлинг — R не определён
 
 
+def _rec_side(v):
+    """Сторона записи сигнала по уровням (стоп выше входа → SHORT, ниже → LONG); иначе сохранённое поле side."""
+    fb = str(v.get('side', '')).upper()
+    try:
+        e, st = float(v['entry']), float(v['stop'])
+    except (TypeError, ValueError, KeyError):
+        return fb
+    if not (isfinite(e) and isfinite(st)) or st == e:
+        return fb
+    return 'SHORT' if st > e else 'LONG'
+
+
 def signal_stop(pos, sent, now, tol=0.01, max_age_ms=72 * 3_600_000, include_closed=False):
     """Если позиция похожа на сигнал бота (символ/сторона/вход ±tol), берём его стоп как запасной источник R."""
     best = None
     for v in (sent or {}).values():
         if (v.get('status') == 'closed' and not include_closed) or not v.get('stop') or not v.get('entry'):
             continue
-        if str(v.get('symbol', '')).upper().replace('-USDT', '') != pos['sym'] or str(v.get('side', '')).upper() != pos['side']:
+        if str(v.get('symbol', '')).upper().replace('-USDT', '') != pos['sym'] or _rec_side(v) != pos['side']:
             continue
         if now - int(v.get('ts', 0)) > max_age_ms or abs(pos['entry'] / float(v['entry']) - 1) > tol:
             continue
