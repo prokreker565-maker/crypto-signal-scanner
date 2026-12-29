@@ -246,6 +246,10 @@ DEFAULTS = {
     # max_notional_usd 9900 — ниже лимита «Максимальное открытие» терминала (~9985 USDT на BTCUSDT 5×).
     'hash_hedge': {'enabled': True, 'account_usd': 10000.0, 'risk_pct': 1.0, 'max_leverage': 5.0,
                    'max_notional_usd': 9900.0, 'fee_roundtrip_pct': 0.06, 'top_models_only': True,
+                   # лимит одновременно открытых позиций Hash Hedge (30.12.2026, одобрено владельцем): если уже открыто
+                   # max_concurrent сигналов Hash Hedge, в блоке Hash Hedge нового сигнала пишется «не входить».
+                   # Сам сигнал, BingX и бумажный учёт не меняются. 0 или меньше — лимит выключен.
+                   'max_concurrent': 3,
                    # белый список моделей для блока «Hash Hedge $10k» (те же 8 проверенных моделей, что в чат-проверке).
                    # Непустой список: блок только для этих моделей (независимо от basis top_pf); пустой/нет — старое правило top_pf.
                    'allowed_models': ['OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'VWAP_RANGE_MR_SENS_LONG_1H', 'PUMP_FADE_SHORT_15M_1H', 'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H', 'MR_VWAP_ADX_MEAN_1H', 'C7S1_NAKED_POC_V2_1H'],
@@ -685,7 +689,7 @@ def hash_hedge_model_ok(row, settings, top_tier=False, model_state=None):
     return not (cfg.get('top_models_only', True) and not top_tier)
 
 
-def hash_hedge_line(row, settings, limit=None, top_tier=False, model_state=None):
+def hash_hedge_line(row, settings, limit=None, top_tier=False, model_state=None, blocked=False):
     """Блок Hash Hedge для алерта (модели из allowed_models, а без списка — только топ-модели): заголовок жирным,
     затем жирным маржа — число для поля «Сумма» терминала Hash Hedge (туда вводится маржа в USDT, не номинал с 5x),
     затем позиция с плечом и риск, последней строкой — подсказка по исполнению. None — если блок не нужен."""
@@ -710,10 +714,71 @@ def hash_hedge_line(row, settings, limit=None, top_tier=False, model_state=None)
     risk = z['actual_risk_usd']
     risk_s = f"${risk:.0f}" if abs(risk - round(risk)) < 0.05 else f"${risk:.2f}"
     lev = f"{z['leverage']:g}"
+    if blocked:                                      # лимит одновременных позиций Hash Hedge занят
+        return hash_hedge_blocked_line(hash_hedge_max_concurrent(settings))
     return (f"<b>Hash Hedge {label}</b>\n"
             f"<b>Сумма (USDT): ${_hh_amt(z['margin'])}</b> (в поле «Сумма» · {lev}x, изолированная)\n"
             f"Позиция с {lev}x: {_hh_amt(z['notional'])} USDT · риск {risk_s}\n"
             f"Тейк — Лимит, стоп — Рынок")
+
+
+HH_BLOCK_MAX_CONCURRENT = 'MAX_CONCURRENT'
+
+
+def hash_hedge_max_concurrent(settings):
+    """Лимит одновременно открытых позиций Hash Hedge (hash_hedge.max_concurrent). 0 — лимит выключен."""
+    cfg = (settings or {}).get('hash_hedge') or {}
+    try:
+        mx = int(cfg.get('max_concurrent', 3))
+    except (TypeError, ValueError):
+        mx = 3
+    return mx
+
+
+def hash_hedge_signal_eligible(v, settings, model_state=None):
+    """Был ли отправленный сигнал сигналом Hash Hedge: модель из allowed_models (без списка — любая, как при
+    top_models_only=false) и монета из официального списка. Текущая пауза/paper модели не важна: если сигнал
+    был отправлен, позиция по нему могла быть открыта."""
+    cfg = (settings or {}).get('hash_hedge') or {}
+    if not cfg.get('enabled', False) or not isinstance(v, dict):
+        return False
+    allowed = hash_hedge_allowed_models(cfg)
+    if allowed is not None:
+        model = v.get('strategy') or v.get('model')
+        if not (isinstance(model, str) and model.strip() in allowed):
+            return False
+    return is_hash_hedge_symbol(v.get('symbol'), cfg)
+
+
+def hash_hedge_signal_open(sid, v, index, now):
+    """Открыт ли отправленный сигнал — так же, как в _has_open_duplicate: status 'closed' — закрыт;
+    если сделки нет в бумажном журнале — открыт 48 ч после отправки; иначе открыт при статусе pending/open."""
+    if str(v.get('status') or '').lower() in ('closed', 'cancelled', 'canceled'):
+        return False
+    t = (index or {}).get(sid)
+    if t is None:
+        return now - v.get('ts', 0) < 48 * 3_600_000
+    return t.get('status') in ('pending', 'open')
+
+
+def hash_hedge_open_ids(sent, settings, index, now, weights=None, exclude=None):
+    """Id открытых сигналов Hash Hedge из public_signals.sent. Сигналы, которым при отправке было сказано
+    «не входить» (hh_blocked_reason), позицией Hash Hedge не считаются."""
+    out = []
+    for sid, v in (sent or {}).items():
+        if exclude is not None and sid == exclude:
+            continue
+        if not isinstance(v, dict) or v.get('hh_blocked_reason'):
+            continue
+        if not hash_hedge_signal_eligible(v, settings):
+            continue
+        if hash_hedge_signal_open(sid, v, index, now):
+            out.append(sid)
+    return out
+
+
+def hash_hedge_blocked_line(mx):
+    return f"<b>Hash Hedge: не входить (уже {mx} открытые позиции)</b>"
 
 
 def bingx_open_count(acct):
@@ -827,7 +892,7 @@ def time_exit_line(time_exit, frame):
 
 
 def format_message(row, sizing, regime, settings, priority=False, grade=None, time_exit=None, stage=None, equity=None,
-                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False, model_state=None, bingx=None):
+                   protect=None, flags=None, majors=None, exit_lines=None, streak=None, b_tag=None, limit=None, early=None, top_tier=False, model_state=None, bingx=None, hh_blocked=False):
     """Алерт для Telegram (HTML <b>): направление — инструмент, плечо, вход (рынок/лимит), своя маржа жирным,
     тейк жирным, стоп жирным, затем остальное (модель, ТФ, риск, предупреждения, блок Hash Hedge) и выход по времени.
     Логика/расчёты не меняются."""
@@ -889,7 +954,7 @@ def format_message(row, sizing, regime, settings, priority=False, grade=None, ti
         rest.append('⚠️ ' + ' · '.join(warn))
     blocks.append(rest)
 
-    hh = hash_hedge_line(row, settings, limit=limit, top_tier=top_tier, model_state=model_state)
+    hh = hash_hedge_line(row, settings, limit=limit, top_tier=top_tier, model_state=model_state, blocked=hh_blocked)
     if hh:
         blocks.append(hh.split('\n'))
     te = time_exit_line(time_exit, row['frame'])
@@ -2674,6 +2739,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
     n_today = len(sent_today)
     n_low_today = sum(1 for sid in sent_today if ps['sent'][sid].get('strategy') in low_priority)
     bx_reserved = 0                              # BingX разгон: сколько топ-сигналов уже рекомендовано в этом запуске
+    hh_mx = hash_hedge_max_concurrent(s)
+    hh_open_n = len(hash_hedge_open_ids(ps['sent'], s, index, now, weights))
+    hh_reserved = 0                              # Hash Hedge: сколько сигналов HH рекомендовано в этом запуске
     for row, regime, g in eligible:
         o = model_weight(weights, row['strategy'], s)
         if _has_open_duplicate((ps['sent'], ps['virtual']), index, row, now):
@@ -2754,6 +2822,10 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
         if bx_plan and bx_plan['status'] == 'ok':
             bx_reserved += 1
         exit_lines, pyr_plan = exit_plan_lines(send_row, sizing, g['grade'], rs, stage['name'], eq_usd)
+        hh_eligible = hash_hedge_line(send_row, rs, limit=lim, top_tier=is_top_tier_model(o, s), model_state=o) is not None
+        hh_blocked = bool(hh_eligible and hh_mx > 0 and hh_open_n + hh_reserved >= hh_mx)
+        if hh_eligible and not hh_blocked:
+            hh_reserved += 1
         notifications.append(('PUBLIC_SIGNAL:' + row['id'],
                               format_message(send_row, sizing, regime, rs, priority=bool(o.get('priority')),
                                              grade=g if s['grading'].get('enabled', True) else None,
@@ -2764,7 +2836,7 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                              b_tag=({'regime': regime, 'risk': risk, 'lev': lev_max, 'side': row['side'].upper()} if (b_exc or b_long_exc) else None),
                                              limit=lim, early=efr,
                                              top_tier=is_top_tier_model(o, s),
-                                             model_state=o, bingx=bx_plan)))
+                                             model_state=o, bingx=bx_plan, hh_blocked=hh_blocked)))
         ps['sent'][row['id']] = {'ts': now, 'strategy': row['strategy'], 'symbol': row['symbol'],
                                  'risk_pct': round(sizing['real_risk_pct'], 4),
                                  **({} if equity else {'notional': round(sizing['notional'], 2)}),
@@ -2777,7 +2849,9 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                                  **({'pyr_plan': pyr_plan} if pyr_plan else {}),
                                  **({'streak': streak['n']} if boosted else {}),
                                  **({'b_transition': True} if b_exc else {}),
-                                 **({'b_long_model': True} if b_long_exc else {}), **fl}
+                                 **({'b_long_model': True} if b_long_exc else {}), **fl,
+                                 **({'hh_blocked_reason': HH_BLOCK_MAX_CONCURRENT,
+                                     'hh_open_at_send': hh_open_n + hh_reserved} if hh_blocked else {})}
         if protect_factor:
             bump(dayc, 'risk_reduced')
         bump(dayc, 'sent'); bump(dayc['sent_by_model'], row['strategy']); bump(dayc['sent_by_grade'], g['grade'])

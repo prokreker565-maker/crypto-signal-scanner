@@ -773,6 +773,7 @@
     "max_notional_usd": 9900.0,
     "fee_roundtrip_pct": 0.06,
     "top_models_only": true,
+    "max_concurrent": 3,
     "allowed_models": [
       "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
       "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
