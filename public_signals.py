@@ -2722,7 +2722,8 @@ def prepare(root, paper, lab, state, market, now, contracts_payload=None, settin
                 and funding_note(row, s).get('funding_pass') == 'FAIL'):
             skip(row, f'FUNDING_FAIL_{side}'); continue
         stop_pct = abs(row['stop'] - row['reference_close']) / row['reference_close'] * 100
-        if stop_pct < float(s['min_stop_pct']):
+        min_stop = float(s['min_stop_pct'])
+        if stop_pct < min_stop and not math.isclose(stop_pct, min_stop, rel_tol=0.0, abs_tol=1e-9):
             skip(row, f"STOP_{stop_pct:.2f}PCT_BELOW_{s['min_stop_pct']:g}PCT"); continue
         o = model_weight(weights, row['strategy'], s)
         g = grade_signal(row, regime, o, vol_ratio(market, row), stop_pct, s)
