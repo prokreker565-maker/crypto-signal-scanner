@@ -43,7 +43,7 @@ class BullTrendBackToPaperTests(unittest.TestCase):
 
     def test_hash_hedge_and_bingx_growth_untouched(self):
         s = ps.load_settings(str(ROOT))
-        self.assertEqual(len(s['hash_hedge']['allowed_models']), 8)
+        self.assertEqual(len(s['hash_hedge']['allowed_models']), 7)
         self.assertNotIn(BULL, s['hash_hedge']['allowed_models'])
         self.assertEqual((s['bingx_growth']['enabled'], s['bingx_growth']['risk_pct'], s['bingx_growth']['max_concurrent']),
                          (True, 5.0, 2))

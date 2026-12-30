@@ -31,7 +31,7 @@ class BingxGrowthUnitTests(unittest.TestCase):
         hh = self.s['hash_hedge']
         self.assertEqual(hh['account_usd'], 10000.0)
         self.assertEqual(hh['risk_pct'], 1.0)
-        self.assertEqual(len(hh['allowed_models']), 8)
+        self.assertEqual(len(hh['allowed_models']), 7)
         self.assertEqual(len(hh['allowed_symbols']), 135)
         self.assertIn('bingx_growth', ps.NESTED)
 

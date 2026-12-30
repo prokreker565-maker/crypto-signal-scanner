@@ -40,14 +40,15 @@ DEFAULTS = {
                       'PUMP_FADE_SHORT_15M_1H', 'VWAP_RANGE_REV_1H',
                       'OVERSOLD_HL_BREAK_LONG_1H', 'CVD_DIVERGENCE_REV_1H',
                       'VP_SUPPORT_LONG_1H', 'VWAP_RANGE_MR_SENS_LONG_1H',
-                      'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H',
+                      'OI_PRICE_EXPANSION_REAL_OI_SHORT_1H',
                       'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H',
                       'MR_VWAP_ADX_MEAN_1H', 'C7S1_NAKED_POC_V2_1H'],
     # только бумажный учёт и недельная сводка; в Telegram НЕ отправляются, слоты и дневной лимит не расходуют
     'paper_only_models': ['BREAKOUT_OI_VOL_4H', 'OI_PRICE_EXPANSION_REAL_OI_LONG_1H',
                           'NEWS_IMPULSE_15M', 'LIQ_CONTINUATION_15M', 'LIQ_REVERSAL_15M',
                           'RS_LONG_VS_BTC_DOWN_1H',
-                          'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H'],
+                          'BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H',
+                          'MTF_LAB_WEEKLY_FLIP_SHORT_1H'],
     # live-модели с жёстким потолком риска и низшим приоритетом (оригинальные три всегда первыми)
     'low_priority_models': {'ROLLING_VWAP_REV_SHORT_15M': 2.5, 'WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER': 2.5,
                             'PUMP_FADE_SHORT_15M_1H': 2.5, 'VWAP_RANGE_REV_1H': 2.5,
@@ -252,7 +253,7 @@ DEFAULTS = {
                    'max_concurrent': 3,
                    # белый список моделей для блока «Hash Hedge $10k» (те же 8 проверенных моделей, что в чат-проверке).
                    # Непустой список: блок только для этих моделей (независимо от basis top_pf); пустой/нет — старое правило top_pf.
-                   'allowed_models': ['OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'MTF_LAB_WEEKLY_FLIP_SHORT_1H', 'VWAP_RANGE_MR_SENS_LONG_1H', 'PUMP_FADE_SHORT_15M_1H', 'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H', 'MR_VWAP_ADX_MEAN_1H', 'C7S1_NAKED_POC_V2_1H'],
+                   'allowed_models': ['OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', 'VWAP_RANGE_MR_SENS_LONG_1H', 'PUMP_FADE_SHORT_15M_1H', 'C9S1_HOURNORM_CLIMAX_LONG_1H', 'C8S1_WEEKEND_VWAP_LONG_1H', 'MR_VWAP_ADX_MEAN_1H', 'C7S1_NAKED_POC_V2_1H'],
                    # официальный список крипто-инструментов Hash Hedge (gitbook rules/coins-limit, 135 шт.):
                    # ограничивает ТОЛЬКО блок «Hash Hedge $10k» в алерте, список пар сканера не сужает.
                    'allowed_symbols': [

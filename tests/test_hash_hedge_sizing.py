@@ -6,7 +6,7 @@ import public_signals as ps
 HH = dict(ps.DEFAULTS['hash_hedge'])
 
 
-def _row(strategy='MTF_LAB_WEEKLY_FLIP_SHORT_1H', side='SHORT', ref=100.0, stop=103.0, take=95.5):
+def _row(strategy='OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', side='SHORT', ref=100.0, stop=103.0, take=95.5):
     return {'side': side, 'symbol': 'SOL', 'frame': '1h', 'strategy': strategy,
             'reference_close': ref, 'stop': stop, 'take': take}
 
@@ -192,7 +192,7 @@ class HashHedgeAllowedSymbolsTests(unittest.TestCase):
         self.assertFalse(ps.is_hash_hedge_symbol('', cfg))
 
 
-ALLOWED_6 = ["OI_PRICE_EXPANSION_REAL_OI_SHORT_1H", "MTF_LAB_WEEKLY_FLIP_SHORT_1H", "VWAP_RANGE_MR_SENS_LONG_1H",
+ALLOWED_6 = ["OI_PRICE_EXPANSION_REAL_OI_SHORT_1H", "VWAP_RANGE_MR_SENS_LONG_1H",
              "PUMP_FADE_SHORT_15M_1H", "C9S1_HOURNORM_CLIMAX_LONG_1H", "C8S1_WEEKEND_VWAP_LONG_1H",
              "MR_VWAP_ADX_MEAN_1H", "C7S1_NAKED_POC_V2_1H"]
 EXCLUDED = ("VWAP_RANGE_REV_1H", "CVD_DIVERGENCE_REV_1H")

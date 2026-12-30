@@ -49,11 +49,16 @@ def _closed_book(model, rs, prefix='c'):
 class Upgrade1PromotionsTests(unittest.TestCase):
     def test_two_short_models_promoted_and_regime_filters_intact(self):
         for cfg in (ps.DEFAULTS, ps.load_settings(str(ROOT))):
-            self.assertEqual(len(cfg['active_models']), 15)
-            self.assertEqual(len(cfg['paper_only_models']), 7)
+            self.assertEqual(len(cfg['active_models']), 14)
+            self.assertEqual(len(cfg['paper_only_models']), 8)
             for m in (REAL_OI, MTF_LAB):
-                self.assertIn(m, cfg['active_models'])
-                self.assertNotIn(m, cfg['paper_only_models'])
+                # MTF_LAB с 30.12.2026 переведена в paper_only
+                if m == 'MTF_LAB_WEEKLY_FLIP_SHORT_1H':
+                    self.assertNotIn(m, cfg['active_models'])
+                    self.assertIn(m, cfg['paper_only_models'])
+                else:
+                    self.assertIn(m, cfg['active_models'])
+                    self.assertNotIn(m, cfg['paper_only_models'])
             # Regime filters & b_short_transition untouched
             self.assertEqual(cfg['block_btc_4h_regimes_short'], ['UNKNOWN'])
             self.assertEqual(cfg['block_btc_4h_regimes_long'], ['TRANSITION', 'UNKNOWN', 'DOWNTREND'])
@@ -65,6 +70,11 @@ class Upgrade1PromotionsTests(unittest.TestCase):
             with grade('A'):
                 (notes, _), st, _ = prep([r], acct(equity=150.0, closed_trades=12, peak_equity=150.0), regime='DOWNTREND')
             sigs = [n for n in notes if n[0].startswith('PUBLIC_SIGNAL')]
+            if m == MTF_LAB:
+                self.assertEqual(sigs, [], m)
+                self.assertNotIn('id_' + m, st['public_signals']['sent'])
+                self.assertIn('id_' + m, st['public_signals']['paper'])
+                continue
             self.assertEqual(len(sigs), 1, m)
             self.assertIn('id_' + m, st['public_signals']['sent'])
             with grade('A'):

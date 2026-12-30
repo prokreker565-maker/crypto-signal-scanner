@@ -4,7 +4,7 @@ import unittest
 import public_signals as ps
 
 
-def _row(side='SHORT', symbol='SOL', frame='1h', strategy='MTF_LAB_WEEKLY_FLIP_SHORT_1H', ref=100.0, stop=103.0, take=95.5):
+def _row(side='SHORT', symbol='SOL', frame='1h', strategy='OI_PRICE_EXPANSION_REAL_OI_SHORT_1H', ref=100.0, stop=103.0, take=95.5):
     return {'side': side, 'symbol': symbol, 'frame': frame, 'strategy': strategy,
             'reference_close': ref, 'stop': stop, 'take': take}
 
