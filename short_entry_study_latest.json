@@ -1,0 +1,35 @@
+{
+  "generated_ms": 1798895548735,
+  "funnel": {
+    "SWEEP_SHORT": {
+      "checked": 72662,
+      "setup": 1699,
+      "volume": 807,
+      "risk_candidate": 596,
+      "quality": 345,
+      "trend": 1
+    },
+    "VWAP_SHORT": {
+      "checked": 277569,
+      "setup": 3175,
+      "volume": 1024,
+      "risk_candidate": 1006,
+      "quality": 551,
+      "trend": 12
+    }
+  },
+  "units": "Unique observed symbol/model/closed-candle; quality and trend are alternative branches",
+  "setups": 0,
+  "retest_states": {},
+  "immediate": {},
+  "retest": {},
+  "paired_closed": 0,
+  "paired_immediate_net_r": 0,
+  "paired_retest_net_r": 0,
+  "retest_window_bars": 3,
+  "fee_each_side": 0.0005,
+  "slippage_each_side": 0.0005,
+  "funding_included": false,
+  "target_net_r": 2,
+  "live_enabled": false
+}

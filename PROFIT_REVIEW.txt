@@ -1,0 +1,53 @@
+ПРОВЕРКА ПОЛОЖИТЕЛЬНЫХ PAPER-ВАРИАНТОВ ДО 15 ЗАКРЫТИЙ
+Отчёт сканера: 2027-01-02T13:13:04.942251+00:00
+Положительный результат при включении в список. Убыточные варианты остаются в отчёте.
+15 закрытий — предварительный разбор. У вариантов бывают общие сделки.
+
+active / BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H | 137/15 | R -29.63385 | осталось 0 | REVIEW_READY
+active / C7S1_NAKED_POC_V2_1H | 19/15 | R 0.25193 | осталось 0 | REVIEW_READY
+selection / COUNCIL_V3_NO_PRIMARY | 116/15 | R -21.22522 | осталось 0 | REVIEW_READY
+active / CVD_DIVERGENCE_REV_1H | 45/15 | R 1.68637 | осталось 0 | REVIEW_READY
+active / LIQ_CONTINUATION_15M | 42/15 | R 4.39396 | осталось 0 | REVIEW_READY
+active / LIQ_REVERSAL_15M | 21/15 | R -12.57372 | осталось 0 | REVIEW_READY
+active / MR_VWAP_ADX_MEAN_1H | 32/15 | R 14.21825 | осталось 0 | REVIEW_READY
+experiments / MTF_LAB_WEEKLY_FLIP_SHORT_1H | 296/15 | R -72.8472 | осталось 0 | REVIEW_READY
+active / NEWS_IMPULSE_15M | 271/15 | R 7.64647 | осталось 0 | REVIEW_READY
+active / OI_PRICE_EXPANSION_PROXY_SHORT_1H | 119/15 | R 3.90991 | осталось 0 | REVIEW_READY
+active / OI_PRICE_EXPANSION_REAL_OI_LONG_1H | 35/15 | R -22.0763 | осталось 0 | REVIEW_READY
+active / OI_PRICE_EXPANSION_REAL_OI_SHORT_1H | 151/15 | R 0.98166 | осталось 0 | REVIEW_READY
+active / OVERSOLD_HL_BREAK_LONG_1H | 601/15 | R -12.72046 | осталось 0 | REVIEW_READY
+active / PUMP_FADE_SHORT_15M_1H | 1564/15 | R 186.67721 | осталось 0 | REVIEW_READY
+active / ROLLING_VWAP_REV_SHORT_15M | 909/15 | R -99.2475 | осталось 0 | REVIEW_READY
+active / RS_LONG_VS_BTC_DOWN_1H | 99/15 | R -3.77411 | осталось 0 | REVIEW_READY
+active / VP_SUPPORT_LONG_1H | 283/15 | R -58.45096 | осталось 0 | REVIEW_READY
+active / VWAP_RANGE_MR_SENS_LONG_1H | 50/15 | R 2.37035 | осталось 0 | REVIEW_READY
+active / VWAP_RANGE_REV_1H | 4830/15 | R -931.16921 | осталось 0 | REVIEW_READY
+selection / FIRST_SEEN | 8/15 | R -3.62042 | осталось 7 | COLLECTING
+selection / COUNCIL_V3 | 6/15 | R 0.25843 | осталось 9 | COLLECTING
+selection / V2_BOOK_SCREEN | 5/15 | R 0.28362 | осталось 10 | COLLECTING
+selection / V2_BOOK_STRICT | 5/15 | R 0.28362 | осталось 10 | COLLECTING
+selection / V2_ONLY | 5/15 | R 0.28362 | осталось 10 | COLLECTING
+active / C9S1_HOURNORM_CLIMAX_LONG_1H | 1/15 | R 0.21133 | осталось 14 | COLLECTING
+all_main / BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H | 137/15 | R -29.6339 | осталось 0 | HISTORICAL_REFERENCE
+all_main / C7S1_NAKED_POC_V2_1H | 19/15 | R 0.2519 | осталось 0 | HISTORICAL_REFERENCE
+all_main / CVD_DIVERGENCE_REV_1H | 45/15 | R 1.6864 | осталось 0 | HISTORICAL_REFERENCE
+all_main / LIQ_CONTINUATION_15M | 42/15 | R 4.394 | осталось 0 | HISTORICAL_REFERENCE
+all_main / LIQ_REVERSAL_15M | 21/15 | R -12.5737 | осталось 0 | HISTORICAL_REFERENCE
+all_main / MR_VWAP_ADX_MEAN_1H | 32/15 | R 14.2182 | осталось 0 | HISTORICAL_REFERENCE
+all_main / NEWS_IMPULSE_15M | 271/15 | R 7.6465 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_PROXY_SHORT_1H | 119/15 | R 3.9099 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_REAL_OI_LONG_1H | 35/15 | R -22.0763 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OI_PRICE_EXPANSION_REAL_OI_SHORT_1H | 151/15 | R 0.9817 | осталось 0 | HISTORICAL_REFERENCE
+all_main / OVERSOLD_HL_BREAK_LONG_1H | 601/15 | R -12.7205 | осталось 0 | HISTORICAL_REFERENCE
+all_main / PUMP_FADE_SHORT_15M_1H | 1564/15 | R 186.6772 | осталось 0 | HISTORICAL_REFERENCE
+all_main / ROLLING_VWAP_REV_SHORT_15M | 909/15 | R -99.2475 | осталось 0 | HISTORICAL_REFERENCE
+all_main / RS_LONG_VS_BTC_DOWN_1H | 99/15 | R -3.7741 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VP_SUPPORT_LONG_1H | 283/15 | R -58.451 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VWAP_RANGE_MR_SENS_LONG_1H | 50/15 | R 2.3703 | осталось 0 | HISTORICAL_REFERENCE
+all_main / VWAP_RANGE_REV_1H | 4830/15 | R -931.1692 | осталось 0 | HISTORICAL_REFERENCE
+all_main / C9S1_HOURNORM_CLIMAX_LONG_1H | 1/15 | R 0.2113 | осталось 14 | HISTORICAL_REFERENCE
+
+active — действующая исследовательская выборка; selection — варианты отбора портфеля;
+experiments — новые эксперименты; top_trader — отдельный журнал стратегий;
+all_main — историческая справка, исключена из подсчёта прогресса.
+Периоды, цели и моделирование издержек различаются между источниками.

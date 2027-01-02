@@ -1,0 +1,3705 @@
+{
+  "version": "SCANNER_DIAGNOSTICS_V1_20261128",
+  "generated_ms": 1798895585026,
+  "source_scan": "2027-01-02T13:13:04.942251+00:00",
+  "live_enabled": false,
+  "portfolio": {
+    "records": 6,
+    "closed": 5,
+    "wins": 2,
+    "win_rate_pct": 40.0,
+    "net_r": 0.283623,
+    "profit_factor": 1.1123,
+    "max_closed_drawdown_r": 1.348267,
+    "statuses": {
+      "closed": 5,
+      "invalid": 1
+    },
+    "execution": {
+      "timestamped_entries": 5,
+      "mean_signal_to_entry_minutes": 15.0,
+      "mean_signal_to_detection_minutes": 13.2246,
+      "mean_adverse_market_move_before_entry_bps": 7.8466,
+      "closed_with_cost_decomposition": 5,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.399161,
+      "modeled_slippage_r": 0.399162,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 1
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "modeled_pnl_pct_fixed_reference": -0.182213,
+    "max_closed_drawdown_pct_fixed_reference": 0.99997,
+    "minimum_closed_for_review": 15,
+    "remaining_to_review": 10,
+    "review_count_reached": false,
+    "automatic_live_activation": false
+  },
+  "risk": {
+    "current_paper_per_trade_cap_pct": 1,
+    "current_paper_total_cap_pct": 2,
+    "future_live_pilot_per_trade_pct": 2,
+    "future_live_pilot_total_cap_pct": 4,
+    "future_policy_active": false,
+    "pending_included": true,
+    "missing_records_keep_reservations": true,
+    "active_reservations": [],
+    "reserved_risk_pct": 0,
+    "unknown_risk_records": 0,
+    "by_symbol_pct": {},
+    "correlation_note": "All coins share one total cap; no measured correlation model"
+  },
+  "rejected": {
+    "by_first_reason": {
+      "1000BONK_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.092852,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.092852,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.7999,
+          "mean_adverse_market_move_before_entry_bps": 41.1734,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.062063,
+          "modeled_slippage_r": 0.062063,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "4_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.039321,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.039321,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.18,
+          "mean_adverse_market_move_before_entry_bps": 49.9944,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.026378,
+          "modeled_slippage_r": 0.026378,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "AEONBSC_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.094715,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 9.0099,
+          "mean_adverse_market_move_before_entry_bps": -76.0719,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.022553,
+          "modeled_slippage_r": 0.022554,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "AGENC_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.031504,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.031504,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": -121.8324,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.021168,
+          "modeled_slippage_r": 0.021167,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "AIO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.075708,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.075708,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 9.222,
+          "mean_adverse_market_move_before_entry_bps": 0.0,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.050635,
+          "modeled_slippage_r": 0.050634,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "AKE_1H_NOT_BULL": {
+        "records": 3,
+        "closed": 3,
+        "wins": 1,
+        "win_rate_pct": 33.33,
+        "net_r": -1.593631,
+        "profit_factor": 0.2146,
+        "max_closed_drawdown_r": 2.029175,
+        "statuses": {
+          "closed": 3
+        },
+        "execution": {
+          "timestamped_entries": 3,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.0979,
+          "mean_adverse_market_move_before_entry_bps": 335.2787,
+          "closed_with_cost_decomposition": 3,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.043665,
+          "modeled_slippage_r": 0.043665,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ALGO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.894876,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.4807,
+          "mean_adverse_market_move_before_entry_bps": 103.9956,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.030596,
+          "modeled_slippage_r": 0.030596,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ATH_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.058354,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.058354,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.4768,
+          "mean_adverse_market_move_before_entry_bps": 15.2964,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.039066,
+          "modeled_slippage_r": 0.039066,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ATOM_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.34709,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.34709,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.9235,
+          "mean_adverse_market_move_before_entry_bps": -63.6267,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.231541,
+          "modeled_slippage_r": 0.231541,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "BANANA_1H_NOT_BULL": {
+        "records": 3,
+        "closed": 3,
+        "wins": 1,
+        "win_rate_pct": 33.33,
+        "net_r": -0.279079,
+        "profit_factor": 0.8788,
+        "max_closed_drawdown_r": 2.302483,
+        "statuses": {
+          "closed": 3
+        },
+        "execution": {
+          "timestamped_entries": 3,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.9526,
+          "mean_adverse_market_move_before_entry_bps": -14.2587,
+          "closed_with_cost_decomposition": 3,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.208633,
+          "modeled_slippage_r": 0.208633,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "BLUR_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.135192,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.135192,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 10.7909,
+          "mean_adverse_market_move_before_entry_bps": -77.6014,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.090287,
+          "modeled_slippage_r": 0.090287,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "BOME_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": -0.479244,
+        "profit_factor": 0.5849,
+        "max_closed_drawdown_r": 1.154429,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.3079,
+          "mean_adverse_market_move_before_entry_bps": -2.0062,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.167405,
+          "modeled_slippage_r": 0.167405,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "BRETT_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.087785,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.087785,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.6724,
+          "mean_adverse_market_move_before_entry_bps": -37.2717,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.058685,
+          "modeled_slippage_r": 0.058685,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "BTC_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 1.144479,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": -19.9559,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.090299,
+          "modeled_slippage_r": 0.0903,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "BTW_1H_NOT_BULL": {
+        "records": 3,
+        "closed": 3,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -3.054516,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 3.054516,
+        "statuses": {
+          "closed": 3
+        },
+        "execution": {
+          "timestamped_entries": 3,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 10.0547,
+          "mean_adverse_market_move_before_entry_bps": 25.1147,
+          "closed_with_cost_decomposition": 3,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.036841,
+          "modeled_slippage_r": 0.03684,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "COMP_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.148327,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.148327,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": -29.9103,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.099043,
+          "modeled_slippage_r": 0.099043,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "COUNCIL_NOT_PASS": {
+        "records": 4,
+        "closed": 4,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -5.054958,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 5.054958,
+        "statuses": {
+          "closed": 4
+        },
+        "execution": {
+          "timestamped_entries": 4,
+          "mean_signal_to_entry_minutes": 15.0,
+          "mean_signal_to_detection_minutes": 11.9262,
+          "mean_adverse_market_move_before_entry_bps": -97.395,
+          "closed_with_cost_decomposition": 4,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.702697,
+          "modeled_slippage_r": 0.702697,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "DIA_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.959981,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.418,
+          "mean_adverse_market_move_before_entry_bps": 14.4613,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.034442,
+          "modeled_slippage_r": 0.034443,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "DOGE_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": -0.820431,
+        "profit_factor": 0.2559,
+        "max_closed_drawdown_r": 1.102518,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.7313,
+          "mean_adverse_market_move_before_entry_bps": 1.5533,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.118715,
+          "modeled_slippage_r": 0.118715,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "DRV_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 1.214634,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.9307,
+          "mean_adverse_market_move_before_entry_bps": 0.0,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.078427,
+          "modeled_slippage_r": 0.078427,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "EGLD_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.114042,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.114042,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.0937,
+          "mean_adverse_market_move_before_entry_bps": 0.0,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.076188,
+          "modeled_slippage_r": 0.076188,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "EIGEN_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.228946,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.228946,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.5642,
+          "mean_adverse_market_move_before_entry_bps": -116.2473,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.152785,
+          "modeled_slippage_r": 0.152784,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ENS_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.10033,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.10033,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": 20.5198,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.067048,
+          "modeled_slippage_r": 0.067048,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ETHFI_1H_NOT_BULL": {
+        "records": 3,
+        "closed": 3,
+        "wins": 1,
+        "win_rate_pct": 33.33,
+        "net_r": 0.107101,
+        "profit_factor": 1.0479,
+        "max_closed_drawdown_r": 2.235917,
+        "statuses": {
+          "closed": 3
+        },
+        "execution": {
+          "timestamped_entries": 3,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.4848,
+          "mean_adverse_market_move_before_entry_bps": -34.6792,
+          "closed_with_cost_decomposition": 3,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.235488,
+          "modeled_slippage_r": 0.235488,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ETH_1H_NOT_BULL": {
+        "records": 46,
+        "closed": 43,
+        "wins": 13,
+        "win_rate_pct": 30.23,
+        "net_r": -14.449495,
+        "profit_factor": 0.4775,
+        "max_closed_drawdown_r": 21.793676,
+        "statuses": {
+          "closed": 43,
+          "invalid": 3
+        },
+        "execution": {
+          "timestamped_entries": 43,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.9354,
+          "mean_adverse_market_move_before_entry_bps": 0.1283,
+          "closed_with_cost_decomposition": 43,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 2.231954,
+          "modeled_slippage_r": 2.231951,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 3
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "FARTCOIN_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.08774,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.9898,
+          "mean_adverse_market_move_before_entry_bps": 75.0597,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.020999,
+          "modeled_slippage_r": 0.020999,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "FIL_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.527967,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.2725,
+          "mean_adverse_market_move_before_entry_bps": 16.0146,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.051465,
+          "modeled_slippage_r": 0.051465,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "FLUID_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -0.124728,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 0.124728,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.7553,
+          "mean_adverse_market_move_before_entry_bps": 36.2319,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.042966,
+          "modeled_slippage_r": 0.042966,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "FOGO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.055882,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.055882,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.0881,
+          "mean_adverse_market_move_before_entry_bps": -138.9961,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.037418,
+          "modeled_slippage_r": 0.037418,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "FRAX_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -0.258589,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 0.258589,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.6724,
+          "mean_adverse_market_move_before_entry_bps": 80.6452,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.021584,
+          "modeled_slippage_r": 0.021584,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "GRAMTON_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 1.404358,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.9898,
+          "mean_adverse_market_move_before_entry_bps": 38.2972,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.046951,
+          "modeled_slippage_r": 0.046951,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "GRASS_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": 1.02581,
+        "profit_factor": 1.9399,
+        "max_closed_drawdown_r": 1.091438,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.4461,
+          "mean_adverse_market_move_before_entry_bps": 35.4079,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.088695,
+          "modeled_slippage_r": 0.088696,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "HEI_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.049001,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.0597,
+          "mean_adverse_market_move_before_entry_bps": 103.1411,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.012365,
+          "modeled_slippage_r": 0.012366,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "HMSTR_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.227614,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.227614,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": -158.1028,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.151897,
+          "modeled_slippage_r": 0.151896,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "HOME_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.495592,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.6724,
+          "mean_adverse_market_move_before_entry_bps": 49.9616,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.013622,
+          "modeled_slippage_r": 0.013622,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "HYPE_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -2.067165,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 2.067165,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.7771,
+          "mean_adverse_market_move_before_entry_bps": 62.7364,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.114847,
+          "modeled_slippage_r": 0.114847,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ICNT_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.043139,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.043139,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 9.3857,
+          "mean_adverse_market_move_before_entry_bps": -100.212,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.028924,
+          "modeled_slippage_r": 0.028923,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ICP_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.30739,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "invalid": 1,
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.2954,
+          "mean_adverse_market_move_before_entry_bps": 92.068,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.043408,
+          "modeled_slippage_r": 0.043408,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 1
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "IMX_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.135059,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.135059,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6084,
+          "mean_adverse_market_move_before_entry_bps": -28.6123,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.090199,
+          "modeled_slippage_r": 0.090198,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "INIT_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -0.137148,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 0.137148,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 13.2516,
+          "mean_adverse_market_move_before_entry_bps": 761.6764,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.008187,
+          "modeled_slippage_r": 0.008187,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "JASMY_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "net_r": 0,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "invalid": 1
+        },
+        "execution": {
+          "timestamped_entries": 0,
+          "mean_signal_to_entry_minutes": null,
+          "mean_signal_to_detection_minutes": 10.7909,
+          "mean_adverse_market_move_before_entry_bps": null,
+          "closed_with_cost_decomposition": 0,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0,
+          "modeled_slippage_r": 0,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 1
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "JTO_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -2.207138,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 2.207138,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.5718,
+          "mean_adverse_market_move_before_entry_bps": -85.0858,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.138414,
+          "modeled_slippage_r": 0.138413,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "LDO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.066194,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.066194,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 13.0638,
+          "mean_adverse_market_move_before_entry_bps": 23.6407,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.044292,
+          "modeled_slippage_r": 0.044292,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "LINK_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.860375,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6084,
+          "mean_adverse_market_move_before_entry_bps": -27.8629,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.103848,
+          "modeled_slippage_r": 0.103848,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "LTC_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -0.506147,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 0.506147,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 13.4491,
+          "mean_adverse_market_move_before_entry_bps": 23.7473,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.058477,
+          "modeled_slippage_r": 0.058476,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "MAGIC_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.03258,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.03258,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 13.6803,
+          "mean_adverse_market_move_before_entry_bps": 85.1271,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.021885,
+          "modeled_slippage_r": 0.021884,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "MANTA_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.127077,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 28.2342,
+          "mean_adverse_market_move_before_entry_bps": 94.4351,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.029765,
+          "modeled_slippage_r": 0.029766,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "MNT_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": 1.105368,
+        "profit_factor": 2.0256,
+        "max_closed_drawdown_r": 1.077816,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.3569,
+          "mean_adverse_market_move_before_entry_bps": 15.4991,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.094309,
+          "modeled_slippage_r": 0.094309,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "NAIWA_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.033342,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.033342,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.7857,
+          "mean_adverse_market_move_before_entry_bps": -124.44,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.022393,
+          "modeled_slippage_r": 0.022393,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "NEO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.066933,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.066933,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.8266,
+          "mean_adverse_market_move_before_entry_bps": 85.8369,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.044785,
+          "modeled_slippage_r": 0.044785,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ONDO_1H_NOT_BULL": {
+        "records": 3,
+        "closed": 2,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.141714,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.141714,
+        "statuses": {
+          "closed": 2,
+          "invalid": 1
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.9552,
+          "mean_adverse_market_move_before_entry_bps": 20.925,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.134487,
+          "modeled_slippage_r": 0.134487,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 1
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ON_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.208807,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.2,
+          "mean_adverse_market_move_before_entry_bps": -186.0239,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.04798,
+          "modeled_slippage_r": 0.04798,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "OPENEDEN_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.115302,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.115302,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.7857,
+          "mean_adverse_market_move_before_entry_bps": -169.5778,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.077028,
+          "modeled_slippage_r": 0.077028,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "OP_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -2.188163,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 2.188163,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.0748,
+          "mean_adverse_market_move_before_entry_bps": -3.836,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.125765,
+          "modeled_slippage_r": 0.125765,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ORDI_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.725387,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": -59.0104,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.163104,
+          "modeled_slippage_r": 0.163104,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "O_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.084055,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.7553,
+          "mean_adverse_market_move_before_entry_bps": 94.392,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.020845,
+          "modeled_slippage_r": 0.020845,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "PENDLE_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.199042,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.2725,
+          "mean_adverse_market_move_before_entry_bps": 21.6123,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.045803,
+          "modeled_slippage_r": 0.045804,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "PENGU_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 0,
+        "wins": 0,
+        "win_rate_pct": null,
+        "net_r": 0,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "invalid": 1
+        },
+        "execution": {
+          "timestamped_entries": 0,
+          "mean_signal_to_entry_minutes": null,
+          "mean_signal_to_detection_minutes": 10.7909,
+          "mean_adverse_market_move_before_entry_bps": null,
+          "closed_with_cost_decomposition": 0,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0,
+          "modeled_slippage_r": 0,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 1
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "PIEVERSE_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -0.094242,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 0.094242,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.8322,
+          "mean_adverse_market_move_before_entry_bps": 159.5292,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.015386,
+          "modeled_slippage_r": 0.015386,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "PONS_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": 1.213977,
+        "profit_factor": 2.1548,
+        "max_closed_drawdown_r": 1.05122,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.0976,
+          "mean_adverse_market_move_before_entry_bps": -21.0703,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.094857,
+          "modeled_slippage_r": 0.094857,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "POPCAT_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.070679,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.9898,
+          "mean_adverse_market_move_before_entry_bps": 57.648,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.017197,
+          "modeled_slippage_r": 0.017197,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "POWER_1H_NOT_BULL": {
+        "records": 2,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": -0.478194,
+        "profit_factor": 0.5314,
+        "max_closed_drawdown_r": 1.020474,
+        "statuses": {
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1858,
+          "mean_adverse_market_move_before_entry_bps": 130.8671,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.03554,
+          "modeled_slippage_r": 0.03554,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "RENDER_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.985179,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": -78.9733,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.221,
+          "modeled_slippage_r": 0.221001,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "SEI_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.191296,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.191296,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.2082,
+          "mean_adverse_market_move_before_entry_bps": -43.3912,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.127687,
+          "modeled_slippage_r": 0.127687,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "SENT_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.103783,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.103783,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 10.6544,
+          "mean_adverse_market_move_before_entry_bps": -97.924,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.06935,
+          "modeled_slippage_r": 0.06935,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "SHARED_2PCT_CAP": {
+        "records": 4,
+        "closed": 4,
+        "wins": 2,
+        "win_rate_pct": 50.0,
+        "net_r": 2.608922,
+        "profit_factor": 2.1752,
+        "max_closed_drawdown_r": 1.174689,
+        "statuses": {
+          "closed": 4
+        },
+        "execution": {
+          "timestamped_entries": 4,
+          "mean_signal_to_entry_minutes": 15.0,
+          "mean_signal_to_detection_minutes": 11.1893,
+          "mean_adverse_market_move_before_entry_bps": -38.6348,
+          "closed_with_cost_decomposition": 4,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.327041,
+          "modeled_slippage_r": 0.327042,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "SHORT_REGIME_BLOCK": {
+        "records": 954,
+        "closed": 896,
+        "wins": 306,
+        "win_rate_pct": 34.15,
+        "net_r": -97.085089,
+        "profit_factor": 0.8513,
+        "max_closed_drawdown_r": 145.248862,
+        "statuses": {
+          "closed": 896,
+          "invalid": 55,
+          "open": 3
+        },
+        "execution": {
+          "timestamped_entries": 899,
+          "mean_signal_to_entry_minutes": 15.0,
+          "mean_signal_to_detection_minutes": 11.2432,
+          "mean_adverse_market_move_before_entry_bps": 11.0107,
+          "closed_with_cost_decomposition": 896,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 77.847822,
+          "modeled_slippage_r": 77.847837,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 55
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "SKYAI_1H_NOT_BULL": {
+        "records": 4,
+        "closed": 2,
+        "wins": 1,
+        "win_rate_pct": 50.0,
+        "net_r": 0.597182,
+        "profit_factor": 1.5932,
+        "max_closed_drawdown_r": 1.006773,
+        "statuses": {
+          "invalid": 2,
+          "closed": 2
+        },
+        "execution": {
+          "timestamped_entries": 2,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.5196,
+          "mean_adverse_market_move_before_entry_bps": 578.7346,
+          "closed_with_cost_decomposition": 2,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.010244,
+          "modeled_slippage_r": 0.010244,
+          "invalid_or_unverifiable_reasons": {
+            "setup_touched_before_delayed_entry": 2
+          },
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "STRN_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.059236,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.059236,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.9898,
+          "mean_adverse_market_move_before_entry_bps": -56.3444,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.039654,
+          "modeled_slippage_r": 0.039654,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "STX_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.094373,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.094373,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": -21.9058,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.063077,
+          "modeled_slippage_r": 0.063076,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "S_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 1.089319,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.6922,
+          "mean_adverse_market_move_before_entry_bps": 34.6821,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.053388,
+          "modeled_slippage_r": 0.053388,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "TIA_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.134858,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.134858,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": -49.8132,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.090064,
+          "modeled_slippage_r": 0.090064,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "TRUST_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.055642,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.055642,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.2601,
+          "mean_adverse_market_move_before_entry_bps": -101.4298,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.037258,
+          "modeled_slippage_r": 0.037258,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "TURBO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.137096,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.137096,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": -13.1291,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.091557,
+          "modeled_slippage_r": 0.091556,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "TWO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.009859,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.009859,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.5694,
+          "mean_adverse_market_move_before_entry_bps": 258.4182,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.006739,
+          "modeled_slippage_r": 0.006739,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "WET_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.065561,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.065561,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": -125.9584,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.04387,
+          "modeled_slippage_r": 0.04387,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "WLFI_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.09849,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.09849,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": 12.3077,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.065821,
+          "modeled_slippage_r": 0.065821,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "XMR_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 0.535673,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 26.0123,
+          "mean_adverse_market_move_before_entry_bps": 63.9681,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.032684,
+          "modeled_slippage_r": 0.032684,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ZETA_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.10341,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.10341,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 9.7326,
+          "mean_adverse_market_move_before_entry_bps": -50.2283,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.069101,
+          "modeled_slippage_r": 0.069101,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ZK_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 1,
+        "win_rate_pct": 100.0,
+        "net_r": 2.486075,
+        "profit_factor": null,
+        "max_closed_drawdown_r": 0,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 12.1538,
+          "mean_adverse_market_move_before_entry_bps": -42.961,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.109771,
+          "modeled_slippage_r": 0.109772,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      },
+      "ZRO_1H_NOT_BULL": {
+        "records": 1,
+        "closed": 1,
+        "wins": 0,
+        "win_rate_pct": 0.0,
+        "net_r": -1.066969,
+        "profit_factor": 0.0,
+        "max_closed_drawdown_r": 1.066969,
+        "statuses": {
+          "closed": 1
+        },
+        "execution": {
+          "timestamped_entries": 1,
+          "mean_signal_to_entry_minutes": 60.0,
+          "mean_signal_to_detection_minutes": 11.4601,
+          "mean_adverse_market_move_before_entry_bps": 22.6062,
+          "closed_with_cost_decomposition": 1,
+          "incomplete_closed_cost_records": 0,
+          "fee_r": 0.044809,
+          "modeled_slippage_r": 0.044809,
+          "invalid_or_unverifiable_reasons": {},
+          "funding_included": false,
+          "costs_already_in_net_r": true,
+          "slippage_is_modeled_not_observed": true
+        }
+      }
+    },
+    "by_strategy": {
+      "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H": {
+        "records": 146,
+        "closed": 137,
+        "wins": 45,
+        "win_rate_pct": 32.85,
+        "net_r": -29.633854,
+        "profit_factor": 0.6702,
+        "max_closed_drawdown_r": 46.83858,
+        "statuses": {
+          "closed": 137,
+          "invalid": 9
+        }
+      },
+      "ROLLING_VWAP_REV_SHORT_15M": {
+        "records": 962,
+        "closed": 904,
+        "wins": 308,
+        "win_rate_pct": 34.07,
+        "net_r": -99.531125,
+        "profit_factor": 0.8492,
+        "max_closed_drawdown_r": 147.694898,
+        "statuses": {
+          "closed": 904,
+          "invalid": 55,
+          "open": 3
+        }
+      }
+    },
+    "interpretation": "Existing raw PAPER outcomes, not executable missed profit or causal proof of a bad filter",
+    "scope": "Registered and first-screened directional portfolio candidates; pre-registration rejects are not covered"
+  },
+  "execution_by_strategy": {
+    "BREAKOUT_OI_VOL_4H": {
+      "timestamped_entries": 25,
+      "mean_signal_to_entry_minutes": 240.0,
+      "mean_signal_to_detection_minutes": 11.4744,
+      "mean_adverse_market_move_before_entry_bps": 36.0044,
+      "closed_with_cost_decomposition": 20,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.686495,
+      "modeled_slippage_r": 0.686494,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 2
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H": {
+      "timestamped_entries": 137,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 12.2746,
+      "mean_adverse_market_move_before_entry_bps": 19.9008,
+      "closed_with_cost_decomposition": 137,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 7.559665,
+      "modeled_slippage_r": 7.559661,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 10
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "C7S1_NAKED_POC_V2_1H": {
+      "timestamped_entries": 24,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 16.5954,
+      "mean_adverse_market_move_before_entry_bps": 59.9925,
+      "closed_with_cost_decomposition": 19,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.10238,
+      "modeled_slippage_r": 0.10238,
+      "invalid_or_unverifiable_reasons": {},
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "C8S1_WEEKEND_VWAP_LONG_1H": {
+      "timestamped_entries": 24,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 15.0146,
+      "mean_adverse_market_move_before_entry_bps": 14.9553,
+      "closed_with_cost_decomposition": 5,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.029289,
+      "modeled_slippage_r": 0.029289,
+      "invalid_or_unverifiable_reasons": {},
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "C9S1_HOURNORM_CLIMAX_LONG_1H": {
+      "timestamped_entries": 1,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 11.5142,
+      "mean_adverse_market_move_before_entry_bps": 175.2336,
+      "closed_with_cost_decomposition": 1,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.009684,
+      "modeled_slippage_r": 0.009684,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 2
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "CVD_DIVERGENCE_REV_1H": {
+      "timestamped_entries": 48,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 13.2493,
+      "mean_adverse_market_move_before_entry_bps": 27.815,
+      "closed_with_cost_decomposition": 45,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 1.555683,
+      "modeled_slippage_r": 1.555684,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 1
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "LIQ_CONTINUATION_15M": {
+      "timestamped_entries": 42,
+      "mean_signal_to_entry_minutes": 15.0,
+      "mean_signal_to_detection_minutes": 11.0617,
+      "mean_adverse_market_move_before_entry_bps": 9.8212,
+      "closed_with_cost_decomposition": 42,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 5.844974,
+      "modeled_slippage_r": 5.844978,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 3
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "LIQ_REVERSAL_15M": {
+      "timestamped_entries": 21,
+      "mean_signal_to_entry_minutes": 15.0,
+      "mean_signal_to_detection_minutes": 10.8897,
+      "mean_adverse_market_move_before_entry_bps": 6.3654,
+      "closed_with_cost_decomposition": 21,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 4.098173,
+      "modeled_slippage_r": 4.098172,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 3
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "MR_VWAP_ADX_MEAN_1H": {
+      "timestamped_entries": 79,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 13.6115,
+      "mean_adverse_market_move_before_entry_bps": -8.0558,
+      "closed_with_cost_decomposition": 32,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.326618,
+      "modeled_slippage_r": 0.326622,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 3
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "NEWS_IMPULSE_15M": {
+      "timestamped_entries": 272,
+      "mean_signal_to_entry_minutes": 15.0,
+      "mean_signal_to_detection_minutes": 11.072,
+      "mean_adverse_market_move_before_entry_bps": 17.8527,
+      "closed_with_cost_decomposition": 271,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 11.213255,
+      "modeled_slippage_r": 11.213263,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 4
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "OI_PRICE_EXPANSION_PROXY_SHORT_1H": {
+      "timestamped_entries": 123,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 12.5973,
+      "mean_adverse_market_move_before_entry_bps": 14.2504,
+      "closed_with_cost_decomposition": 119,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 8.520259,
+      "modeled_slippage_r": 8.520264,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 5
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "OI_PRICE_EXPANSION_REAL_OI_LONG_1H": {
+      "timestamped_entries": 35,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 12.126,
+      "mean_adverse_market_move_before_entry_bps": 9.2016,
+      "closed_with_cost_decomposition": 35,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 2.528699,
+      "modeled_slippage_r": 2.528694,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 4
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H": {
+      "timestamped_entries": 156,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 12.1595,
+      "mean_adverse_market_move_before_entry_bps": 7.3686,
+      "closed_with_cost_decomposition": 151,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 12.127866,
+      "modeled_slippage_r": 12.127873,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 7
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "OVERSOLD_HL_BREAK_LONG_1H": {
+      "timestamped_entries": 605,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 13.8741,
+      "mean_adverse_market_move_before_entry_bps": 2.2158,
+      "closed_with_cost_decomposition": 601,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 16.217325,
+      "modeled_slippage_r": 16.21733,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 4
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "PUMP_FADE_SHORT_15M_1H": {
+      "timestamped_entries": 1574,
+      "mean_signal_to_entry_minutes": 18.9168,
+      "mean_signal_to_detection_minutes": 11.0102,
+      "mean_adverse_market_move_before_entry_bps": 39.5659,
+      "closed_with_cost_decomposition": 1564,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 38.461236,
+      "modeled_slippage_r": 38.461302,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 313,
+        "invalid_full_stop_target": 1
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "ROLLING_VWAP_REV_SHORT_15M": {
+      "timestamped_entries": 912,
+      "mean_signal_to_entry_minutes": 15.0,
+      "mean_signal_to_detection_minutes": 11.2441,
+      "mean_adverse_market_move_before_entry_bps": 10.3002,
+      "closed_with_cost_decomposition": 909,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 79.276722,
+      "modeled_slippage_r": 79.276736,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 55
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "RS_LONG_VS_BTC_DOWN_1H": {
+      "timestamped_entries": 100,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 11.68,
+      "mean_adverse_market_move_before_entry_bps": 29.4652,
+      "closed_with_cost_decomposition": 99,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 2.54069,
+      "modeled_slippage_r": 2.540691,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 50
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "VP_SUPPORT_LONG_1H": {
+      "timestamped_entries": 283,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 13.7375,
+      "mean_adverse_market_move_before_entry_bps": 15.1062,
+      "closed_with_cost_decomposition": 283,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 10.433434,
+      "modeled_slippage_r": 10.433424,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 55
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "VWAP_RANGE_MR_SENS_LONG_1H": {
+      "timestamped_entries": 100,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 14.4244,
+      "mean_adverse_market_move_before_entry_bps": 38.4937,
+      "closed_with_cost_decomposition": 50,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.393329,
+      "modeled_slippage_r": 0.39333,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 1
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "VWAP_RANGE_REV_1H": {
+      "timestamped_entries": 4937,
+      "mean_signal_to_entry_minutes": 60.0,
+      "mean_signal_to_detection_minutes": 12.9118,
+      "mean_adverse_market_move_before_entry_bps": -9.6923,
+      "closed_with_cost_decomposition": 4830,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 260.282595,
+      "modeled_slippage_r": 260.282493,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 1374,
+        "delayed_entry_outside_bracket": 3
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    },
+    "WEAK_BREAKDOWN_VOLUME_GUARD_SHORT_4H_PAPER": {
+      "timestamped_entries": 31,
+      "mean_signal_to_entry_minutes": 240.0,
+      "mean_signal_to_detection_minutes": 14.1872,
+      "mean_adverse_market_move_before_entry_bps": 38.9624,
+      "closed_with_cost_decomposition": 26,
+      "incomplete_closed_cost_records": 0,
+      "fee_r": 0.547563,
+      "modeled_slippage_r": 2.190212,
+      "invalid_or_unverifiable_reasons": {
+        "setup_touched_before_delayed_entry": 1
+      },
+      "funding_included": false,
+      "costs_already_in_net_r": true,
+      "slippage_is_modeled_not_observed": true
+    }
+  },
+  "experiments": {
+    "version": "ISOLATED_STRATEGY_LAB_V1_20261128",
+    "generated_ms": 1798895548735,
+    "started_ms": 1796912281061,
+    "mode": "ISOLATED_PROSPECTIVE_PAPER",
+    "new_registered": 0,
+    "strategies": {
+      "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+        "registered": 324,
+        "closed": 296,
+        "open": 15,
+        "pending": 0,
+        "invalid": 13,
+        "unverifiable": 0,
+        "win_rate_pct": 33.1,
+        "profit_factor": 0.654,
+        "net_r": -72.8472,
+        "max_closed_dd_r": 94.1761,
+        "target_closed_paper_signals": 30,
+        "closed_with_timestamped_future_entry": 296,
+        "closed_legacy_unverified_entry": 0,
+        "execution_policy_results": {
+          "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+            "closed": 296,
+            "net_r": -72.847186,
+            "open": 15,
+            "pending": 0
+          }
+        }
+      }
+    },
+    "models": [
+      "ROLLING_LAB_VWAP_BASE_SHORT_15M",
+      "ROLLING_LAB_VWAP_TREND_SHORT_15M",
+      "ROLLING_LAB_VWAP_RETEST_SHORT_15M",
+      "BREAK_LAB_RETEST_LONG_1H",
+      "BREAK_LAB_RETEST_SHORT_1H",
+      "SWEEP_LAB_CONFIRMED_LONG_1H",
+      "SWEEP_LAB_CONFIRMED_SHORT_1H",
+      "BREAK_LAB_NR7_UTC_LONG_1H",
+      "BREAK_LAB_NR7_UTC_SHORT_1H",
+      "MTF_LAB_WEEKLY_FLIP_LONG_1H",
+      "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
+      "SWEEP_LAB_NR7_FAILURE_LONG_1H",
+      "SWEEP_LAB_NR7_FAILURE_SHORT_1H",
+      "ROLLING_LAB_VWAP_4H_BASE_15M",
+      "ROLLING_LAB_VWAP_4H_STRESS_15M",
+      "ROLLING_LAB_VWAP_QUALITY_SHORT_15M",
+      "SWEEP_LAB_BASE_SHORT_1H",
+      "SWEEP_LAB_TREND_SHORT_1H",
+      "SWEEP_LAB_QUALITY_SHORT_1H",
+      "ROLLING_LAB_VWAP_BALANCED_SHORT_15M"
+    ],
+    "funding_included": false,
+    "live_enabled": false,
+    "included_in_main_portfolio": false,
+    "fee_each_side": 0.0005,
+    "slippage_each_side": 0.0005,
+    "vwap_4h_paired_execution": {
+      "signals": 0,
+      "both_closed": 0,
+      "base_net_r": 0,
+      "stress_net_r": 0,
+      "status_pairs": {},
+      "funding_included": false,
+      "slippage_each_side": {
+        "ROLLING_LAB_VWAP_4H_BASE_15M": 0.0005,
+        "ROLLING_LAB_VWAP_4H_STRESS_15M": 0.0015
+      }
+    },
+    "compact_vwap": {
+      "model": "ROLLING_LAB_VWAP_BALANCED_SHORT_15M",
+      "reward_to_stop_ratio": 1.0,
+      "status": "PROSPECTIVE_PAPER_RETEST",
+      "baseline_model": "ROLLING_LAB_VWAP_BASE_SHORT_15M",
+      "source_signal_rules_unchanged": true,
+      "telegram_baseline_replaced": true
+    },
+    "hourly_sweep_entry_policy": {
+      "version": "SWEEP_1H_STRUCTURE_V1",
+      "stop": "Above signal high with 0.1 ATR buffer; at least original ATR stop",
+      "max_signal_range_atr": 2.5,
+      "max_stop_fraction": 0.06,
+      "max_entry_drift_signal_r": 0.25,
+      "min_remaining_stop_risk_ratio": 0.5,
+      "applies_to": "NEW_1H_SWEEP_SHORT_LAB_ROWS",
+      "trend_variant": "Local and BTC closed 1H bearish EMA alignment and falling EMA20"
+    },
+    "short_entry_comparison": {
+      "generated_ms": 1798895548735,
+      "funnel": {
+        "SWEEP_SHORT": {
+          "checked": 72662,
+          "setup": 1699,
+          "volume": 807,
+          "risk_candidate": 596,
+          "quality": 345,
+          "trend": 1
+        },
+        "VWAP_SHORT": {
+          "checked": 277569,
+          "setup": 3175,
+          "volume": 1024,
+          "risk_candidate": 1006,
+          "quality": 551,
+          "trend": 12
+        }
+      },
+      "units": "Unique observed symbol/model/closed-candle; quality and trend are alternative branches",
+      "setups": 0,
+      "retest_states": {},
+      "immediate": {},
+      "retest": {},
+      "paired_closed": 0,
+      "paired_immediate_net_r": 0,
+      "paired_retest_net_r": 0,
+      "retest_window_bars": 3,
+      "fee_each_side": 0.0005,
+      "slippage_each_side": 0.0005,
+      "funding_included": false,
+      "target_net_r": 2,
+      "live_enabled": false
+    },
+    "short_quality_comparison": {
+      "sweep_models": [
+        "SWEEP_LAB_BASE_SHORT_1H",
+        "SWEEP_LAB_TREND_SHORT_1H",
+        "SWEEP_LAB_QUALITY_SHORT_1H"
+      ],
+      "vwap_models": [
+        "ROLLING_LAB_VWAP_BASE_SHORT_15M",
+        "ROLLING_LAB_VWAP_TREND_SHORT_15M",
+        "ROLLING_LAB_VWAP_QUALITY_SHORT_15M"
+      ],
+      "trend_filter": "Closed local 1H EMA20 below EMA50, close below EMA20",
+      "quality_volume_ratio": 1.5,
+      "quality_close_fraction_max": 0.35,
+      "sweep_upper_wick_fraction_min": 0.4,
+      "validation": "PROSPECTIVE_UNVALIDATED",
+      "baseline_targets_net_r": 2,
+      "fee_each_side": 0.0005,
+      "slippage_each_side": 0.0005
+    },
+    "slippage_overrides_by_model": {
+      "ROLLING_LAB_VWAP_4H_BASE_15M": 0.0005,
+      "ROLLING_LAB_VWAP_4H_STRESS_15M": 0.0015
+    },
+    "by_btc_1h_regime": {
+      "UP": {
+        "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+          "registered": 168,
+          "closed": 164,
+          "open": 0,
+          "pending": 0,
+          "invalid": 4,
+          "unverifiable": 0,
+          "win_rate_pct": 35.4,
+          "profit_factor": 0.751,
+          "net_r": -27.8574,
+          "max_closed_dd_r": 44.7555,
+          "target_closed_paper_signals": 30,
+          "closed_with_timestamped_future_entry": 164,
+          "closed_legacy_unverified_entry": 0,
+          "execution_policy_results": {
+            "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+              "closed": 164,
+              "net_r": -27.857421,
+              "open": 0,
+              "pending": 0
+            }
+          }
+        }
+      },
+      "DOWN": {
+        "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+          "registered": 109,
+          "closed": 90,
+          "open": 15,
+          "pending": 0,
+          "invalid": 4,
+          "unverifiable": 0,
+          "win_rate_pct": 27.8,
+          "profit_factor": 0.466,
+          "net_r": -36.8508,
+          "max_closed_dd_r": 42.0913,
+          "target_closed_paper_signals": 30,
+          "closed_with_timestamped_future_entry": 90,
+          "closed_legacy_unverified_entry": 0,
+          "execution_policy_results": {
+            "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+              "closed": 90,
+              "net_r": -36.850768,
+              "open": 15,
+              "pending": 0
+            }
+          }
+        }
+      },
+      "RANGE": {
+        "MTF_LAB_WEEKLY_FLIP_SHORT_1H": {
+          "registered": 47,
+          "closed": 42,
+          "open": 0,
+          "pending": 0,
+          "invalid": 5,
+          "unverifiable": 0,
+          "win_rate_pct": 35.7,
+          "profit_factor": 0.726,
+          "net_r": -8.139,
+          "max_closed_dd_r": 22.2384,
+          "target_closed_paper_signals": 30,
+          "closed_with_timestamped_future_entry": 42,
+          "closed_legacy_unverified_entry": 0,
+          "execution_policy_results": {
+            "NET_2R_FROM_ACTUAL_ENTRY_V1_20261127": {
+              "closed": 42,
+              "net_r": -8.138997,
+              "open": 0,
+              "pending": 0
+            }
+          }
+        }
+      },
+      "UNKNOWN": {}
+    }
+  },
+  "active_research": {
+    "registered": 11443,
+    "closed": 9260,
+    "wins": 4321,
+    "losses": 4939,
+    "win_rate_pct": 46.66,
+    "net_r": -964.84553,
+    "mean_net_r": -0.10419,
+    "profit_factor": 0.8007,
+    "profit_factor_note": null,
+    "max_closed_dd_r": 967.45753,
+    "open": 269,
+    "pending": 13,
+    "invalid": 1901,
+    "unverifiable": 0,
+    "uncertain_result_count": 0
+  },
+  "archive": {
+    "registered": 0,
+    "closed": 0,
+    "wins": 0,
+    "losses": 0,
+    "win_rate_pct": null,
+    "net_r": 0.0,
+    "mean_net_r": null,
+    "profit_factor": null,
+    "profit_factor_note": "UNDEFINED_NO_CLOSED_TRADES",
+    "max_closed_dd_r": 0.0,
+    "open": 0,
+    "pending": 0,
+    "invalid": 0,
+    "unverifiable": 0,
+    "uncertain_result_count": 0
+  },
+  "long_funnel": {
+    "started_ms": 1796912274030,
+    "found_this_scan": 0,
+    "models": {
+      "SWEEP_REVERSAL_LONG_1H": {
+        "found": 546,
+        "btc_passed": 159,
+        "registered": 147,
+        "selected": 1,
+        "opened": 0,
+        "closed": 0,
+        "net_r": 0.0,
+        "stages": {
+          "BTC_OR_SIGNAL: REQUIRES_TWO_CONSECUTIVE_CLOSED_BULL_4H_BARS": 386,
+          "REGISTRATION: NOT_IN_REGISTRATION_LIST": 6,
+          "LINK_1H_NOT_BULL": 1,
+          "BANANA_1H_NOT_BULL": 3,
+          "ETHFI_1H_NOT_BULL": 3,
+          "IMX_1H_NOT_BULL": 1,
+          "ONDO_1H_NOT_BULL": 3,
+          "SKYAI_1H_NOT_BULL": 4,
+          "ALGO_1H_NOT_BULL": 1,
+          "HEI_1H_NOT_BULL": 1,
+          "ETH_1H_NOT_BULL": 46,
+          "BTC_OR_SIGNAL: BULL_TRANSITION_WITHOUT_PRIOR_VERIFIED_BEAR": 1,
+          "BTW_1H_NOT_BULL": 3,
+          "AIO_1H_NOT_BULL": 1,
+          "ICNT_1H_NOT_BULL": 1,
+          "AKE_1H_NOT_BULL": 3,
+          "AEONBSC_1H_NOT_BULL": 1,
+          "ZETA_1H_NOT_BULL": 1,
+          "SENT_1H_NOT_BULL": 1,
+          "BLUR_1H_NOT_BULL": 1,
+          "ICP_1H_NOT_BULL": 2,
+          "JASMY_1H_NOT_BULL": 1,
+          "PENGU_1H_NOT_BULL": 1,
+          "ATH_1H_NOT_BULL": 1,
+          "HYPE_1H_NOT_BULL": 2,
+          "OP_1H_NOT_BULL": 2,
+          "DOGE_1H_NOT_BULL": 2,
+          "LDO_1H_NOT_BULL": 1,
+          "TRUST_1H_NOT_BULL": 1,
+          "NAIWA_1H_NOT_BULL": 1,
+          "OPENEDEN_1H_NOT_BULL": 1,
+          "GRASS_1H_NOT_BULL": 2,
+          "ON_1H_NOT_BULL": 1,
+          "MANTA_1H_NOT_BULL": 1,
+          "POWER_1H_NOT_BULL": 2,
+          "LTC_1H_NOT_BULL": 1,
+          "MNT_1H_NOT_BULL": 2,
+          "EIGEN_1H_NOT_BULL": 1,
+          "FIL_1H_NOT_BULL": 1,
+          "PENDLE_1H_NOT_BULL": 1,
+          "invalid: setup_touched_before_delayed_entry": 1,
+          "NEO_1H_NOT_BULL": 1,
+          "BTC_1H_NOT_BULL": 1,
+          "AGENC_1H_NOT_BULL": 1,
+          "BOME_1H_NOT_BULL": 2,
+          "COMP_1H_NOT_BULL": 1,
+          "ENS_1H_NOT_BULL": 1,
+          "HMSTR_1H_NOT_BULL": 1,
+          "S_1H_NOT_BULL": 1,
+          "STX_1H_NOT_BULL": 1,
+          "TWO_1H_NOT_BULL": 1,
+          "DRV_1H_NOT_BULL": 1,
+          "HOME_1H_NOT_BULL": 1,
+          "BRETT_1H_NOT_BULL": 1,
+          "REGISTRATION: ACTIVE_SAME_MODEL_SYMBOL": 6,
+          "FRAX_1H_NOT_BULL": 1,
+          "FLUID_1H_NOT_BULL": 1,
+          "O_1H_NOT_BULL": 1,
+          "1000BONK_1H_NOT_BULL": 1,
+          "PONS_1H_NOT_BULL": 2,
+          "ATOM_1H_NOT_BULL": 1,
+          "XMR_1H_NOT_BULL": 1,
+          "ZRO_1H_NOT_BULL": 1,
+          "JTO_1H_NOT_BULL": 2,
+          "ORDI_1H_NOT_BULL": 1,
+          "RENDER_1H_NOT_BULL": 1,
+          "TIA_1H_NOT_BULL": 1,
+          "TURBO_1H_NOT_BULL": 1,
+          "WET_1H_NOT_BULL": 1,
+          "WLFI_1H_NOT_BULL": 1,
+          "ZK_1H_NOT_BULL": 1,
+          "FOGO_1H_NOT_BULL": 1,
+          "EGLD_1H_NOT_BULL": 1,
+          "4_1H_NOT_BULL": 1,
+          "SEI_1H_NOT_BULL": 1,
+          "INIT_1H_NOT_BULL": 1,
+          "DIA_1H_NOT_BULL": 1,
+          "PIEVERSE_1H_NOT_BULL": 1,
+          "FARTCOIN_1H_NOT_BULL": 1,
+          "GRAMTON_1H_NOT_BULL": 1,
+          "POPCAT_1H_NOT_BULL": 1,
+          "STRN_1H_NOT_BULL": 1,
+          "MAGIC_1H_NOT_BULL": 1
+        }
+      },
+      "FAILED_BREAKDOWN_LONG_1H": {
+        "found": 92,
+        "btc_passed": 24,
+        "registered": 0,
+        "selected": 0,
+        "opened": 0,
+        "closed": 0,
+        "net_r": 0.0,
+        "stages": {
+          "BTC_OR_SIGNAL: REQUIRES_TWO_CONSECUTIVE_CLOSED_BULL_4H_BARS": 68,
+          "REGISTRATION: NOT_IN_REGISTRATION_LIST": 24
+        }
+      }
+    },
+    "paper_only": true
+  },
+  "research_r_is_not_portfolio_return": true,
+  "profit_review": {
+    "source_scan": "2027-01-02T13:13:04.942251+00:00",
+    "target_closed": 15,
+    "variants": [
+      {
+        "model": "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-13T21:11:35.202869+00:00",
+        "initial_closed": 7,
+        "initial_net_r": 0.70321,
+        "closed": 137,
+        "net_r": -29.63385,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "C7S1_NAKED_POC_V2_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-30T01:11:22.150937+00:00",
+        "initial_closed": 8,
+        "initial_net_r": 0.70659,
+        "closed": 19,
+        "net_r": 0.25193,
+        "remaining": 0,
+        "open": 5,
+        "pending": 1,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "COUNCIL_V3_NO_PRIMARY",
+        "source": "selection",
+        "first_positive_scan": "2026-12-10T21:40:10.084500+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 0.3317,
+        "closed": 116,
+        "net_r": -21.22522,
+        "remaining": 0,
+        "open": 1,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "CVD_DIVERGENCE_REV_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-11T14:12:24.067916+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 2.29308,
+        "closed": 45,
+        "net_r": 1.68637,
+        "remaining": 0,
+        "open": 3,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "LIQ_CONTINUATION_15M",
+        "source": "active",
+        "first_positive_scan": "2026-12-14T22:56:23.642635+00:00",
+        "initial_closed": 4,
+        "initial_net_r": 2.43546,
+        "closed": 42,
+        "net_r": 4.39396,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "LIQ_REVERSAL_15M",
+        "source": "active",
+        "first_positive_scan": "2026-12-11T10:40:18.375816+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.12342,
+        "closed": 21,
+        "net_r": -12.57372,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "MR_VWAP_ADX_MEAN_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-27T02:12:49.461918+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.16632,
+        "closed": 32,
+        "net_r": 14.21825,
+        "remaining": 0,
+        "open": 47,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "MTF_LAB_WEEKLY_FLIP_SHORT_1H",
+        "source": "experiments",
+        "first_positive_scan": "2026-12-11T08:11:45.826395+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 0.7744,
+        "closed": 296,
+        "net_r": -72.8472,
+        "remaining": 0,
+        "open": 15,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "NEWS_IMPULSE_15M",
+        "source": "active",
+        "first_positive_scan": "2026-12-29T06:25:30.670469+00:00",
+        "initial_closed": 207,
+        "initial_net_r": 0.57583,
+        "closed": 271,
+        "net_r": 7.64647,
+        "remaining": 0,
+        "open": 1,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "OI_PRICE_EXPANSION_PROXY_SHORT_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-11T00:10:34.350241+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 2.31356,
+        "closed": 119,
+        "net_r": 3.90991,
+        "remaining": 0,
+        "open": 4,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "OI_PRICE_EXPANSION_REAL_OI_LONG_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-12T17:13:59.039582+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.33953,
+        "closed": 35,
+        "net_r": -22.0763,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-14T23:12:26.373638+00:00",
+        "initial_closed": 27,
+        "initial_net_r": 0.89527,
+        "closed": 151,
+        "net_r": 0.98166,
+        "remaining": 0,
+        "open": 5,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "OVERSOLD_HL_BREAK_LONG_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-11T05:10:19.877590+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.02583,
+        "closed": 601,
+        "net_r": -12.72046,
+        "remaining": 0,
+        "open": 4,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "PUMP_FADE_SHORT_15M_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-10T21:55:04.115782+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 2.10678,
+        "closed": 1564,
+        "net_r": 186.67721,
+        "remaining": 0,
+        "open": 10,
+        "pending": 3,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "ROLLING_VWAP_REV_SHORT_15M",
+        "source": "active",
+        "first_positive_scan": "2026-12-10T18:24:15.735923+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.06988,
+        "closed": 909,
+        "net_r": -99.2475,
+        "remaining": 0,
+        "open": 3,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "RS_LONG_VS_BTC_DOWN_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-11T13:11:45.143248+00:00",
+        "initial_closed": 3,
+        "initial_net_r": 0.11308,
+        "closed": 99,
+        "net_r": -3.77411,
+        "remaining": 0,
+        "open": 1,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "VP_SUPPORT_LONG_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-12T19:13:08.790758+00:00",
+        "initial_closed": 26,
+        "initial_net_r": 0.19778,
+        "closed": 283,
+        "net_r": -58.45096,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "VWAP_RANGE_MR_SENS_LONG_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-23T20:13:31.220794+00:00",
+        "initial_closed": 10,
+        "initial_net_r": 0.33439,
+        "closed": 50,
+        "net_r": 2.37035,
+        "remaining": 0,
+        "open": 50,
+        "pending": 0,
+        "status": "REVIEW_READY",
+        "positive_now": true
+      },
+      {
+        "model": "VWAP_RANGE_REV_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-10T19:09:45.579980+00:00",
+        "initial_closed": 5,
+        "initial_net_r": 0.41304,
+        "closed": 4830,
+        "net_r": -931.16921,
+        "remaining": 0,
+        "open": 107,
+        "pending": 7,
+        "status": "REVIEW_READY",
+        "positive_now": false
+      },
+      {
+        "model": "FIRST_SEEN",
+        "source": "selection",
+        "first_positive_scan": "2026-12-16T09:41:29.665997+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.34683,
+        "closed": 8,
+        "net_r": -3.62042,
+        "remaining": 7,
+        "open": 0,
+        "pending": 0,
+        "status": "COLLECTING",
+        "positive_now": false
+      },
+      {
+        "model": "COUNCIL_V3",
+        "source": "selection",
+        "first_positive_scan": "2026-12-16T09:41:29.665997+00:00",
+        "initial_closed": 3,
+        "initial_net_r": 1.34841,
+        "closed": 6,
+        "net_r": 0.25843,
+        "remaining": 9,
+        "open": 0,
+        "pending": 0,
+        "status": "COLLECTING",
+        "positive_now": true
+      },
+      {
+        "model": "V2_BOOK_SCREEN",
+        "source": "selection",
+        "first_positive_scan": "2026-12-16T09:41:29.665997+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.34683,
+        "closed": 5,
+        "net_r": 0.28362,
+        "remaining": 10,
+        "open": 0,
+        "pending": 0,
+        "status": "COLLECTING",
+        "positive_now": true
+      },
+      {
+        "model": "V2_BOOK_STRICT",
+        "source": "selection",
+        "first_positive_scan": "2026-12-16T09:41:29.665997+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.34683,
+        "closed": 5,
+        "net_r": 0.28362,
+        "remaining": 10,
+        "open": 0,
+        "pending": 0,
+        "status": "COLLECTING",
+        "positive_now": true
+      },
+      {
+        "model": "V2_ONLY",
+        "source": "selection",
+        "first_positive_scan": "2026-12-16T09:41:29.665997+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.34683,
+        "closed": 5,
+        "net_r": 0.28362,
+        "remaining": 10,
+        "open": 0,
+        "pending": 0,
+        "status": "COLLECTING",
+        "positive_now": true
+      },
+      {
+        "model": "C9S1_HOURNORM_CLIMAX_LONG_1H",
+        "source": "active",
+        "first_positive_scan": "2026-12-30T07:12:32.794351+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.21133,
+        "closed": 1,
+        "net_r": 0.21133,
+        "remaining": 14,
+        "open": 0,
+        "pending": 0,
+        "status": "COLLECTING",
+        "positive_now": true
+      },
+      {
+        "model": "BULL_TREND_V1_SWEEP_REVERSAL_LONG_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-13T21:11:35.202869+00:00",
+        "initial_closed": 7,
+        "initial_net_r": 0.7032,
+        "closed": 137,
+        "net_r": -29.6339,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "C7S1_NAKED_POC_V2_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-30T01:11:22.150937+00:00",
+        "initial_closed": 8,
+        "initial_net_r": 0.7066,
+        "closed": 19,
+        "net_r": 0.2519,
+        "remaining": 0,
+        "open": 5,
+        "pending": 1,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "CVD_DIVERGENCE_REV_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-11T14:12:24.067916+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 2.2931,
+        "closed": 45,
+        "net_r": 1.6864,
+        "remaining": 0,
+        "open": 3,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "LIQ_CONTINUATION_15M",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-14T22:56:23.642635+00:00",
+        "initial_closed": 4,
+        "initial_net_r": 2.4355,
+        "closed": 42,
+        "net_r": 4.394,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "LIQ_REVERSAL_15M",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-11T10:40:18.375816+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.1234,
+        "closed": 21,
+        "net_r": -12.5737,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "MR_VWAP_ADX_MEAN_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-27T02:12:49.461918+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.1663,
+        "closed": 32,
+        "net_r": 14.2182,
+        "remaining": 0,
+        "open": 47,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "NEWS_IMPULSE_15M",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-29T06:25:30.670469+00:00",
+        "initial_closed": 207,
+        "initial_net_r": 0.5758,
+        "closed": 271,
+        "net_r": 7.6465,
+        "remaining": 0,
+        "open": 1,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "OI_PRICE_EXPANSION_PROXY_SHORT_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-11T00:10:34.350241+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 2.3136,
+        "closed": 119,
+        "net_r": 3.9099,
+        "remaining": 0,
+        "open": 4,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "OI_PRICE_EXPANSION_REAL_OI_LONG_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-12T17:13:59.039582+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.3395,
+        "closed": 35,
+        "net_r": -22.0763,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "OI_PRICE_EXPANSION_REAL_OI_SHORT_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-14T23:12:26.373638+00:00",
+        "initial_closed": 27,
+        "initial_net_r": 0.8953,
+        "closed": 151,
+        "net_r": 0.9817,
+        "remaining": 0,
+        "open": 5,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "OVERSOLD_HL_BREAK_LONG_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-11T05:10:19.877590+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.0258,
+        "closed": 601,
+        "net_r": -12.7205,
+        "remaining": 0,
+        "open": 4,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "PUMP_FADE_SHORT_15M_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-10T21:55:04.115782+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 2.1068,
+        "closed": 1564,
+        "net_r": 186.6772,
+        "remaining": 0,
+        "open": 10,
+        "pending": 3,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "ROLLING_VWAP_REV_SHORT_15M",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-10T18:24:15.735923+00:00",
+        "initial_closed": 2,
+        "initial_net_r": 1.0699,
+        "closed": 909,
+        "net_r": -99.2475,
+        "remaining": 0,
+        "open": 3,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "RS_LONG_VS_BTC_DOWN_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-11T13:11:45.143248+00:00",
+        "initial_closed": 3,
+        "initial_net_r": 0.1131,
+        "closed": 99,
+        "net_r": -3.7741,
+        "remaining": 0,
+        "open": 1,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "VP_SUPPORT_LONG_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-12T19:13:08.790758+00:00",
+        "initial_closed": 26,
+        "initial_net_r": 0.1978,
+        "closed": 283,
+        "net_r": -58.451,
+        "remaining": 0,
+        "open": 0,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "VWAP_RANGE_MR_SENS_LONG_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-23T20:13:31.220794+00:00",
+        "initial_closed": 10,
+        "initial_net_r": 0.3344,
+        "closed": 50,
+        "net_r": 2.3703,
+        "remaining": 0,
+        "open": 50,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      },
+      {
+        "model": "VWAP_RANGE_REV_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-10T19:09:45.579980+00:00",
+        "initial_closed": 5,
+        "initial_net_r": 0.413,
+        "closed": 4830,
+        "net_r": -931.1692,
+        "remaining": 0,
+        "open": 107,
+        "pending": 7,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": false
+      },
+      {
+        "model": "C9S1_HOURNORM_CLIMAX_LONG_1H",
+        "source": "all_main",
+        "first_positive_scan": "2026-12-30T07:12:32.794351+00:00",
+        "initial_closed": 1,
+        "initial_net_r": 0.2113,
+        "closed": 1,
+        "net_r": 0.2113,
+        "remaining": 14,
+        "open": 0,
+        "pending": 0,
+        "status": "HISTORICAL_REFERENCE",
+        "positive_now": true
+      }
+    ],
+    "automatic_live_activation": false,
+    "variants_overlap": true,
+    "selection_bias": "Selected after positive results; 15 closes is preliminary review",
+    "historical_reference_excluded_from_progress": true
+  },
+  "vwap_execution_study": {
+    "generated_ms": 1798895563133,
+    "source_model": "ROLLING_LAB_VWAP_BALANCED_SHORT_15M",
+    "source_signals": 0,
+    "current_decisions": {},
+    "arms": {
+      "CONTROL": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      },
+      "ENTRY_GUARD": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      },
+      "BOOK": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      },
+      "GUARD_AND_BOOK": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      },
+      "TIME_1H": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      },
+      "TIME_2H": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      },
+      "TIME_4H": {
+        "closed": 0,
+        "net_r": 0,
+        "open": 0,
+        "pending": 0
+      }
+    },
+    "book_statuses": {},
+    "entry_guard": "Maximum entry drift 0.25 signal risk, at least half the initial stop distance",
+    "book_thresholds": {
+      "max_spread_bps": 10,
+      "min_depth_each_side_usdt": 500,
+      "max_sweep_bps": 5,
+      "min_target_to_modeled_cost": 3,
+      "measured_notional_usdt": 100
+    },
+    "max_holding_bars": {
+      "CONTROL": 48,
+      "ENTRY_GUARD": 48,
+      "BOOK": 48,
+      "GUARD_AND_BOOK": 48,
+      "TIME_1H": 4,
+      "TIME_2H": 8,
+      "TIME_4H": 16
+    },
+    "funding_included": false,
+    "book_is_observation_not_fill": true,
+    "live_enabled": false,
+    "paired_against_control": {
+      "ENTRY_GUARD": {
+        "closed_pairs": 0,
+        "control_net_r": 0,
+        "variant_net_r": 0
+      },
+      "BOOK": {
+        "closed_pairs": 0,
+        "control_net_r": 0,
+        "variant_net_r": 0
+      },
+      "GUARD_AND_BOOK": {
+        "closed_pairs": 0,
+        "control_net_r": 0,
+        "variant_net_r": 0
+      },
+      "TIME_1H": {
+        "closed_pairs": 0,
+        "control_net_r": 0,
+        "variant_net_r": 0
+      },
+      "TIME_2H": {
+        "closed_pairs": 0,
+        "control_net_r": 0,
+        "variant_net_r": 0
+      },
+      "TIME_4H": {
+        "closed_pairs": 0,
+        "control_net_r": 0,
+        "variant_net_r": 0
+      }
+    }
+  },
+  "council_v3": {
+    "screened": 13,
+    "selected": 6,
+    "closed": 6,
+    "wins": 3,
+    "win_rate_pct": 50.0,
+    "net_r_selected": 0.25843,
+    "mean_net_r_selected": 0.04307,
+    "profit_factor": 1.0747,
+    "profit_factor_note": null,
+    "fixed_reference_pct_net_model": 0.25843,
+    "max_closed_dd_pct_fixed_reference": 2.2829,
+    "active_selected": 0,
+    "active_reserved_risk_pct": 0,
+    "unsettled_selected": 0,
+    "new_selected_count": 0,
+    "decisions_by_reason": {
+      "BLOCK_TOTAL_2PCT_CAP": 3,
+      "FILTER_COUNCIL_V3_NOT_PASS": 4,
+      "SELECTED": 6
+    },
+    "rejected_but_won": 3,
+    "rejected_closed": 7,
+    "rejected_net_r_opportunity_cost": -1.72261,
+    "newly_labeled_no_past_backfill": true,
+    "is_real_portfolio_result": false
+  },
+  "council_v3_no_primary": {
+    "screened": 967,
+    "selected": 129,
+    "closed": 116,
+    "wins": 48,
+    "win_rate_pct": 41.38,
+    "net_r_selected": -21.22522,
+    "mean_net_r_selected": -0.18298,
+    "profit_factor": 0.7144,
+    "profit_factor_note": null,
+    "fixed_reference_pct_net_model": -21.22522,
+    "max_closed_dd_pct_fixed_reference": 21.55692,
+    "active_selected": 1,
+    "active_reserved_risk_pct": 1.0,
+    "unsettled_selected": 13,
+    "new_selected_count": 0,
+    "decisions_by_reason": {
+      "BLOCK_SAME_SYMBOL": 1,
+      "BLOCK_TOTAL_2PCT_CAP": 115,
+      "FILTER_COUNCIL_V3_NOT_PASS": 722,
+      "SELECTED": 129
+    },
+    "rejected_but_won": 337,
+    "rejected_closed": 786,
+    "rejected_net_r_opportunity_cost": -92.91891,
+    "newly_labeled_no_past_backfill": true,
+    "is_real_portfolio_result": false,
+    "started_ms": 1796912287001,
+    "outer_primary_filter_required": false,
+    "council_rules_unchanged": true,
+    "per_trade_risk_pct": 1.0,
+    "total_risk_cap_pct": 2.0,
+    "target_policy": "LEGACY_FIXED_SIGNAL_TARGET",
+    "minimum_closed_for_review": 15,
+    "live_enabled": false
+  }
+}
